@@ -1,0 +1,16 @@
+{
+  "name": "sad-th-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-30",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sad_th_db",
+      "database_id": "b85891fc-ade8-497a-87e3-cef4b408f18c"
+    }
+  ],
+  "vars": {
+    "B2_BUCKET_NAME": "sad-th-docs",
+    "B2_ENDPOINT": "s3.us-east-005.backblazeb2.com"
+  }
+}
