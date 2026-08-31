@@ -186,7 +186,7 @@ function App() {
   // FORMULARIO DIGITALIZACION
   const [editingWorkerId, setEditingWorkerId] = useState(null);
   const [isAutoRegistering, setIsAutoRegistering] = useState(false); // <-- FASE 1: Auto-Registro Inteligente con IA
-  const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark"); // <-- FASE 1: Modo Claro/Oscuro
+  const [theme, setTheme] = useState("dark"); // <-- FASE 1: Modo Claro/Oscuro (fijo en 'dark' — toggle en beta, botón oculto temporalmente)
   const [autoRegisterSuccessMsg, setAutoRegisterSuccessMsg] = useState("");
   const autoRegisterInputRef = useRef(null);
   const [firstName, setFirstName] = useState("");
@@ -1175,7 +1175,7 @@ function App() {
           <div style={styles.dashboardContainer}>
             <header style={styles.header}>
               <div style={styles.brand}><FolderArchive size={28} color="#0d9488" /><span style={styles.brandText}>SAD-TH / ARCHIVO GENERAL</span></div>
-              <div style={styles.userInfo}><div style={styles.avatar}><User size={18} color="#0d9488" /></div><div style={styles.userDetail}><span style={styles.userName}>{user.username}</span><span style={styles.userRoleBadge}>{user?.role}</span></div><button onClick={handleToggleTheme} style={styles.btnLogout} className="btn-interactive" title={theme === "dark" ? "Cambiar a Modo Claro" : "Cambiar a Modo Oscuro"}>{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button><button onClick={handleLogout} style={styles.btnLogout} className="btn-interactive" title="Cerrar Sesión"><LogOut size={18} /></button></div>
+              <div style={styles.userInfo}><div style={styles.avatar}><User size={18} color="#0d9488" /></div><div style={styles.userDetail}><span style={styles.userName}>{user.username}</span><span style={styles.userRoleBadge}>{user?.role}</span></div><button onClick={handleLogout} style={styles.btnLogout} className="btn-interactive" title="Cerrar Sesión"><LogOut size={18} /></button></div>
             </header>
 
             {/* BARRA DE PESTAÑAS (Asistente IA deshabilitado visualmente) */}
