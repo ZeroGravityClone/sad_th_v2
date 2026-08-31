@@ -12,6 +12,8 @@ import jsPDF from "jspdf";
 import "jspdf-autotable";
 import * as XLSX from "xlsx";
 
+axios.defaults.baseURL = import.meta.env.VITE_API_URL || "";
+
 // --- ESTILOS GLOBALES ---
 const globalCss = `
   /* MEJORA 2: VARIABLES CSS DE TEMA (Modo Oscuro por defecto = diseño original idéntico) */
