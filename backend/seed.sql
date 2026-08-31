@@ -1,0 +1,6 @@
+INSERT INTO workers (first_name, last_name, cedula, address, cargo, birth_date, phone, email, medical_history)
+VALUES 
+('Ricardo', 'Morales Pinto', 'V-12456789', 'Urb. Las Acacias, Casa 12', 'Médico Internista', '2008-09-18', '0412-1234567', 'ricardo.morales@salud.gob.ve', '[ESTADO: ACTIVO] [DOCS: COMPLETO] - Expediente auditado y conforme.'),
+('Patricia', 'Gómez Silva', 'V-18765432', 'Av. Principal Sabana Grande', 'Enfermera Especialista', '2015-03-10', '0414-9876543', 'patricia.gomez@hospital.com', '[ESTADO: ACTIVO] [DOCS: PENDIENTE] - Falta comprobante de Seguro Social.'),
+('Carlos', 'Mendoza Rojas', 'V-09876543', 'Sector Centro, Calle Libertad', 'Personal Administrativo', '1998-11-05', '0424-5551234', 'carlos.mendoza@hospital.com', '[ESTADO: JUBILADO] [DOCS: COMPLETO] - Carpeta física en archivo histórico.'),
+('Elena', 'Torres Hernández', 'V-22114433', 'La Candelaria, Edif. Avila', 'Bioanalista', '2020-01-15', '0416-8889900', 'elena.torres@hospital.com', '[ESTADO: VACACIONES] [DOCS: CRITICO] - Falta copia de Cédula y Contrato.');

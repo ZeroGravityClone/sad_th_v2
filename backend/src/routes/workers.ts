@@ -1,0 +1,418 @@
+import { Hono, Context } from "hono";
+import { verify } from "hono/jwt";
+import { Bindings, Variables, WorkerRecord, DocumentRecord, JWTPayload } from "../types";
+import { getB2Client, uploadToB2, getSignedDownloadUrl } from "../lib/b2";
+import { analyzeWithGroqVision, auditWithGroq } from "../lib/groq";
+
+type AppContext = Context<{ Bindings: Bindings; Variables: Variables }>;
+
+export const workersRouter = new Hono<{ Bindings: Bindings; Variables: Variables }>();
+
+workersRouter.use("*", async (c, next) => {
+  const authHeader = c.req.header("Authorization");
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return c.json({ detail: "No autorizado." }, 401);
+  }
+  const token = authHeader.substring(7);
+  try {
+    const payload = (await verify(token, c.env.JWT_SECRET, "HS256")) as unknown as JWTPayload;
+    c.set("jwtPayload", payload);
+    await next();
+  } catch {
+    return c.json({ detail: "Token inválido o expirado." }, 401);
+  }
+});
+
+const getWorkersHandler = async (c: AppContext) => {
+  const { results } = await c.env.DB.prepare(
+    "SELECT * FROM workers ORDER BY id DESC"
+  ).all();
+  return c.json(results as unknown as WorkerRecord[]);
+};
+
+workersRouter.get("/", getWorkersHandler);
+workersRouter.get("", getWorkersHandler);
+
+const createWorkerHandler = async (c: AppContext) => {
+  const payload = c.get("jwtPayload");
+  if (payload.role !== "ADMIN") {
+    return c.json({ detail: "Permisos insuficientes." }, 403);
+  }
+
+  const body = await c.req.json();
+  const {
+    first_name,
+    last_name,
+    cedula,
+    address = null,
+    cargo = null,
+    birth_date,
+    phone = null,
+    email = null,
+    medical_history = null,
+  } = body;
+
+  if (!first_name || !last_name || !cedula || !birth_date) {
+    return c.json({ detail: "Faltan campos obligatorios." }, 400);
+  }
+
+  const existing = await c.env.DB.prepare(
+    "SELECT id FROM workers WHERE cedula = ?"
+  )
+    .bind(cedula)
+    .first();
+
+  if (existing) {
+    return c.json(
+      { detail: "Ya existe un expediente registrado con esa Cédula." },
+      400
+    );
+  }
+
+  const result = await c.env.DB.prepare(
+    `INSERT INTO workers (first_name, last_name, cedula, address, cargo, birth_date, phone, email, medical_history)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      first_name,
+      last_name,
+      cedula,
+      address,
+      cargo,
+      birth_date,
+      phone,
+      email,
+      medical_history
+    )
+    .run();
+
+  const newWorker = (await c.env.DB.prepare(
+    "SELECT * FROM workers WHERE id = ?"
+  )
+    .bind(result.meta.last_row_id)
+    .first()) as unknown as WorkerRecord;
+
+  return c.json(newWorker, 201);
+};
+
+workersRouter.post("/", createWorkerHandler);
+workersRouter.post("", createWorkerHandler);
+
+workersRouter.put("/:id", async (c) => {
+  const payload = c.get("jwtPayload");
+  if (payload.role !== "ADMIN") {
+    return c.json({ detail: "Permisos insuficientes." }, 403);
+  }
+
+  const workerId = Number(c.req.param("id"));
+  const body = await c.req.json();
+
+  const worker = (await c.env.DB.prepare("SELECT * FROM workers WHERE id = ?")
+    .bind(workerId)
+    .first()) as unknown as WorkerRecord;
+
+  if (!worker) {
+    return c.json({ detail: "Expediente no encontrado." }, 404);
+  }
+
+  await c.env.DB.prepare(
+    `UPDATE workers SET 
+      first_name = ?, last_name = ?, cedula = ?, address = ?, 
+      cargo = ?, birth_date = ?, phone = ?, email = ?, 
+      medical_history = ?, updated_at = datetime('now')
+     WHERE id = ?`
+  )
+    .bind(
+      body.first_name ?? worker.first_name,
+      body.last_name ?? worker.last_name,
+      body.cedula ?? worker.cedula,
+      body.address ?? worker.address,
+      body.cargo ?? worker.cargo,
+      body.birth_date ?? worker.birth_date,
+      body.phone ?? worker.phone,
+      body.email ?? worker.email,
+      body.medical_history ?? worker.medical_history,
+      workerId
+    )
+    .run();
+
+  const updated = (await c.env.DB.prepare(
+    "SELECT * FROM workers WHERE id = ?"
+  )
+    .bind(workerId)
+    .first()) as unknown as WorkerRecord;
+
+  return c.json(updated);
+});
+
+workersRouter.delete("/:id", async (c) => {
+  const payload = c.get("jwtPayload");
+  if (payload.role !== "ADMIN") {
+    return c.json({ detail: "Permisos insuficientes." }, 403);
+  }
+
+  const workerId = Number(c.req.param("id"));
+  await c.env.DB.prepare("DELETE FROM workers WHERE id = ?").bind(workerId).run();
+  return c.body(null, 204);
+});
+
+workersRouter.get("/:workerId/documents", async (c) => {
+  const workerId = Number(c.req.param("workerId"));
+  const { results } = await c.env.DB.prepare(
+    `SELECT wd.*, u.username as uploader_username 
+     FROM worker_documents wd 
+     LEFT JOIN users u ON wd.uploaded_by = u.id 
+     WHERE wd.worker_id = ? 
+     ORDER BY wd.id DESC`
+  )
+    .bind(workerId)
+    .all();
+
+  const b2Client = getB2Client(
+    c.env.B2_APPLICATION_KEY_ID,
+    c.env.B2_APPLICATION_KEY
+  );
+
+  const formatted = await Promise.all(
+    (results as any[]).map(async (doc) => {
+      let fileUrl = "";
+      try {
+        fileUrl = await getSignedDownloadUrl(
+          b2Client,
+          c.env.B2_ENDPOINT,
+          c.env.B2_BUCKET_NAME,
+          doc.b2_key
+        );
+      } catch {}
+      return {
+        ...doc,
+        file_path: fileUrl,
+        uploader: { username: doc.uploader_username || "Sistema" },
+      };
+    })
+  );
+
+  return c.json(formatted);
+});
+
+workersRouter.post("/:workerId/documents", async (c) => {
+  const payload = c.get("jwtPayload");
+  const workerId = Number(c.req.param("workerId"));
+  const formData = await c.req.parseBody();
+  const file = formData.file;
+
+  if (!file || !(file instanceof File)) {
+    return c.json({ detail: "Archivo requerido." }, 400);
+  }
+
+  const description = String(formData.description || formData.file_name || file.name);
+  const category = String(formData.category || "Otros");
+  const folderNumber = String(formData.folder_number || "S/N");
+  const qrCode = String(formData.qr_code || "");
+  const docStatus = String(formData.document_status || "digitalizado");
+
+  const timestamp = Date.now();
+  const b2Key = `${workerId}_${timestamp}_${file.name.replace(/\s+/g, "_")}`;
+  const arrayBuffer = await file.arrayBuffer();
+
+  const b2Client = getB2Client(
+    c.env.B2_APPLICATION_KEY_ID,
+    c.env.B2_APPLICATION_KEY
+  );
+
+  await uploadToB2(
+    b2Client,
+    c.env.B2_ENDPOINT,
+    c.env.B2_BUCKET_NAME,
+    b2Key,
+    arrayBuffer,
+    file.type || "application/octet-stream"
+  );
+
+  const result = await c.env.DB.prepare(
+    `INSERT INTO worker_documents (worker_id, file_name, b2_key, category, folder_number, qr_code, document_status, uploaded_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      workerId,
+      description,
+      b2Key,
+      category,
+      folderNumber,
+      qrCode,
+      docStatus,
+      payload.id
+    )
+    .run();
+
+  const newDoc = (await c.env.DB.prepare(
+    "SELECT * FROM worker_documents WHERE id = ?"
+  )
+    .bind(result.meta.last_row_id)
+    .first()) as unknown as DocumentRecord;
+
+  return c.json(newDoc, 201);
+});
+
+workersRouter.post("/:id/audit", async (c) => {
+  const workerId = Number(c.req.param("id"));
+  const worker = (await c.env.DB.prepare("SELECT * FROM workers WHERE id = ?")
+    .bind(workerId)
+    .first()) as unknown as WorkerRecord;
+
+  if (!worker) {
+    return c.json({ detail: "Expediente no encontrado." }, 404);
+  }
+
+  const { results: docs } = await c.env.DB.prepare(
+    "SELECT category FROM worker_documents WHERE worker_id = ?"
+  )
+    .bind(workerId)
+    .all();
+
+  const categories = (docs as any[]).map((d) => d.category);
+
+  let workStatus = "ACTIVO";
+  const historyText = worker.medical_history || "";
+  const match = historyText.match(/\[ESTADO:\s*([^\]]+)\]/);
+  if (match) {
+    workStatus = match[1].trim();
+  }
+
+  const auditResult = await auditWithGroq(
+    c.env.GROQ_API_KEY,
+    workStatus,
+    categories
+  );
+
+  const newNotes = `[ESTADO: ${workStatus}] [DOCS: ${auditResult.document_status}] - ${auditResult.remarks}`;
+
+  await c.env.DB.prepare(
+    "UPDATE workers SET medical_history = ?, updated_at = datetime('now') WHERE id = ?"
+  )
+    .bind(newNotes, workerId)
+    .run();
+
+  const updatedWorker = (await c.env.DB.prepare(
+    "SELECT * FROM workers WHERE id = ?"
+  )
+    .bind(workerId)
+    .first()) as unknown as WorkerRecord;
+
+  return c.json(updatedWorker);
+});
+
+workersRouter.post("/auto-register", async (c) => {
+  const payload = c.get("jwtPayload");
+  const formData = await c.req.parseBody();
+  const file = formData.file;
+
+  if (!file || !(file instanceof File)) {
+    return c.json({ detail: "Archivo requerido." }, 400);
+  }
+
+  const arrayBuffer = await file.arrayBuffer();
+  const uint8Array = new Uint8Array(arrayBuffer);
+  let binaryString = "";
+  for (let i = 0; i < uint8Array.length; i++) {
+    binaryString += String.fromCharCode(uint8Array[i]);
+  }
+  const base64 = btoa(binaryString);
+
+  const aiData = await analyzeWithGroqVision(
+    c.env.GROQ_API_KEY,
+    base64,
+    file.type || "image/jpeg"
+  );
+
+  const firstName = aiData.first_name || "Nombre";
+  const lastName = aiData.last_name || "Apellido";
+  const cedula = aiData.cedula || `V-${Math.floor(10000000 + Math.random() * 20000000)}`;
+  const cargo = aiData.cargo || "No especificado";
+  const birthDate = aiData.birth_date || new Date().toISOString().split("T")[0];
+  const email = aiData.email || null;
+  const address = aiData.address || null;
+  const category = aiData.category || "Otros";
+  const docTitle = aiData.suggested_title || file.name;
+  const remarks = aiData.remarks || "Expediente digitalizado automáticamente.";
+
+  const existing = await c.env.DB.prepare("SELECT id FROM workers WHERE cedula = ?")
+    .bind(cedula)
+    .first();
+
+  if (existing) {
+    return c.json({ detail: `El trabajador con C.I. ${cedula} ya existe.` }, 400);
+  }
+
+  const formattedNotes = `[ESTADO: ACTIVO] [DOCS: PENDIENTE] - ${remarks}`;
+
+  const workerResult = await c.env.DB.prepare(
+    `INSERT INTO workers (first_name, last_name, cedula, address, cargo, birth_date, phone, email, medical_history)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      firstName,
+      lastName,
+      cedula,
+      address,
+      cargo,
+      birthDate,
+      null,
+      email,
+      formattedNotes
+    )
+    .run();
+
+  const newWorkerId = Number(workerResult.meta.last_row_id);
+  const timestamp = Date.now();
+  const b2Key = `${newWorkerId}_${timestamp}_${file.name.replace(/\s+/g, "_")}`;
+
+  const b2Client = getB2Client(
+    c.env.B2_APPLICATION_KEY_ID,
+    c.env.B2_APPLICATION_KEY
+  );
+
+  await uploadToB2(
+    b2Client,
+    c.env.B2_ENDPOINT,
+    c.env.B2_BUCKET_NAME,
+    b2Key,
+    arrayBuffer,
+    file.type || "application/octet-stream"
+  );
+
+  await c.env.DB.prepare(
+    `INSERT INTO worker_documents (worker_id, file_name, b2_key, category, folder_number, qr_code, document_status, uploaded_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      newWorkerId,
+      docTitle,
+      b2Key,
+      category,
+      "S/N",
+      "",
+      "digitalizado",
+      payload.id
+    )
+    .run();
+
+  const createdWorker = (await c.env.DB.prepare(
+    "SELECT * FROM workers WHERE id = ?"
+  )
+    .bind(newWorkerId)
+    .first()) as unknown as WorkerRecord;
+
+  return c.json(
+    {
+      message: "Expediente digitalizado con IA con éxito.",
+      worker: createdWorker,
+      document: {
+        title: docTitle,
+        category,
+        b2_key: b2Key,
+      },
+    },
+    201
+  );
+});
