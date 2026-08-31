@@ -6,7 +6,7 @@ import {
   MapPin, CreditCard, Bot, Send, ShieldAlert,
   Printer, FileDown, FileSpreadsheet, Paperclip, Eye, Trash2,
   PieChart, Settings, Images, Clock, Upload, File, ExternalLink, CheckCircle, Users,
-  AlertCircle, QrCode, Brain, Briefcase, Sun, Moon
+  AlertCircle, QrCode, Brain, Briefcase, Sun, Moon, Lock, EyeOff
 } from "lucide-react";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
@@ -49,7 +49,7 @@ const globalCss = `
   .input-interactive:focus { border-color: #0d9488 !important; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25); outline: none; transform: scale(1.01); }
   
   .tab-item { transition: all 0.2s ease; padding: 10px 15px; border-radius: 8px 8px 0 0; }
-  .tab-item:hover { background-color: rgba(13, 148, 136, 0.1); color: #2dd4bf !important; transform: translateY(-2px); }
+  .tab-item:hover { background-color: rgba(0, 82, 204, 0.15); color: #ffffff !important; transform: translateY(-2px); }
   
   @keyframes fadeInScale { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
   .modal-animate { animation: fadeInScale 0.2s ease-out forwards; }
@@ -85,6 +85,9 @@ const globalCss = `
   /* FASE 3: Botón "PDF" con rojo suave por defecto y transición a rojo intenso en hover */
   .btn-pdf-soft { background-color: rgba(239, 68, 68, 0.15) !important; color: #fca5a5 !important; border: 1px solid rgba(239, 68, 68, 0.4) !important; }
   .btn-pdf-soft:hover { background-color: #ef4444 !important; color: #fff !important; transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.5); filter: brightness(1.1); }
+
+  /* REDISEÑO INSTITUCIONAL: Botones azul eléctrico (Login "Ingresar" y "Guardar Expediente") */
+  .btn-electric-blue:hover { background-color: #1d68e0 !important; filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 82, 204, 0.5); }
 `;
 
 // --- COMPONENTE: GRÁFICO CIRCULAR INTERACTIVO (SVG Puro, 0 librerías extra) ---
@@ -187,6 +190,8 @@ function App() {
   const [editingWorkerId, setEditingWorkerId] = useState(null);
   const [isAutoRegistering, setIsAutoRegistering] = useState(false); // <-- FASE 1: Auto-Registro Inteligente con IA
   const [theme, setTheme] = useState("dark"); // <-- FASE 1: Modo Claro/Oscuro (fijo en 'dark' — toggle en beta, botón oculto temporalmente)
+  const [showPassword, setShowPassword] = useState(false); // <-- REDISEÑO LOGIN: visibilidad de la clave
+  const [loginDateTime, setLoginDateTime] = useState(new Date()); // <-- REDISEÑO LOGIN: reloj institucional
   const [autoRegisterSuccessMsg, setAutoRegisterSuccessMsg] = useState("");
   const autoRegisterInputRef = useRef(null);
   const [firstName, setFirstName] = useState("");
@@ -283,6 +288,12 @@ function App() {
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`; // <-- Cabecera global de Axios (fix 401)
       fetchUserProfile(token);
     }
+  }, []);
+
+  // REDISEÑO LOGIN: Reloj institucional (actualiza cada minuto)
+  useEffect(() => {
+    const interval = setInterval(() => setLoginDateTime(new Date()), 60000);
+    return () => clearInterval(interval);
   }, []);
 
   // EFECTO CORE DE CARGA DE DATOS
@@ -835,6 +846,9 @@ function App() {
 
   // --- FILTROS DE EXPEDIENTES (CONSOLIDADOS) ---
   // FASE 3: Estatus laborales visibles según permisos granulares del usuario GUEST
+  // REDISEÑO LOGIN: Formato de fecha y hora institucional "DD/MM/YYYY | HH:mm"
+  const formattedLoginDateTime = `${String(loginDateTime.getDate()).padStart(2, "0")}/${String(loginDateTime.getMonth() + 1).padStart(2, "0")}/${loginDateTime.getFullYear()} | ${String(loginDateTime.getHours()).padStart(2, "0")}:${String(loginDateTime.getMinutes()).padStart(2, "0")}`;
+
   const visibleWorkStatusOptions = (user?.role === "GUEST" && Array.isArray(user?.permissions?.allowed_work_statuses))
     ? ALL_WORK_STATUS_OPTIONS.filter(s => user?.permissions.allowed_work_statuses.includes(s))
     : ALL_WORK_STATUS_OPTIONS;
@@ -889,6 +903,15 @@ function App() {
   return (
     <>
       <style>{globalCss}</style>
+
+      {/* CAPA FIJA DE FONDO (ancla la imagen a la resolución completa del viewport, evita recorte al hacer scroll) */}
+      <div style={{
+        position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh",
+        backgroundImage: "url('/bg-medical.jpg')",
+        backgroundSize: "cover", backgroundPosition: "center top", backgroundRepeat: "no-repeat",
+        zIndex: -1, pointerEvents: "none"
+      }} />
+
       <div style={styles.appContainer} className={theme === "light" ? "theme-light" : ""}>
         
         {/* === SATEFUL TOAST NOTIFICATION === */}
@@ -1132,7 +1155,7 @@ function App() {
                 {systemUsers.map(su => (
                   <div key={su.id} style={{display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 15px", borderBottom: "1px solid var(--border-color)"}}>
                     <span style={{flex: 2, color: "var(--text-main)", display: "flex", alignItems: "center", gap: "8px"}}>{su.id === user.id ? <CheckCircle size={16} color="#10b981"/> : <User size={16} color="#94a3b8"/>} {su.username}</span>
-                    <span style={{flex: 1}}><span style={{...styles.userRoleBadge, backgroundColor: su.role === "ADMIN" ? "#0369a1" : "#475569"}}>{su.role}</span></span>
+                    <span style={{flex: 1}}><span style={{...styles.userRoleBadge, backgroundColor: su.role === "ADMIN" ? "#0052cc" : "#475569"}}>{su.role}</span></span>
                     <div style={{flex: 1, textAlign: "right", display: "flex", gap: "6px", justifyContent: "flex-end"}}>
                       <button onClick={() => handleOpenEditUser(su)} style={styles.btnActionIcon} className="btn-interactive btn-info" title="Editar Usuario y Permisos"><Edit size={14}/></button>
                       <button onClick={() => handleDeleteUser(su.id)} style={{...styles.btnActionIcon, opacity: su.id === user.id ? 0.3 : 1}} className="btn-interactive btn-danger" disabled={su.id === user.id}><Trash2 size={14}/></button>
@@ -1145,37 +1168,85 @@ function App() {
         )}
 
         {!user ? (
-          // === LOGIN ===
-          <div style={styles.loginWrapper}>
-            <form onSubmit={handleLogin} style={styles.loginCard} className="card-interactive">
-              <div style={styles.loginHeader}><div style={styles.logoIconBg}><FolderArchive size={32} color="#0d9488" /></div><h2 style={styles.loginTitle}>SAD-TH</h2><p style={styles.loginSubtitle}>Sistema de Archivo Digital - Talento Humano</p></div>
-              {error && <div style={styles.alertError}>{error}</div>}
-              
-              {/* --- LÍNEA MODIFICADA AQUÍ --- */}
-              <div style={styles.inputGroup}>
-                <label style={styles.inputLabel}>Nombre de Usuario</label>
-                <input 
-                  type="text" 
-                  value={email} 
-                  onChange={(e) => setEmail(e.target.value)} 
-                  style={styles.formInput} 
-                  className="input-interactive" 
-                  placeholder="Ej: jose_ochoa" 
-                  required 
-                />
-              </div>
-              {/* ----------------------------- */}
+          // === LOGIN (REDISEÑO GLASSMORPHISM INSTITUCIONAL SAD-TH v2) ===
+          <div style={{
+            position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh",
+            backgroundImage: "url('/bg-medical.jpg')",
+            backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat",
+            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+            zIndex: 5000
+          }}>
+            <span style={{position: "absolute", top: "20px", right: "25px", color: "#94a3b8", fontSize: "13px"}}>{formattedLoginDateTime}</span>
 
-              <div style={styles.inputGroup}><label style={styles.inputLabel}>Clave de Acceso</label><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} style={styles.formInput} className="input-interactive" required /></div>
-              <button type="submit" style={styles.btnPrimary} className="btn-interactive" disabled={loading}>{loading ? "Autenticando..." : "Ingresar"}</button>
+            <form onSubmit={handleLogin} style={{
+              maxWidth: "420px", width: "90%", padding: "35px 30px", borderRadius: "16px",
+              backgroundColor: "rgba(15, 23, 42, 0.65)",
+              backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
+              border: "1px solid rgba(255, 255, 255, 0.12)",
+              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.7)",
+              display: "flex", flexDirection: "column", gap: "20px"
+            }}>
+              <div>
+                <p style={{margin: 0, color: "#e2e8f0", fontSize: "14px", fontWeight: "500", textAlign: "center", paddingBottom: "15px", borderBottom: "1px solid rgba(255, 255, 255, 0.1)"}}>Acceso Personal | Hospital General del Sur</p>
+              </div>
+
+              {error && <div style={styles.alertError}>{error}</div>}
+
+              <div style={styles.inputGroup}>
+                <label style={{color: "#cbd5e1", fontSize: "13px", fontWeight: "500"}}>Nombre de Usuario</label>
+                <div style={{position: "relative"}}>
+                  <User size={16} color="#94a3b8" style={{position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)"}} />
+                  <input
+                    type="text"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    style={{width: "100%", padding: "12px", paddingLeft: "40px", borderRadius: "8px", border: "1px solid rgba(255, 255, 255, 0.15)", backgroundColor: "rgba(30, 41, 59, 0.6)", color: "#fff", boxSizing: "border-box", fontSize: "14px"}}
+                    className="input-interactive"
+                    placeholder="Ej. Jose"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div style={styles.inputGroup}>
+                <label style={{color: "#cbd5e1", fontSize: "13px", fontWeight: "500"}}>Clave de Acceso</label>
+                <div style={{position: "relative"}}>
+                  <Lock size={16} color="#94a3b8" style={{position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)"}} />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    style={{width: "100%", padding: "12px", paddingLeft: "40px", paddingRight: "40px", borderRadius: "8px", border: "1px solid rgba(255, 255, 255, 0.15)", backgroundColor: "rgba(30, 41, 59, 0.6)", color: "#fff", boxSizing: "border-box", fontSize: "14px"}}
+                    className="input-interactive"
+                    placeholder="••••••••"
+                    required
+                  />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} style={{position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", display: "flex", padding: 0}} title={showPassword ? "Ocultar clave" : "Mostrar clave"}>
+                    {showPassword ? <EyeOff size={16} color="#94a3b8" /> : <Eye size={16} color="#94a3b8" />}
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" style={{
+                backgroundColor: "#0052cc", color: "#ffffff", fontWeight: "700", fontSize: "14px",
+                letterSpacing: "0.5px", padding: "13px", borderRadius: "8px", border: "none",
+                textTransform: "uppercase", cursor: "pointer"
+              }} className="btn-interactive btn-electric-blue" disabled={loading}>{loading ? "Autenticando..." : "Ingresar"}</button>
+
+              <div style={{display: "flex", justifyContent: "center", gap: "16px", fontSize: "12px"}}>
+                <span style={{color: "#94a3b8", cursor: "pointer"}}>¿Olvidó su contraseña?</span>
+                <span style={{color: "#cbd5e1", cursor: "pointer"}}>Solicitar Acceso</span>
+              </div>
             </form>
+
+            <span style={{position: "absolute", bottom: "20px", left: 0, right: 0, textAlign: "center", color: "#64748b", fontSize: "12px"}}>© 2026 Hospital General del Sur | All Rights Reserved</span>
           </div>
         ) : (
           // === DASHBOARD ===
           <div style={styles.dashboardContainer}>
             <header style={styles.header}>
               <div style={styles.brand}><FolderArchive size={28} color="#0d9488" /><span style={styles.brandText}>SAD-TH / ARCHIVO GENERAL</span></div>
-              <div style={styles.userInfo}><div style={styles.avatar}><User size={18} color="#0d9488" /></div><div style={styles.userDetail}><span style={styles.userName}>{user.username}</span><span style={styles.userRoleBadge}>{user?.role}</span></div><button onClick={handleLogout} style={styles.btnLogout} className="btn-interactive" title="Cerrar Sesión"><LogOut size={18} /></button></div>
+              <div style={styles.userInfo}><div style={styles.avatar}><User size={18} color="#0d9488" /></div><div style={styles.userDetail}><span style={styles.userName}>{user.username}</span><span style={{...styles.userRoleBadge, backgroundColor: user?.role === "ADMIN" ? "#0052cc" : "#475569"}}>{user?.role}</span></div><button onClick={handleLogout} style={styles.btnLogout} className="btn-interactive" title="Cerrar Sesión"><LogOut size={18} /></button></div>
             </header>
 
             {/* BARRA DE PESTAÑAS (Asistente IA deshabilitado visualmente) */}
@@ -1194,7 +1265,7 @@ function App() {
                 return true;
               }).map((tab) => (
                 <button key={tab.id} onClick={() => setActiveTab(tab.id)} className="tab-item"
-                  style={{ ...styles.tabLink, borderBottom: activeTab === tab.id ? "3px solid #0d9488" : "3px solid transparent", color: activeTab === tab.id ? "#fff" : "#64748b" }} >
+                  style={{ ...styles.tabLink, borderBottom: activeTab === tab.id ? "3px solid #0052cc" : "3px solid transparent", color: activeTab === tab.id ? "#fff" : "#64748b" }} >
                   <span style={{marginRight: "6px", display: "flex"}}>{tab.icon}</span> {tab.label}
                 </button>
               ))}
@@ -1244,7 +1315,7 @@ function App() {
                       </div>
                       {autoRegisterSuccessMsg && <div style={styles.alertSuccess}>{autoRegisterSuccessMsg}</div>}
                       <div style={{display: "flex", gap: "10px"}}>
-                        <button type="submit" style={{...styles.btnPrimary, backgroundColor: editingWorkerId ? "#0f766e" : "#0d9488"}} className="btn-interactive">{editingWorkerId ? "Guardar Cambios" : "Guardar Expediente"}</button>
+                        <button type="submit" style={{...styles.btnPrimary, backgroundColor: editingWorkerId ? "#003d99" : "#0052cc"}} className="btn-interactive btn-electric-blue">{editingWorkerId ? "Guardar Cambios" : "Guardar Expediente"}</button>
                         {!editingWorkerId && (
                           <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, backgroundColor: "#6366f1", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado">
                             <Upload size={16} /> {isAutoRegistering ? "Analizando con Llama 4..." : "Subir Carpeta Escaneada"}
@@ -1553,7 +1624,7 @@ function App() {
 
 // === ESTILOS CSS IN-JS ===
 const styles = {
-  appContainer: { fontFamily: "'Inter', sans-serif", backgroundColor: "var(--bg-app)", color: "var(--text-main)", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "20px", boxSizing: "border-box" },
+  appContainer: { fontFamily: "'Inter', sans-serif", backgroundColor: "transparent", color: "var(--text-main)", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "20px", boxSizing: "border-box" },
   loginWrapper: { display: "flex", alignItems: "center", justifyContent: "center", flex: 1, width: "100%", maxWidth: "400px" },
   loginCard: { backgroundColor: "var(--bg-card)", padding: "40px 30px", borderRadius: "16px", width: "100%", display: "flex", flexDirection: "column", gap: "20px" },
   loginHeader: { textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" },
@@ -1562,18 +1633,18 @@ const styles = {
   loginSubtitle: { margin: 0, fontSize: "12px", color: "var(--text-sub)" },
   inputGroup: { display: "flex", flexDirection: "column", gap: "6px" },
   inputLabel: { fontSize: "13px", color: "var(--text-sub)", fontWeight: "600" },
-  formInput: { width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid var(--border-color)", backgroundColor: "var(--bg-input)", color: "var(--text-main)", boxSizing: "border-box", fontSize: "14px" },
-  btnPrimary: { width: "100%", padding: "12px", backgroundColor: "#0d9488", color: "#fff", border: "none", borderRadius: "8px", fontSize: "15px", fontWeight: "bold", cursor: "pointer" },
+  formInput: { width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid rgba(255, 255, 255, 0.12)", backgroundColor: "rgba(30, 41, 59, 0.6)", color: "#fff", boxSizing: "border-box", fontSize: "14px" },
+  btnPrimary: { width: "100%", padding: "12px", backgroundColor: "#0052cc", color: "#fff", border: "none", borderRadius: "8px", fontSize: "15px", fontWeight: "700", cursor: "pointer" },
   
-  dashboardContainer: { width: "100%", maxWidth: "1150px", backgroundColor: "var(--bg-card)", borderRadius: "16px", padding: "25px", boxSizing: "border-box", boxShadow: "0 10px 30px rgba(0,0,0,0.5)", position: "relative" },
-  header: { display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border-color)", paddingBottom: "20px", marginBottom: "20px" },
+  dashboardContainer: { width: "100%", maxWidth: "1150px", backgroundColor: "rgba(15, 23, 42, 0.8)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "16px", padding: "25px", boxSizing: "border-box", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.7)", position: "relative" },
+  header: { display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255, 255, 255, 0.1)", paddingBottom: "20px", marginBottom: "20px" },
   brand: { display: "flex", alignItems: "center", gap: "10px" },
   brandText: { fontSize: "18px", fontWeight: "800", color: "var(--text-main)" },
   userInfo: { display: "flex", alignItems: "center", gap: "12px" },
   avatar: { backgroundColor: "var(--bg-app)", padding: "8px", borderRadius: "50%" },
   userDetail: { display: "flex", flexDirection: "column" },
   userName: { fontSize: "13px", fontWeight: "bold" },
-  userRoleBadge: { fontSize: "10px", backgroundColor: "#0369a1", padding: "2px 6px", borderRadius: "4px", color: "#fff", fontWeight: "bold" },
+  userRoleBadge: { fontSize: "10px", backgroundColor: "#0052cc", padding: "2px 6px", borderRadius: "4px", color: "#fff", fontWeight: "bold" },
   btnLogout: { backgroundColor: "transparent", border: "none", color: "var(--text-sub)", cursor: "pointer", padding: "6px" },
 
   tabBar: { display: "flex", gap: "5px", flexWrap: "wrap", borderBottom: "1px solid var(--border-color)", marginBottom: "20px" },
@@ -1584,7 +1655,7 @@ const styles = {
   rightCol: { display: "flex", flexDirection: "column", width: "100%", minWidth: 0 }, 
   
   sectionTitle: { margin: "0 0 15px 0", fontSize: "16px", color: "var(--text-main)", display: "flex", alignItems: "center" },
-  medicalForm: { backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", display: "flex", flexDirection: "column", gap: "12px" },
+  medicalForm: { backgroundColor: "rgba(15, 23, 42, 0.65)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", border: "1px solid rgba(255, 255, 255, 0.1)", padding: "20px", borderRadius: "12px", display: "flex", flexDirection: "column", gap: "12px" },
   grid2Col: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" },
   inputWithIcon: { position: "relative", width: "100%" },
   innerIcon: { position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#64748b" },
@@ -1601,7 +1672,7 @@ const styles = {
 
   patientsFeed: { display: "flex", flexDirection: "column", gap: "12px", maxHeight: "540px", overflowY: "auto", paddingRight: "5px" },
   placeholderBox: { display: "flex", flexDirection: "column", alignItems: "center", padding: "40px 20px", border: "1px dashed var(--border-color)", borderRadius: "12px", backgroundColor: "var(--bg-app)" },
-  medicalCard: { backgroundColor: "var(--bg-app)", padding: "18px", borderRadius: "12px" },
+  medicalCard: { backgroundColor: "rgba(30, 41, 59, 0.65)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", border: "1px solid rgba(255, 255, 255, 0.08)", padding: "18px", borderRadius: "12px" },
   cardHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" },
   patientName: { margin: 0, fontSize: "16px", color: "var(--text-main)", fontWeight: "bold" },
   patientIdBadge: { fontSize: "11px", padding: "2px 8px", borderRadius: "12px", color: "#fff", fontWeight: "bold" },
@@ -1615,7 +1686,8 @@ const styles = {
 
   modalOverlay: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.75)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 9999, backdropFilter: "blur(4px)" },
   alertSuccess: { backgroundColor: "rgba(16, 185, 129, 0.15)", border: "1px solid #10b981", color: "#6ee7b7", padding: "10px 15px", borderRadius: "8px", fontSize: "13px", fontWeight: "bold", marginBottom: "10px" },
-  modalContent: { backgroundColor: "var(--bg-card)", padding: "25px", borderRadius: "16px", width: "90%", maxWidth: "550px", border: "1px solid var(--border-color)", boxShadow: "0 25px 50px -12px rgba(0,0,0,0.6)", display: "flex", flexDirection: "column", gap: "15px" },
+  alertError: { backgroundColor: "rgba(239, 68, 68, 0.15)", border: "1px solid #ef4444", color: "#fca5a5", padding: "10px 15px", borderRadius: "8px", fontSize: "13px", fontWeight: "bold" },
+  modalContent: { backgroundColor: "rgba(15, 23, 42, 0.9)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", padding: "25px", borderRadius: "16px", width: "90%", maxWidth: "550px", border: "1px solid rgba(255, 255, 255, 0.15)", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.8)", display: "flex", flexDirection: "column", gap: "15px" },
   modalHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border-color)", paddingBottom: "15px" },
   modalTitle: { margin: 0, color: "var(--text-main)", fontSize: "18px", fontWeight: "bold" },
   uploadBox: { display: "flex", flexDirection: "column", gap: "12px", backgroundColor: "var(--bg-app)", padding: "18px", borderRadius: "12px", border: "1px dashed #3b82f6" },

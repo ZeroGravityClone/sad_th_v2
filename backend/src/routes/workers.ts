@@ -6,6 +6,14 @@ import { analyzeWithGroqVision, auditWithGroq } from "../lib/groq";
 
 type AppContext = Context<{ Bindings: Bindings; Variables: Variables }>;
 
+const ALLOWED_MIME_TYPES = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp"
+];
+const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
+
 export const workersRouter = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
 workersRouter.use(async (c, next) => {
@@ -115,6 +123,18 @@ workersRouter.put("/:id", async (c) => {
     return c.json({ detail: "Expediente no encontrado." }, 404);
   }
 
+  if (body.cedula && body.cedula !== worker.cedula) {
+    const existing = await c.env.DB.prepare(
+      "SELECT id FROM workers WHERE cedula = ? AND id != ?"
+    )
+      .bind(body.cedula, workerId)
+      .first();
+
+    if (existing) {
+      return c.json({ detail: "La Cédula indicada ya pertenece a otro trabajador." }, 400);
+    }
+  }
+
   await c.env.DB.prepare(
     `UPDATE workers SET 
       first_name = ?, last_name = ?, cedula = ?, address = ?, 
@@ -203,6 +223,14 @@ workersRouter.post("/:workerId/documents", async (c) => {
 
   if (!file || !(file instanceof File)) {
     return c.json({ detail: "Archivo requerido." }, 400);
+  }
+
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    return c.json({ detail: "El archivo excede el tamaño máximo permitido de 15 MB." }, 400);
+  }
+
+  if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+    return c.json({ detail: "Formato no permitido. Solo se aceptan PDFs e imágenes (JPG, PNG, WebP)." }, 400);
   }
 
   const description = String(formData.description || formData.file_name || file.name);
@@ -309,6 +337,14 @@ workersRouter.post("/auto-register", async (c) => {
 
   if (!file || !(file instanceof File)) {
     return c.json({ detail: "Archivo requerido." }, 400);
+  }
+
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    return c.json({ detail: "El archivo excede el tamaño máximo permitido de 15 MB." }, 400);
+  }
+
+  if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+    return c.json({ detail: "Formato no permitido. Solo se aceptan PDFs e imágenes (JPG, PNG, WebP)." }, 400);
   }
 
   const arrayBuffer = await file.arrayBuffer();

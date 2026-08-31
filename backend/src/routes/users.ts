@@ -74,6 +74,10 @@ const createUserHandler = async (c: AppContext) => {
     return c.json({ detail: "Nombre de usuario y contraseña requeridos." }, 400);
   }
 
+  if (String(password).length < 4) {
+    return c.json({ detail: "La contraseña debe tener al menos 4 caracteres." }, 400);
+  }
+
   const existing = await c.env.DB.prepare(
     "SELECT id FROM users WHERE username = ?"
   )
@@ -125,6 +129,14 @@ usersRouter.put("/:id", async (c) => {
     return c.json({ detail: "Usuario no encontrado." }, 404);
   }
 
+  if (userId === payload.id && body.role && body.role !== "ADMIN") {
+    return c.json({ detail: "No puedes revocar tus propios privilegios de Administrador." }, 400);
+  }
+
+  if (userId === 1 && body.role && body.role !== "ADMIN") {
+    return c.json({ detail: "No se puede cambiar el rol del Administrador principal." }, 400);
+  }
+
   let newUsername = body.username || user.username;
   let newRole = body.role || user.role;
   let newPermissions =
@@ -134,6 +146,9 @@ usersRouter.put("/:id", async (c) => {
   let newHashedPassword = user.hashed_password;
 
   if (body.password) {
+    if (String(body.password).length < 4) {
+      return c.json({ detail: "La contraseña debe tener al menos 4 caracteres." }, 400);
+    }
     newHashedPassword = await hashPassword(body.password);
   }
 
@@ -171,8 +186,13 @@ usersRouter.delete("/:id", async (c) => {
   }
 
   const userId = Number(c.req.param("id"));
+
+  if (userId === 1) {
+    return c.json({ detail: "No se puede eliminar el usuario Administrador principal del sistema." }, 400);
+  }
+
   if (userId === payload.id) {
-    return c.json({ detail: "No puedes eliminar tu propio usuario." }, 400);
+    return c.json({ detail: "No puedes eliminar tu propio usuario en sesión activa." }, 400);
   }
 
   await c.env.DB.prepare("DELETE FROM users WHERE id = ?").bind(userId).run();
