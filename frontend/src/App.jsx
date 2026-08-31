@@ -439,7 +439,7 @@ function App() {
         await axios.put(`/workers/${editingWorkerId}`, workerData, { headers: { Authorization: `Bearer ${token}` }});
         showToast("Expediente modificado con éxito.", "success");
       } else {
-        await axios.post("/workers/", workerData, { headers: { Authorization: `Bearer ${token}` }});
+        await axios.post("/workers", workerData, { headers: { Authorization: `Bearer ${token}` }});
         showToast("Expediente digitalizado y guardado con éxito.", "success");
       }
       handleCancelEdit(); if (recordsLoaded) fetchWorkers();

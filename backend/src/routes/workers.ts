@@ -8,7 +8,7 @@ type AppContext = Context<{ Bindings: Bindings; Variables: Variables }>;
 
 export const workersRouter = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
-workersRouter.use("*", async (c, next) => {
+workersRouter.use(async (c, next) => {
   const authHeader = c.req.header("Authorization");
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return c.json({ detail: "No autorizado." }, 401);
