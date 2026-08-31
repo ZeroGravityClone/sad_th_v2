@@ -1,0 +1,4 @@
+/auth/* https://sad-th-api.digitalth.workers.dev/auth/:splat 200
+/users/* https://sad-th-api.digitalth.workers.dev/users/:splat 200
+/workers/* https://sad-th-api.digitalth.workers.dev/workers/:splat 200
+/documents/* https://sad-th-api.digitalth.workers.dev/documents/:splat 200

@@ -1,4 +1,4 @@
-INSERT INTO workers (first_name, last_name, cedula, address, cargo, birth_date, phone, email, medical_history)
+INSERT OR IGNORE INTO workers (first_name, last_name, cedula, address, cargo, birth_date, phone, email, medical_history)
 VALUES 
 ('Ricardo', 'Morales Pinto', 'V-12456789', 'Urb. Las Acacias, Casa 12', 'Médico Internista', '2008-09-18', '0412-1234567', 'ricardo.morales@salud.gob.ve', '[ESTADO: ACTIVO] [DOCS: COMPLETO] - Expediente auditado y conforme.'),
 ('Patricia', 'Gómez Silva', 'V-18765432', 'Av. Principal Sabana Grande', 'Enfermera Especialista', '2015-03-10', '0414-9876543', 'patricia.gomez@hospital.com', '[ESTADO: ACTIVO] [DOCS: PENDIENTE] - Falta comprobante de Seguro Social.'),
