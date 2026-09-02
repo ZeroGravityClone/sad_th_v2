@@ -919,7 +919,7 @@ function App() {
           <div style={{
             position: "fixed", bottom: "25px", right: "25px", backgroundColor: "var(--bg-card)",
             borderLeft: `5px solid ${toast.type === "success" ? "#10b981" : toast.type === "error" ? "#ef4444" : toast.type === "warning" ? "#f59e0b" : "#3b82f6"}`,
-            padding: "15px 20px", borderRadius: "8px", boxShadow: "0 10px 25px rgba(0,0,0,0.5)", zIndex: 10000,
+            padding: "15px 20px", borderRadius: "8px", boxShadow: "0 10px 25px rgba(0,0,0,0.5)", zIndex: 10010, // <-- Por encima de todos los modales (máx. 10005) para que el toast siempre se vea al frente
             display: "flex", alignItems: "center", gap: "12px", color: "var(--text-main)", minWidth: "320px", justifyContent: "space-between"
           }} className="modal-animate">
             <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
