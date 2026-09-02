@@ -16,7 +16,7 @@ axios.defaults.baseURL = import.meta.env.VITE_API_URL || "";
 
 // --- ESTILOS GLOBALES ---
 const globalCss = `
-  /* MEJORA 2: VARIABLES CSS DE TEMA (Modo Oscuro por defecto = diseño original idéntico) */
+  /* Variables CSS de tema (modo oscuro = diseño original) */
   :root {
     --bg-app: #0f172a;
     --bg-card: #1e293b;
@@ -75,18 +75,18 @@ const globalCss = `
   ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
   ::-webkit-scrollbar-thumb:hover { background: #475569; }
 
-  /* FASE 2: Personalidad visual de los botones "Auditar con IA" y "Ficha" */
+  /* Estilos de los botones "Auditar con IA" y "Ficha" */
   .btn-ai-audit { background-color: rgba(99, 102, 241, 0.15) !important; color: #a5b4fc !important; border: 1px solid rgba(99, 102, 241, 0.4) !important; }
   .btn-ai-audit:hover { background-color: #6366f1 !important; color: #fff !important; transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 16px rgba(99, 102, 241, 0.5); filter: brightness(1.1); }
 
   .btn-print-ficha { background-color: rgba(16, 185, 129, 0.15) !important; color: #6ee7b7 !important; border: 1px solid rgba(16, 185, 129, 0.4) !important; }
   .btn-print-ficha:hover { background-color: #10b981 !important; color: #fff !important; transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.5); filter: brightness(1.1); }
 
-  /* FASE 3: Botón "PDF" con rojo suave por defecto y transición a rojo intenso en hover */
+  /* Botón "PDF": rojo suave por defecto, rojo intenso en hover */
   .btn-pdf-soft { background-color: rgba(239, 68, 68, 0.15) !important; color: #fca5a5 !important; border: 1px solid rgba(239, 68, 68, 0.4) !important; }
   .btn-pdf-soft:hover { background-color: #ef4444 !important; color: #fff !important; transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.5); filter: brightness(1.1); }
 
-  /* REDISEÑO INSTITUCIONAL: Botones azul eléctrico (Login "Ingresar" y "Guardar Expediente") */
+  /* Botones azul eléctrico institucional (Login "Ingresar" y "Guardar Expediente") */
   .btn-electric-blue:hover { background-color: #1d68e0 !important; filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 82, 204, 0.5); }
 `;
 
@@ -165,7 +165,6 @@ const DonutChart = ({ data, title }) => {
 };
 
 // --- APP PRINCIPAL ---
-// FASE 2/3: CATÁLOGOS DE PERMISOS GRANULARES
 const ALL_TABS_OPTIONS = [
   { id: "archive", label: "Digitalización" },
   { id: "stats", label: "Estadísticas" },
@@ -188,10 +187,10 @@ function App() {
 
   // FORMULARIO DIGITALIZACION
   const [editingWorkerId, setEditingWorkerId] = useState(null);
-  const [isAutoRegistering, setIsAutoRegistering] = useState(false); // <-- FASE 1: Auto-Registro Inteligente con IA
-  const [theme, setTheme] = useState("dark"); // <-- FASE 1: Modo Claro/Oscuro (fijo en 'dark' — toggle en beta, botón oculto temporalmente)
-  const [showPassword, setShowPassword] = useState(false); // <-- REDISEÑO LOGIN: visibilidad de la clave
-  const [loginDateTime, setLoginDateTime] = useState(new Date()); // <-- REDISEÑO LOGIN: reloj institucional
+  const [isAutoRegistering, setIsAutoRegistering] = useState(false);
+  const [theme, setTheme] = useState("dark"); // Fijo en 'dark' — toggle en beta, botón oculto temporalmente
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginDateTime, setLoginDateTime] = useState(new Date());
   const [autoRegisterSuccessMsg, setAutoRegisterSuccessMsg] = useState("");
   const autoRegisterInputRef = useRef(null);
   const [firstName, setFirstName] = useState("");
@@ -201,7 +200,7 @@ function App() {
   const [entryDate, setEntryDate] = useState("");
   const [phone, setPhone] = useState("");
   const [workEmail, setWorkEmail] = useState("");
-  const [workCargo, setWorkCargo] = useState(""); // <-- FASE 1: Cargo / Posición Laboral
+  const [workCargo, setWorkCargo] = useState("");
   const [workStatus, setWorkStatus] = useState("ACTIVO");
   const [docStatus, setDocStatus] = useState("COMPLETO"); 
   const [archiveNotes, setArchiveNotes] = useState("");
@@ -213,7 +212,7 @@ function App() {
   const [fileUpload, setFileUpload] = useState(null);
   const [fileDesc, setFileDesc] = useState("");
   const [isUploading, setIsUploading] = useState(false);
-  const [scanAnalysisMode, setScanAnalysisMode] = useState("fast"); // <-- FASE 1: Modo de análisis IA ("fast" | "full")
+  const [scanAnalysisMode, setScanAnalysisMode] = useState("fast"); // Modo de análisis IA ("fast" | "full")
 
   // MODAL DE USUARIOS
   const [showUserModal, setShowUserModal] = useState(false);
@@ -222,13 +221,13 @@ function App() {
   const [newUserPassword, setNewUserPassword] = useState("");
   const [newUserRole, setNewUserRole] = useState("GUEST");
   const [userSuccessMsg, setUserSuccessMsg] = useState(""); // <-- Banner de éxito interno (reemplaza alert nativo)
-  const [showEditUserModal, setShowEditUserModal] = useState(false); // <-- FASE 2: Edición de usuario y permisos
+  const [showEditUserModal, setShowEditUserModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [editUserRole, setEditUserRole] = useState("GUEST");
   const [editUserTabs, setEditUserTabs] = useState([]);
   const [editUserWorkStatuses, setEditUserWorkStatuses] = useState([]);
-  const [editUserName, setEditUserName] = useState(""); // <-- MEJORA 1: Edición de username
-  const [editUserPassword, setEditUserPassword] = useState(""); // <-- MEJORA 1: Nueva contraseña (opcional)
+  const [editUserName, setEditUserName] = useState("");
+  const [editUserPassword, setEditUserPassword] = useState(""); // Opcional
 
   // --- ESTADOS DE LA PESTAÑA "PDF ESCANEADOS" ---
   const [scannerConnected, setScannerConnected] = useState(false);
@@ -244,7 +243,6 @@ function App() {
   // Lista global conectada al backend
   const [globalDocsList, setGlobalDocsList] = useState([]);
 
-  // FASE 5: MODIFICAR/ELIMINAR DOCUMENTOS DESDE EL VISOR GLOBAL
   const [showEditDocModal, setShowEditDocModal] = useState(false);
   const [editingDoc, setEditingDoc] = useState(null);
   const [editDocCategory, setEditDocCategory] = useState("");
@@ -264,7 +262,7 @@ function App() {
   const [toast, setToast] = useState({ isOpen: false, message: "", type: "info" });
   const [confirm, setConfirm] = useState({ isOpen: false, title: "", message: "", onConfirm: null });
 
-  // --- FASE 2: ESTADO LOCAL DE AUDITORÍA EN VIVO ---
+  // --- ESTADO LOCAL DE AUDITORÍA EN VIVO ---
   const [auditingWorkerId, setAuditingWorkerId] = useState(null);
 
   const showToast = (message, type = "info") => {
@@ -290,7 +288,7 @@ function App() {
     }
   }, []);
 
-  // REDISEÑO LOGIN: Reloj institucional (actualiza cada minuto)
+  // Reloj institucional (actualiza cada minuto)
   useEffect(() => {
     const interval = setInterval(() => setLoginDateTime(new Date()), 60000);
     return () => clearInterval(interval);
@@ -326,7 +324,6 @@ function App() {
     } catch (err) { handleLogout(); }
   };
 
-  // FASE 1: TOGGLE DE MODO CLARO / OSCURO
   const handleToggleTheme = () => {
     const newTheme = theme === "dark" ? "light" : "dark";
     setTheme(newTheme);
@@ -377,20 +374,19 @@ function App() {
 
   const handleOpenUserModal = () => { setShowUserModal(true); fetchSystemUsers(); };
 
-  // FASE 2: EDICIÓN DE USUARIO Y PERMISOS GRANULARES
   const handleOpenEditUser = (su) => {
     setEditingUser(su);
     setEditUserRole(su.role || "GUEST");
     setEditUserTabs(Array.isArray(su.permissions?.tabs) ? su.permissions.tabs : ALL_TABS_OPTIONS.map(t => t.id));
     setEditUserWorkStatuses(Array.isArray(su.permissions?.allowed_work_statuses) ? su.permissions.allowed_work_statuses : ALL_WORK_STATUS_OPTIONS);
-    setEditUserName(su.username || ""); // <-- MEJORA 1
-    setEditUserPassword(""); // <-- MEJORA 1: siempre inicia en blanco (opcional)
+    setEditUserName(su.username || "");
+    setEditUserPassword(""); // Siempre inicia en blanco
     setShowEditUserModal(true);
   };
 
   const handleCloseEditUser = () => {
     setShowEditUserModal(false); setEditingUser(null); setEditUserRole("GUEST"); setEditUserTabs([]); setEditUserWorkStatuses([]);
-    setEditUserName(""); setEditUserPassword(""); // <-- MEJORA 1
+    setEditUserName(""); setEditUserPassword("");
   };
 
   const toggleEditUserTab = (tabId) => {
@@ -407,13 +403,13 @@ function App() {
     if (!editUserName.trim()) return showToast("El nombre de usuario no puede estar vacío.", "warning");
     try {
       const payload = {
-        username: editUserName.trim(), // <-- MEJORA 1
+        username: editUserName.trim(),
         role: editUserRole,
         permissions: editUserRole === "GUEST" ? { tabs: editUserTabs, allowed_work_statuses: editUserWorkStatuses } : null
       };
-      if (editUserPassword) payload.password = editUserPassword; // <-- MEJORA 1: solo si se escribió una nueva clave
+      if (editUserPassword) payload.password = editUserPassword; // Solo si se escribió una nueva clave
       const res = await axios.put(`/users/${editingUser.id}`, payload, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
-      // MEJORA 1 (Nota de estado): si el ADMIN se edita a sí mismo, refresca el estado local "user" al instante
+      // Si el ADMIN se edita a sí mismo, refresca el estado local "user" al instante
       if (user?.id === editingUser.id) {
         setUser(res.data);
       }
@@ -457,7 +453,7 @@ function App() {
     } catch (err) { showToast("Error al procesar el expediente. Cédula duplicada o campos inválidos.", "error"); }
   };
 
-  // FASE 1: AUTO-REGISTRO INTELIGENTE (Crea expediente + primer documento desde un solo PDF)
+  // Auto-registro: crea expediente + primer documento desde un solo PDF
   const handleAutoRegisterWorker = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -512,7 +508,7 @@ function App() {
     );
   };
 
-  // --- FASE 2: BOTÓN "AUDITAR CON IA" EN BÓVEDA DIGITAL ---
+  // --- AUDITORÍA CON IA (BÓVEDA DIGITAL) ---
   const handleAuditWorker = async (workerId) => {
     const token = localStorage.getItem("token");
     setAuditingWorkerId(workerId);
@@ -537,7 +533,7 @@ function App() {
     try { const res = await axios.get(`/workers/${workerId}/documents`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }); setWorkerDocs(res.data); } catch (err) {}
   };
 
-  // FASE 4: ELIMINACIÓN PERMANENTE DE DOCUMENTOS (Disco + BD)
+  // Elimina el documento permanentemente (disco + BD)
   const handleDeleteDocument = (documentId) => {
     triggerConfirm(
       "Eliminar Documento",
@@ -554,7 +550,6 @@ function App() {
     );
   };
 
-  // FASE 1: CARGA CONECTADA AL ENDPOINT REAL DE AUTO-CLASIFICACIÓN IA
   const handleUploadDoc = async (e) => {
     e.preventDefault(); if (!fileUpload) return showToast("Selecciona un archivo escaneado primero.", "warning");
     setIsUploading(true);
@@ -622,7 +617,7 @@ function App() {
     }, 2000);
   };
 
-  // --- FASE 1: CONEXIÓN REAL DEL BOTÓN AL ENDPOINT /auto ---
+  // --- ENDPOINT /auto DE CLASIFICACIÓN IA ---
   const handleManualUploadPDF = async (e) => {
     e.preventDefault();
     if(!selectedPatientForScan || !fileUpload) return showToast("Seleccione un expediente y el PDF.", "warning");
@@ -643,7 +638,7 @@ function App() {
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" }
       });
 
-      // Refrescamos el visor global (Fase 2)
+      // Refrescamos el visor global
       fetchGlobalDocs();
       
       setFileUpload(null); setFileDesc(""); setScanFolderNum(""); setQrInputManual("");
@@ -655,7 +650,6 @@ function App() {
     }
   };
 
-  // --- FASE 2: CONECTAR VISOR GLOBAL DE DOCUMENTOS REALES ---
   const fetchGlobalDocs = async () => {
     const token = localStorage.getItem("token");
     try {
@@ -668,7 +662,6 @@ function App() {
     }
   };
 
-  // FASE 5: MODIFICAR METADATA DE DOCUMENTOS (Visor Global)
   const handleOpenEditDoc = (doc) => {
     setEditingDoc(doc);
     setEditDocCategory(doc.category || "");
@@ -698,7 +691,6 @@ function App() {
     }
   };
 
-  // FASE 5: ELIMINAR DOCUMENTOS (Visor Global)
   const handleDeleteGlobalDocument = (documentId) => {
     triggerConfirm(
       "Eliminar Documento",
@@ -845,8 +837,8 @@ function App() {
   };
 
   // --- FILTROS DE EXPEDIENTES (CONSOLIDADOS) ---
-  // FASE 3: Estatus laborales visibles según permisos granulares del usuario GUEST
-  // REDISEÑO LOGIN: Formato de fecha y hora institucional "DD/MM/YYYY | HH:mm"
+  // Estatus laborales visibles según permisos granulares del usuario GUEST
+  // Formato de fecha y hora institucional "DD/MM/YYYY | HH:mm"
   const formattedLoginDateTime = `${String(loginDateTime.getDate()).padStart(2, "0")}/${String(loginDateTime.getMonth() + 1).padStart(2, "0")}/${loginDateTime.getFullYear()} | ${String(loginDateTime.getHours()).padStart(2, "0")}:${String(loginDateTime.getMinutes()).padStart(2, "0")}`;
 
   const visibleWorkStatusOptions = (user?.role === "GUEST" && Array.isArray(user?.permissions?.allowed_work_statuses))
@@ -955,7 +947,7 @@ function App() {
           </div>
         )}
 
-        {/* FASE 5: MODAL DE MODIFICACIÓN DE METADATA (Visor Global "PDF Escaneados") */}
+        {/* MODAL DE MODIFICACIÓN DE METADATA (Visor Global "PDF Escaneados") */}
         {showEditDocModal && editingDoc && (
           <div style={styles.modalOverlay}>
             <div style={{...styles.modalContent, maxWidth: "420px"}} className="modal-animate">
@@ -998,7 +990,7 @@ function App() {
           </div>
         )}
 
-        {/* FASE 2: MODAL DE EDICIÓN DE USUARIO Y PERMISOS GRANULARES */}
+        {/* MODAL DE EDICIÓN DE USUARIO Y PERMISOS GRANULARES */}
         {showEditUserModal && editingUser && (
           <div style={{...styles.modalOverlay, zIndex: 10005}}> {/* <-- Se abre sobre Gestión de Accesos (9999) */}
             <div style={{...styles.modalContent, maxWidth: "500px"}} className="modal-animate">
@@ -1078,7 +1070,7 @@ function App() {
                     <input type="text" placeholder="Descripción (opcional)" value={fileDesc} onChange={(e) => setFileDesc(e.target.value)} style={styles.formInput} className="input-interactive" />
                     <input type="file" onChange={(e) => setFileUpload(e.target.files[0])} style={{color: "var(--text-sub)", fontSize: "13px", width: "180px"}} required />
                   </div>
-                  {/* FASE 1: Toggle de Modo de Análisis IA */}
+                  {/* Toggle de Modo de Análisis IA */}
                   <div style={{display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--text-sub)"}}>
                     <Bot size={14} color="#0d9488" /> <span>Modo de Análisis:</span>
                     <button type="button" onClick={() => setScanAnalysisMode("fast")} style={{padding: "4px 10px", borderRadius: "6px", border: "1px solid var(--border-color)", cursor: "pointer", fontSize: "12px", backgroundColor: scanAnalysisMode === "fast" ? "#0d9488" : "var(--bg-card)", color: scanAnalysisMode === "fast" ? "#fff" : "var(--text-main)"}} className="btn-interactive">Rápido</button>
@@ -1088,7 +1080,7 @@ function App() {
                 </form>
               )}
               
-              {/* --- FASE 3: DETALLE DOCUMENTAL CON METADATA ENRIQUECIDA NATIVA --- */}
+              {/* --- DETALLE DOCUMENTAL CON METADATA ENRIQUECIDA --- */}
               <div style={styles.docList}>
                 {workerDocs.length === 0 ? <p style={{color: "#64748b", textAlign: "center", fontStyle: "italic", fontSize: "13px"}}>Sin archivos.</p> : 
                   workerDocs.map(doc => {
@@ -1108,7 +1100,7 @@ function App() {
                             )}
                           </div>
                         </div>
-                        {/* FASE 3: Fila de metadata nativa debajo del título */}
+                        {/* Fila de metadata debajo del título */}
                         <div style={{display: "flex", flexWrap: "wrap", gap: "12px", fontSize: "11px", color: "var(--text-sub)", paddingLeft: "26px", borderTop: "1px dashed var(--border-color)", paddingTop: "6px"}}>
                           <span>📁 <strong>Cat:</strong> {doc.category}</span>
                           <span>📦 <strong>Carpeta:</strong> {doc.folder_number || "S/N"}</span>
@@ -1137,10 +1129,10 @@ function App() {
 
               <form onSubmit={handleCreateUser} style={{display: "flex", gap: "10px", marginBottom: "15px"}}>
                 <input 
-                  type="text" // <-- CAMBIADO: De "email" a "text"
-                  placeholder="Nombre de usuario..." // <-- ACTUALIZADO: Más intuitivo
+                  type="text"
+                  placeholder="Nombre de usuario..."
                   value={newUserName} 
-                  onChange={e => setNewUserName(e.target.value)} // <-- CORREGIDO: "N" Mayúscula para evitar crasheos
+                  onChange={e => setNewUserName(e.target.value)} // Ojo: "N" mayúscula — un typo aquí ya rompió este formulario antes
                   style={styles.formInput} 
                   className="input-interactive" 
                   required
@@ -1168,7 +1160,7 @@ function App() {
         )}
 
         {!user ? (
-          // === LOGIN (REDISEÑO GLASSMORPHISM INSTITUCIONAL SAD-TH v2) ===
+          // === LOGIN ===
           <div style={{
             position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh",
             backgroundImage: "url('/bg-medical.jpg')",
@@ -1258,7 +1250,7 @@ function App() {
                 ...(user?.role === "ADMIN" ? [{ id: "settings", icon: <Settings size={16} />, label: "Configuración" }] : [])
                 // Omitimos "ai" visualmente, toda su lógica y estados permanecen intactos abajo
               ].filter((tab) => {
-                // FASE 3: Si el usuario es GUEST y tiene permisos granulares configurados, restringe las pestañas visibles
+                // Si el usuario es GUEST y tiene permisos granulares configurados, restringe las pestañas visibles
                 if (user?.role === "GUEST" && Array.isArray(user?.permissions?.tabs)) {
                   return user?.permissions.tabs.includes(tab.id);
                 }
@@ -1450,7 +1442,7 @@ function App() {
                     </button>
                   </div>
 
-                  {/* FASE 1: ACTUALIZACIÓN FORM DATA DEL MANUAL CON METADATA NATIVA */}
+                  {/* Formulario manual con metadata nativa */}
                   <form onSubmit={handleManualUploadPDF} style={{...styles.medicalForm, marginTop: "20px", border: "1px solid var(--border-color)"}}>
                     <h4 style={{margin: "0 0 10px 0", color: "var(--text-main)", fontSize: "14px"}}>Asociación Manual de PDF</h4>
                     <select value={selectedPatientForScan} onChange={e=>setSelectedPatientForScan(e.target.value)} style={styles.formInput} className="input-interactive" required>
@@ -1500,7 +1492,7 @@ function App() {
                     </div>
                   </div>
 
-                  {/* FASE 2: CONECTAR VISOR GLOBAL DE DOCUMENTOS REALES */}
+                  {/* Visor Global de Documentos */}
                   <div style={styles.patientsFeed}>
                     {filteredScannedDocsList.map(doc => {
                       const targetWorker = workers.find(w => w.id === doc.patient_id);
