@@ -10,7 +10,7 @@ const ALLOWED_MIME_TYPES = [
   "application/pdf",
   "image/jpeg",
   "image/png",
-  "image/webp"
+  "image/webp",
 ];
 const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
 
@@ -308,7 +308,7 @@ workersRouter.post("/:id/audit", async (c) => {
   }
 
   const auditResult = await auditWithGroq(
-    c.env.GROQ_API_KEY,
+    c.env.OPENROUTER_API_KEY,
     workStatus,
     categories
   );
@@ -356,7 +356,7 @@ workersRouter.post("/auto-register", async (c) => {
   const base64 = btoa(binaryString);
 
   const aiData = await analyzeWithGroqVision(
-    c.env.GROQ_API_KEY,
+    c.env.OPENROUTER_API_KEY,
     base64,
     file.type || "image/jpeg"
   );

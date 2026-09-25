@@ -4,7 +4,7 @@ export type Bindings = {
   B2_ENDPOINT: string;
   B2_APPLICATION_KEY_ID: string;
   B2_APPLICATION_KEY: string;
-  GROQ_API_KEY: string;
+  OPENROUTER_API_KEY: string;
   JWT_SECRET: string;
 };
 

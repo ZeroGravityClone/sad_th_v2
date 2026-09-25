@@ -21,15 +21,17 @@ Tu tarea es analizar visualmente la imagen de la planilla o documento y extraer 
 Solo devuelve el JSON sin explicaciones ni markdown.`;
 
   const response = await fetch(
-    "https://api.groq.com/openai/v1/chat/completions",
+    "https://openrouter.ai/api/v1/chat/completions",
     {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
+        "HTTP-Referer": "https://sad-th-v2.pages.dev",
+        "X-Title": "SAD-TH v2 Hospital System",
       },
       body: JSON.stringify({
-        model: "qwen/qwen3.6-27b",
+        model: "google/gemini-2.5-flash-lite",
         messages: [
           { role: "system", content: systemPrompt },
           {
@@ -56,7 +58,7 @@ Solo devuelve el JSON sin explicaciones ni markdown.`;
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(`Error en API Groq Vision: ${response.status} - ${errorText}`);
+    throw new Error(`Error en OpenRouter Vision: ${response.status} - ${errorText}`);
   }
 
   const result: any = await response.json();
@@ -86,15 +88,17 @@ Responde estrictamente en JSON:
 }`;
 
   const response = await fetch(
-    "https://api.groq.com/openai/v1/chat/completions",
+    "https://openrouter.ai/api/v1/chat/completions",
     {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
+        "HTTP-Referer": "https://sad-th-v2.pages.dev",
+        "X-Title": "SAD-TH v2 Hospital System",
       },
       body: JSON.stringify({
-        model: "openai/gpt-oss-20b",
+        model: "google/gemini-2.5-flash-lite",
         messages: [
           { role: "system", content: systemPrompt },
           {
