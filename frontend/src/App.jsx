@@ -88,6 +88,10 @@ const globalCss = `
 
   /* Botones azul eléctrico institucional (Login "Ingresar" y "Guardar Expediente") */
   .btn-electric-blue:hover { background-color: #1d68e0 !important; filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 82, 204, 0.5); }
+
+  .visor-panel:focus { outline: none; }
+  .visor-item { transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; }
+  .visor-item:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
 `;
 
 // --- COMPONENTE: GRÁFICO CIRCULAR INTERACTIVO (SVG Puro, 0 librerías extra) ---
@@ -302,6 +306,8 @@ function App() {
   const [visorDocs, setVisorDocs] = useState([]);
   const [visorLoading, setVisorLoading] = useState(false);
   const [visorSearch, setVisorSearch] = useState("");
+  const visorItemRefs = useRef({});
+  const visorRequestRef = useRef(0);
 
   const [showEditDocModal, setShowEditDocModal] = useState(false);
   const [editingDoc, setEditingDoc] = useState(null);
@@ -623,17 +629,20 @@ function App() {
 
   const fetchVisorDocs = async (workerId) => {
     const token = localStorage.getItem("token");
+    const requestId = ++visorRequestRef.current;
     setVisorLoading(true);
     try {
       const res = await axios.get(`/workers/${workerId}/documents`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      if (requestId !== visorRequestRef.current) return;
       setVisorDocs(res.data);
     } catch (err) {
+      if (requestId !== visorRequestRef.current) return;
       showToast("Error al cargar los documentos del expediente.", "error");
       setVisorDocs([]);
     } finally {
-      setVisorLoading(false);
+      if (requestId === visorRequestRef.current) setVisorLoading(false);
     }
   };
 
@@ -641,6 +650,49 @@ function App() {
     setVisorSelectedId(worker.id);
     setVisorDocs([]);
     fetchVisorDocs(worker.id);
+  };
+
+  const visorFocusItem = (worker) => {
+    const element = visorItemRefs.current[worker.id];
+    if (!element) return;
+    element.focus();
+    element.scrollIntoView({ block: "nearest" });
+  };
+
+  const visorSelectIndex = (index) => {
+    const list = visorFilteredWorkers;
+    if (list.length === 0) return;
+    const clamped = Math.min(Math.max(index, 0), list.length - 1);
+    const target = list[clamped];
+    if (target.id !== visorSelectedId) handleSelectVisorWorker(target);
+    visorFocusItem(target);
+  };
+
+  const visorMoveSelection = (step) => {
+    const list = visorFilteredWorkers;
+    if (list.length === 0) return;
+    const currentIndex = list.findIndex((w) => w.id === visorSelectedId);
+    if (currentIndex === -1) {
+      visorSelectIndex(step > 0 ? 0 : list.length - 1);
+      return;
+    }
+    visorSelectIndex(currentIndex + step);
+  };
+
+  const handleVisorKeyDown = (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      visorMoveSelection(1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      visorMoveSelection(-1);
+    } else if (e.target.tagName !== "INPUT" && e.key === "Home") {
+      e.preventDefault();
+      visorSelectIndex(0);
+    } else if (e.target.tagName !== "INPUT" && e.key === "End") {
+      e.preventDefault();
+      visorSelectIndex(visorFilteredWorkers.length - 1);
+    }
   };
 
   const handleOpenEditDoc = (doc) => {
@@ -1499,7 +1551,7 @@ function App() {
             {activeTab === "pdf_scans" && (
               <div style={styles.splitLayout}>
                 <div style={styles.leftCol}>
-                  <div style={{...styles.medicalForm, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)"}}>
+                  <div tabIndex={-1} onKeyDown={handleVisorKeyDown} className="visor-panel" style={{...styles.medicalForm, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)"}}>
                     <h4 style={{...styles.sectionTitle, margin: 0, fontSize: "15px"}}>
                       <FolderArchive size={18} color="#38bdf8" style={{marginRight: "8px"}} /> Selector de Expedientes
                     </h4>
@@ -1507,13 +1559,14 @@ function App() {
                       <Search size={16} style={styles.searchIcon} />
                       <input type="text" placeholder="Buscar por nombre o cédula..." value={visorSearch} onChange={(e) => setVisorSearch(e.target.value)} style={styles.searchInputField} className="input-interactive" />
                     </div>
+                    <p style={{margin: "0", color: "#64748b", fontSize: "11px", fontStyle: "italic"}}>Recorre la lista con las teclas ↑ y ↓</p>
                     <div style={{display: "flex", flexDirection: "column", gap: "8px", maxHeight: "540px", overflowY: "auto", paddingRight: "5px"}}>
                       {visorFilteredWorkers.length === 0 ? (
                         <p style={{margin: 0, color: "#64748b", fontSize: "13px", fontStyle: "italic", textAlign: "center"}}>Sin resultados en la bóveda.</p>
                       ) : visorFilteredWorkers.map((w) => {
                         const isSelected = visorSelectedId === w.id;
                         return (
-                          <button key={w.id} type="button" onClick={() => handleSelectVisorWorker(w)} style={{...styles.medicalCard, cursor: "pointer", textAlign: "left", padding: "14px", display: "flex", flexDirection: "column", gap: "6px", border: isSelected ? "2px solid #0052cc" : "1px solid rgba(255, 255, 255, 0.08)", backgroundColor: isSelected ? "rgba(0, 82, 204, 0.25)" : "rgba(30, 41, 59, 0.65)"}}>
+                          <button key={w.id} type="button" ref={(el) => { visorItemRefs.current[w.id] = el; }} className="visor-item" onClick={() => handleSelectVisorWorker(w)} style={{...styles.medicalCard, cursor: "pointer", textAlign: "left", padding: "14px", display: "flex", flexDirection: "column", gap: "6px", border: isSelected ? "2px solid #0052cc" : "1px solid rgba(255, 255, 255, 0.08)", backgroundColor: isSelected ? "rgba(0, 82, 204, 0.25)" : "rgba(30, 41, 59, 0.65)"}}>
                             <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px"}}>
                               <span style={{fontSize: "14px", fontWeight: "bold", color: "var(--text-main)"}}>{w.last_name}, {w.first_name}</span>
                               {isSelected && <span style={{...styles.patientIdBadge, backgroundColor: "#0052cc"}}>Seleccionado</span>}
