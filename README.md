@@ -1,0 +1,479 @@
+# SAD-TH v2 — Sistema de Archivo Digital de Talento Humano
+
+**API en producción:** `https://sad-th-api.digitalth.workers.dev`
+
+SAD-TH v2 es una aplicación web para la **gestión del archivo documental de Talento Humano** de un hospital: crea y consulta expedientes de trabajadores, digitaliza y clasifica documentos con inteligencia artificial, audita el estado de cada carpeta física y genera reportes.
+
+Todo funciona **sin servidor propio**: la API corre en Cloudflare Workers, los datos viven en D1 (SQLite) y los archivos escaneados se guardan en Backblaze B2 con URLs firmadas.
+
+---
+
+## Índice
+
+1. [Stack tecnológico](#1-stack-tecnológico)
+2. [Arquitectura](#2-arquitectura)
+3. [Estructura del repositorio](#3-estructura-del-repositorio)
+4. [Módulos del sistema](#4-módulos-del-sistema)
+5. [Requisitos previos](#5-requisitos-previos)
+6. [Instalación y ejecución en local](#6-instalación-y-ejecución-en-local)
+7. [Variables de entorno](#7-variables-de-entorno)
+8. [Base de datos](#8-base-de-datos)
+9. [Guía de uso](#9-guía-de-uso)
+10. [Referencia de la API](#10-referencia-de-la-api)
+11. [Roles y permisos](#11-roles-y-permisos)
+12. [Despliegue a producción](#12-despliegue-a-producción)
+13. [Seguridad](#13-seguridad)
+14. [Comandos útiles](#14-comandos-útiles)
+15. [Notas conocidas](#15-notas-conocidas)
+
+---
+
+## 1. Stack tecnológico
+
+| Capa | Tecnología |
+| --- | --- |
+| Frontend | React 19 + Vite 8 (JavaScript, JSX, estilos en línea con estética *glassmorphism*) |
+| HTTP client | Axios |
+| Iconografía | lucide-react |
+| Exportación | jsPDF + jspdf-autotable (PDF), xlsx (Excel) |
+| Backend | Cloudflare Workers + Hono 4 (TypeScript) |
+| Base de datos | Cloudflare D1 (SQLite serverless) |
+| Almacenamiento de archivos | Backblaze B2 (compatible S3, firmado con `aws4fetch`) |
+| Inteligencia artificial | OpenRouter — modelo `google/gemini-2.5-flash-lite` (visión y auditoría) |
+| Autenticación | JWT HS256 (24 h) + hash de contraseñas PBKDF2-SHA256 (100 000 iteraciones) |
+| Despliegue | `wrangler` (API) + Cloudflare Pages o estático (frontend) |
+
+---
+
+## 2. Arquitectura
+
+```mermaid
+flowchart LR
+    U["Navegador<br/>(React + Vite)"] -->|"HTTPS / JWT"| W["Cloudflare Workers<br/>API Hono"]
+    W --> D1[(Cloudflare D1<br/>users / workers /<br/>worker_documents)]
+    W -->|"subida y lectura"| B2[("Backblaze B2<br/>sad-th-docs")]
+    W -->|"prompt de visión<br/>y auditoría"| AI["OpenRouter<br/>Gemini 2.5 Flash Lite"]
+    B2 -->|"URL firmada (24 h)"| U
+```
+
+- El frontend nunca habla directamente con B2 ni con OpenRouter: todo pasa por la API.
+- Los archivos se sirven mediante **URL firmadas** con caducidad de 24 horas (`X-Amz-Expires=86400`), por lo que el botón **Ver** funciona sin recargar la página.
+- En desarrollo, Vite hace *proxy* de `/auth`, `/users`, `/workers` y `/documents` hacia `http://127.0.0.1:8787`.
+
+---
+
+## 3. Estructura del repositorio
+
+```
+sad_th_v2/
+├── backend/
+│   ├── src/
+│   │   ├── index.ts              # App Hono: CORS + montaje de routers + health check
+│   │   ├── types.ts              # Interfaces (Bindings, WorkerRecord, DocumentRecord...)
+│   │   ├── lib/
+│   │   │   ├── b2.ts             # Cliente B2: subir, borrar y firmar URL de descarga
+│   │   │   ├── crypto.ts         # hashPassword / verifyPassword (PBKDF2-SHA256)
+│   │   │   └── groq.ts           # analyzeWithVision() y auditWithAI() vía OpenRouter
+│   │   └── routes/
+│   │       ├── auth.ts           # Login y bootstrap del administrador
+│   │       ├── users.ts          # CRUD de usuarios y permisos
+│   │       ├── workers.ts        # Expedientes, documentos y auditoría IA
+│   │       └── documents.ts      # Visor global de documentos
+│   ├── schema.sql                # Esquema de la base de datos
+│   ├── seed.sql                  # Datos de ejemplo (opcional)
+│   ├── admin.sql                 # Insert histórico del administrador (obsoleto)
+│   ├── wrangler.json             # Configuración del Worker (bindings, vars)
+│   ├── .dev.vars                 # Secretos locales (NO se commitea, está en .gitignore)
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx               # Toda la UI: login, pestañas, modales y gráficos
+│   │   ├── main.jsx
+│   │   └── assets/
+│   ├── vite.config.js            # Puerto 5173 + proxy hacia la API local
+│   ├── .env.development          # VITE_API_URL vacío (usa el proxy)
+│   ├── .env.production           # VITE_API_URL = URL del Worker
+│   └── package.json
+└── README.md
+```
+
+---
+
+## 4. Módulos del sistema
+
+### 4.1 Backend (`backend/src`)
+
+| Router | Archivo | Responsabilidad |
+| --- | --- | --- |
+| `/auth` | `routes/auth.ts` | Inicio de sesión y creación del administrador inicial |
+| `/users` | `routes/users.ts` | Consulta de perfil, listado, creación, edición y borrado de usuarios (solo ADMIN) |
+| `/workers` | `routes/workers.ts` | Expedientes, subida de documentos (manual e IA), auto-registro y auditoría IA |
+| `/documents` | `routes/documents.ts` | Listado global de documentos, edición de metadatos y borrado |
+
+Librerías internas:
+
+- **`lib/b2.ts`** — `getB2Client`, `uploadToB2`, `deleteFromB2`, `getSignedDownloadUrl`.
+- **`lib/crypto.ts`** — hash y verificación de contraseñas con sal de 16 bytes.
+- **`lib/groq.ts`** — dos funciones de IA:
+  - `analyzeWithVision(apiKey, base64, mime)` → extrae datos estructurados de una imagen/PDF (nombres, cédula, cargo, categoría, título sugerido, `has_signature`…).
+  - `auditWithAI(apiKey, workStatus, documentList)` → devuelve `document_status` (`COMPLETO` / `PENDIENTE` / `CRITICO`) y `remarks`.
+
+### 4.2 Frontend (`frontend/src/App.jsx`)
+
+La interfaz se organiza en **pestañas** visibles en la barra superior tras iniciar sesión:
+
+| Pestaña | `id` | Descripción | Visibilidad |
+| --- | --- | --- | --- |
+| **Digitalización** | `archive` | Alta y edición de expedientes + *Bóveda Digital* con búsqueda y exportaciones | ADMIN y GUEST |
+| **Visor de Documentos** | `pdf_scans` | Vista maestro–detallada de **todos** los documentos del sistema | ADMIN y GUEST |
+| **Estadísticas** | `stats` | 4 indicadores y 2 gráficos circulares (demografía laboral y estado documental) | ADMIN y GUEST |
+| **Configuración** | `settings` | Administración de usuarios, roles y permisos | Solo ADMIN |
+| Asistente IA | `ai` | Chat de consulta normativa (la pestaña está oculta; su lógica permanece intacta) | Oculta |
+
+### 4.3 Inteligencia artificial
+
+| Función | Endpoint | Qué hace |
+| --- | --- | --- |
+| **Auto-registro de expediente** | `POST /workers/auto-register` | A partir de un PDF/imagen crea el trabajador **y** su primer documento |
+| **Subida asistida de escaneos** | `POST /workers/:id/documents/auto?mode=…` | Clasifica el documento (categoría + título) y detecta firmas |
+| **Auditoría de expediente** | `POST /workers/:id/audit` | Evalúa los documentos digitalizados contra el estatus laboral |
+
+---
+
+## 5. Requisitos previos
+
+- **Node.js 20 o superior** y `npm`.
+- Cuenta de **Cloudflare** con Workers, D1 y acceso a un dominio `*.workers.dev`.
+- Bucket de **Backblaze B2** con su *application key id* y *application key*.
+- Clave de API de **OpenRouter**.
+- (Opcional) `wrangler` instalado globalmente: `npm i -g wrangler`.
+
+---
+
+## 6. Instalación y ejecución en local
+
+### 6.1 Backend
+
+```bash
+cd backend
+npm install
+```
+
+Crea el archivo `backend/.dev.vars` (ya está ignorado por Git):
+
+```env
+JWT_SECRET=alguna-clave-larga-y-aleatoria
+B2_APPLICATION_KEY_ID=tu_key_id
+B2_APPLICATION_KEY=tu_application_key
+OPENROUTER_API_KEY=tu_clave_de_openrouter
+```
+
+Inicializa la base de datos local y arranca el servidor en el puerto **8787**:
+
+```bash
+npx wrangler d1 execute sad_th_db --local --file=./schema.sql
+npx wrangler d1 execute sad_th_db --local --file=./seed.sql   # datos de ejemplo (opcional)
+npm run dev
+```
+
+Verifica que responda:
+
+```bash
+curl http://127.0.0.1:8787/
+# {"status":"online","system":"SAD-TH v2 API","architecture":"..."}
+```
+
+### 6.2 Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abre **http://localhost:5173**. Las rutas `/auth`, `/users`, `/workers` y `/documents` se proyectan automáticamente hacia `127.0.0.1:8787` (ver `vite.config.js`).
+
+> Para compilar la versión de producción: `npm run build` (genera `frontend/dist`).
+
+---
+
+## 7. Variables de entorno
+
+### Backend
+
+| Variable | Dónde se define | Descripción |
+| --- | --- | --- |
+| `JWT_SECRET` | `.dev.vars` / secreto del Worker | Firma HMAC del token JWT (HS256) |
+| `B2_APPLICATION_KEY_ID` | `.dev.vars` / secreto del Worker | ID de la llave de Backblaze B2 |
+| `B2_APPLICATION_KEY` | `.dev.vars` / secreto del Worker | Llave de aplicación de B2 |
+| `OPENROUTER_API_KEY` | `.dev.vars` / secreto del Worker | Clave de OpenRouter para visión y auditoría |
+| `B2_BUCKET_NAME` | `wrangler.json` (`vars`) | Nombre del bucket (`sad-th-docs`) |
+| `B2_ENDPOINT` | `wrangler.json` (`vars`) | Endpoint regional S3 de B2 |
+| `DB` | `wrangler.json` (`d1_databases`) | Binding de la base D1 `sad_th_db` |
+
+### Frontend
+
+| Variable | Descripción |
+| --- | --- |
+| `VITE_API_URL` | URL base de la API. **Vacía en desarrollo** (usa el proxy de Vite) y apunta al Worker en producción. |
+
+---
+
+## 8. Base de datos
+
+Esquema definido en `backend/schema.sql`:
+
+| Tabla | Campos principales |
+| --- | --- |
+| `users` | `username`, `hashed_password`, `role` (`ADMIN`/`GUEST`), `permissions` (JSON), `is_active` |
+| `workers` | `first_name`, `last_name`, `cedula` (única), `cargo`, `birth_date`, `medical_history`, `updated_at` |
+| `worker_documents` | `worker_id` (FK → `workers`, borrado en cascada), `file_name`, `b2_key`, `category`, `folder_number`, `document_status`, `uploaded_by` (FK → `users`) |
+
+Índices: `idx_users_username`, `idx_workers_cedula`, `idx_documents_worker`.
+
+**Formato de `workers.medical_history`:**
+
+```
+[ESTADO: ACTIVO] [DOCS: COMPLETO] - Observaciones de la última auditoría
+```
+
+El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditoría IA. El sistema lee ambos con expresiones regulares, por lo que **conviene conservar ese formato** al editar a mano.
+
+**Categorías documentales disponibles:** `Cédula`, `Contrato`, `Constancia`, `Certificado`, `Título`, `Seguro Social`, `Otros`.
+
+**Estatus laborales:** `ACTIVO`, `EGRESADO`, `SEGURO SOCIAL`, `JUBILADO`, `VACACIONES`, `FALLECIDO`.
+
+---
+
+## 9. Guía de uso
+
+### 9.1 Iniciar sesión
+
+1. Abre la aplicación y introduce usuario y contraseña.
+2. El backend devuelve un token **JWT de 24 horas** que se guarda en `localStorage` y se envía en la cabecera `Authorization: Bearer …` de cada petición.
+3. Si es la primera vez que se instala el sistema, inicializa la cuenta administradora:
+
+   ```http
+   POST /auth/setup-admin
+   ```
+
+   La respuesta indica la clave inicial con la que queda creada. **Cámbiala de inmediato** desde *Configuración → Administrar Usuarios*.
+
+### 9.2 Pestaña *Digitalización*
+
+**Panel izquierdo — Ingreso de Carpeta (solo ADMIN)**
+
+1. Rellena nombres, apellidos, cédula, correo, fecha, teléfono, dirección y cargo.
+2. Selecciona el **Estatus Laboral** y el **Estado Documental** (`COMPLETO`, `PENDIENTE`, `CRITICO`).
+3. Escribe las observaciones de archivo.
+4. Pulsa **Guardar Expediente** para crear el registro.
+5. Para editar uno existente, pulsa el icono del **lápiz** en su tarjeta: el formulario pasa a *Modificando ID* y el botón se convierte en **Guardar Cambios** (el icono **X** cancela la edición).
+
+**Subida automática con IA:** el botón **Subir Carpeta Escaneada** abre el selector de archivos (PDF o imagen). La API extrae los datos con visión artificial, crea el expediente **y** su primer documento. Durante el proceso se muestra el overlay *Escaneando…*.
+
+> Los usuarios **GUEST** ven únicamente el aviso *Modo Consulta (Invitado)* y no pueden modificar registros.
+
+**Panel derecho — Bóveda Digital**
+
+| Botón | Función |
+| --- | --- |
+| **Sincronizar** | Recarga la lista desde el servidor |
+| **Lista** | Exporta el listado filtrado a **PDF** |
+| **Excel** | Exporta el listado a **XLSX** |
+| **Ficha** | Imprime la ficha del trabajador |
+| **PDF** | Descarga el PDF individual del expediente |
+| **Auditar con IA** | Ejecuta la auditoría IA (ver 9.4) |
+| **Archivos** | Abre el modal de documentos escaneados (ver 9.3) |
+| **Lápiz / Papelera** | Edita o elimina el expediente |
+
+Usa el campo de búsqueda para filtrar por nombre, cédula o cargo.
+
+### 9.3 Modal *Archivos Escaneados*
+
+1. Se abre desde el botón **Archivos** de un trabajador y lista sus documentos con categoría, carpeta, estatus y autor.
+2. Como **ADMIN**, rellena una descripción opcional, selecciona el archivo y elige el **Modo de Análisis**:
+   - **Rápido** — analiza con IA y, si el servicio falla, registra el documento con metadatos de respaldo.
+   - **Completo** — exige el análisis de IA; si falla, devuelve un error explicativo.
+3. Pulsa **Subir Escaneo**. La IA decide la **categoría** y un **título sugerido**, y si detecta firmas o sellos el documento queda como `validado`, si no como `digitalizado`.
+4. El documento aparece **inmediatamente** en la lista con su botón **Ver** (URL firmada), sin recargar la ventana.
+
+### 9.4 Auditoría IA
+
+Desde el botón **Auditar con IA** de la Bóveda Digital (solo visible para **ADMIN**):
+
+1. La API lee los documentos del trabajador (`category` + `file_name`) y su estatus laboral.
+2. La IA reconoce los documentos de forma **semántica**, evaluando la categoría *o* el nombre del archivo (p. ej. `Otros` + *"Cedula de identidad…"* cuenta como Cédula).
+3. Reglas de calificación:
+   - **ACTIVO / VACACIONES** → Cédula + Contrato + Seguro Social.
+   - **EGRESADO** → Cédula + Contrato + Constancia.
+   - **JUBILADO** → Cédula + Contrato + Certificado.
+   - **CRITICO** si falta Cédula o Contrato; **PENDIENTE** si falta el tercer documento.
+4. El resultado (`[DOCS: …]` y observaciones detalladas) se guarda en `medical_history` y el expediente se refresca en pantalla.
+
+### 9.5 Pestaña *Visor de Documentos*
+
+- Lista **maestro–detallada** de todos los documentos del sistema, con buscador global.
+- Al seleccionar un documento se muestran sus metadatos y la vista previa del archivo (URL firmada).
+- Como **ADMIN** puedes editar nombre, categoría, número de carpeta y estatus del documento, o eliminarlo (el objeto también se borra de B2).
+
+### 9.6 Pestaña *Estadísticas*
+
+- Cuatro tarjetas: total de expedientes, personal activo, egresados y *Seguro Social / Jubilados*.
+- Dos gráficos circulares: **Demografía Laboral** y **Estado Físico del Archivo**.
+
+### 9.7 Pestaña *Configuración* (solo ADMIN)
+
+- **Administrar Usuarios**: crear, editar y eliminar usuarios.
+- Al crear o editar un usuario `GUEST` puedes definir permisos granulares:
+  - **Pestañas visibles** (`permissions.tabs`): `archive`, `pdf_scans`, `stats`, `settings`.
+  - **Estatus laborales permitidos** (`permissions.allowed_work_statuses`): filtra las opciones del selector de estatus.
+- El usuario administrador principal (`id = 1`) no puede degradarse ni eliminarse.
+
+---
+
+## 10. Referencia de la API
+
+Todas las respuestas de error usan el formato `{ "detail": "mensaje" }`. Salvo `login` y `setup-admin`, **todas las rutas requieren** la cabecera `Authorization: Bearer <token>`. Las rutas con barra final (`/documents/`) son equivalentes a las que no la llevan.
+
+### `/auth`
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `POST` | `/auth/login` | Acepta JSON o `x-www-form-urlencoded`. Devuelve `{ access_token, token_type }` |
+| `POST` | `/auth/setup-admin` | Crea o resetea la cuenta administradora inicial |
+
+### `/users`
+
+| Método | Ruta | Rol | Descripción |
+| --- | --- | --- | --- |
+| `GET` | `/users/me` | Cualquiera | Perfil del usuario autenticado |
+| `GET` | `/users` | ADMIN | Lista todos los usuarios |
+| `POST` | `/users` | ADMIN | Crea usuario: `{ username, password, role, permissions }` |
+| `PUT` | `/users/:id` | ADMIN | Actualiza usuario (rol, permisos, contraseña) |
+| `DELETE` | `/users/:id` | ADMIN | Elimina usuario |
+
+### `/workers`
+
+| Método | Ruta | Rol | Descripción |
+| --- | --- | --- | --- |
+| `GET` | `/workers` | Cualquiera | Lista expedientes |
+| `POST` | `/workers` | ADMIN | Crea expediente |
+| `PUT` | `/workers/:id` | ADMIN | Actualiza expediente |
+| `DELETE` | `/workers/:id` | ADMIN | Elimina el expediente (sus documentos caen en cascada en D1) |
+| `POST` | `/workers/auto-register` | ADMIN | Crea expediente + documento desde archivo (`multipart: file`) |
+| `GET` | `/workers/:workerId/documents` | Cualquiera | Documentos del trabajador (con URL firmada) |
+| `POST` | `/workers/:workerId/documents` | ADMIN | Subida manual: `file`, `description`/`file_name`, `category`, `folder_number`, `document_status` |
+| `POST` | `/workers/:workerId/documents/auto?mode=fast\|full` | ADMIN | Subida con IA: `file` (devuelve 201 con `file_path` firmado) |
+| `POST` | `/workers/:id/audit` | Autenticado | Auditoría IA del expediente (el botón en la interfaz es de ADMIN) |
+
+### `/documents`
+
+| Método | Ruta | Rol | Descripción |
+| --- | --- | --- | --- |
+| `GET` | `/documents/all` | Cualquiera | Todos los documentos con datos del trabajador y subidor |
+| `PUT` | `/documents/:id` | ADMIN | Actualiza metadatos (`file_name`, `category`, `folder_number`, `document_status`) |
+| `DELETE` | `/documents/:id` | ADMIN | Borra el documento en D1 **y** el objeto en B2 |
+
+**Ejemplo de login:**
+
+```bash
+curl -X POST https://sad-th-api.digitalth.workers.dev/auth/login \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "username=USUARIO&password=CLAVE"
+```
+
+**Ejemplo de subida asistida:**
+
+```bash
+curl -X POST "https://sad-th-api.digitalth.workers.dev/workers/1/documents/auto?mode=fast" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "file=@escaneo.png;type=image/png"
+```
+
+---
+
+## 11. Roles y permisos
+
+| Capacidad | ADMIN | GUEST |
+| --- | :---: | :---: |
+| Consultar expedientes y documentos | ✅ | ✅ |
+| Exportar PDF / Excel | ✅ | ✅ |
+| Ver estadísticas y visor de documentos | ✅ | según `permissions.tabs` |
+| Crear / editar / eliminar expedientes | ✅ | ❌ |
+| Subir y borrar documentos | ✅ | ❌ |
+| Ejecutar auditoría IA | ✅ | ❌ |
+| Gestionar usuarios | ✅ | ❌ |
+
+---
+
+## 12. Despliegue a producción
+
+### 12.1 API (Cloudflare Workers)
+
+```bash
+cd backend
+npx wrangler deploy
+```
+
+Configura los secretos **una sola vez** (no viajan en el código):
+
+```bash
+npx wrangler secret put JWT_SECRET
+npx wrangler secret put B2_APPLICATION_KEY_ID
+npx wrangler secret put B2_APPLICATION_KEY
+npx wrangler secret put OPENROUTER_API_KEY
+```
+
+Si la base de datos de producción aún no existe, aplica el esquema con `--remote`:
+
+```bash
+npx wrangler d1 execute sad_th_db --remote --file=./schema.sql
+```
+
+### 12.2 Frontend
+
+1. Define `VITE_API_URL` en `frontend/.env.production` con la URL del Worker.
+2. Compila: `npm run build`.
+3. Publica la carpeta `frontend/dist` en **Cloudflare Pages** (o cualquier hosting estático).
+
+---
+
+## 13. Seguridad
+
+- **Contraseñas** guardadas como `sal:hash` con PBKDF2-SHA256 y 100 000 iteraciones; nunca en texto plano.
+- **JWT HS256** con caducidad de 24 h; las rutas de negocio lo validan antes de ejecutarse.
+- **URLs firmadas** de B2 con expiración: los archivos no son públicos ni permanentes.
+- **`.dev.vars`** está en `.gitignore`; nunca debe subirse a Git.
+- **CORS** habilitado globalmente en `src/index.ts`.
+- Recomendaciones:
+  - Cambia la contraseña del administrador inicial apenas se instale el sistema.
+  - Usa un `JWT_SECRET` largo y aleatorio, distinto entre entornos.
+  - Protege o elimina `POST /auth/setup-admin` una vez creada la cuenta admin, ya que **resetea** dicha cuenta.
+
+---
+
+## 14. Comandos útiles
+
+| Comando | Ubicación | Descripción |
+| --- | --- | --- |
+| `npm run dev` | `backend` | API local en `http://127.0.0.1:8787` |
+| `npm run deploy` / `npx wrangler deploy` | `backend` | Despliega la API |
+| `npx tsc --noEmit` | `backend` | Verifica la compilación TypeScript |
+| `npx wrangler d1 execute sad_th_db --local --command "SELECT …"` | `backend` | Consulta la D1 local |
+| `npm run dev` | `frontend` | Frontend local en `http://localhost:5173` |
+| `npm run build` | `frontend` | Compila producción en `frontend/dist` |
+| `npm run lint` | `frontend` | Análisis estático con ESLint |
+
+---
+
+## 15. Notas conocidas
+
+- El título de `frontend/index.html` sigue siendo `mi_frontend_medico`; se recomienda renombrarlo a *SAD-TH v2*.
+- La pestaña del **Asistente IA** está oculta en la barra, pero su estado y lógica permanecen en `App.jsx`.
+- `backend/admin.sql` es un artefacto histórico: el arranque del administrador real lo hace `POST /auth/setup-admin`.
+- `backend/seed.sql` solo se aplica a la base **local**; sirve para probar la interfaz con datos de ejemplo.
+- `DELETE /workers/:id` borra los registros de D1 en cascada, pero **no** elimina los objetos correspondientes del bucket B2; conviene revisar `sad-th-docs` periódicamente para depurar huérfanos.
+
+---
+
+*Proyecto desarrollado para el Hospital General del Sur — Talento Humano.*
