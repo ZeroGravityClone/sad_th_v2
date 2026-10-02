@@ -547,11 +547,10 @@ function App() {
 
     try {
       const res = await axios.post(`/workers/${selectedWorker.id}/documents/auto?mode=${scanAnalysisMode}`, formData, { headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" }});
-      // Actualizamos únicamente el estado local workerDocs con el documento devuelto por la IA
-      setWorkerDocs(prev => [...prev, res.data]);
-      setFileUpload(null); setFileDesc("");
+      setWorkerDocs(prev => [res.data, ...prev]);
+      setFileUpload(null); setFileDesc(""); e.target.reset();
       showToast(`Documento clasificado por IA como: ${res.data.category || "Otros"}.`, "success");
-    } catch (err) { showToast("Error al procesar el archivo.", "error"); } finally { setIsUploading(false); }
+    } catch (err) { showToast(err.response?.data?.detail || "Error al procesar el archivo.", "error"); } finally { setIsUploading(false); }
   };
 
   const fetchVisorDocs = async (workerId) => {

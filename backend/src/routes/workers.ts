@@ -2,7 +2,7 @@ import { Hono, Context } from "hono";
 import { verify } from "hono/jwt";
 import { Bindings, Variables, WorkerRecord, DocumentRecord, JWTPayload } from "../types";
 import { getB2Client, uploadToB2, getSignedDownloadUrl } from "../lib/b2";
-import { analyzeWithGroqVision, auditWithGroq } from "../lib/groq";
+import { analyzeWithVision, auditWithAI } from "../lib/groq";
 
 type AppContext = Context<{ Bindings: Bindings; Variables: Variables }>;
 
@@ -215,7 +215,7 @@ workersRouter.get("/:workerId/documents", async (c) => {
   return c.json(formatted);
 });
 
-workersRouter.post("/:workerId/documents", async (c) => {
+const uploadWorkerDocHandler = async (c: AppContext) => {
   const payload = c.get("jwtPayload");
   const workerId = Number(c.req.param("workerId"));
   const formData = await c.req.parseBody();
@@ -248,39 +248,182 @@ workersRouter.post("/:workerId/documents", async (c) => {
     c.env.B2_APPLICATION_KEY
   );
 
-  await uploadToB2(
-    b2Client,
-    c.env.B2_ENDPOINT,
-    c.env.B2_BUCKET_NAME,
-    b2Key,
-    arrayBuffer,
-    file.type || "application/octet-stream"
+  try {
+    await uploadToB2(
+      b2Client,
+      c.env.B2_ENDPOINT,
+      c.env.B2_BUCKET_NAME,
+      b2Key,
+      arrayBuffer,
+      file.type || "application/octet-stream"
+    );
+  } catch {
+    return c.json({ detail: "No se pudo subir el archivo al almacenamiento en la nube. Intente de nuevo." }, 500);
+  }
+
+  let newDoc: DocumentRecord | null = null;
+  try {
+    const result = await c.env.DB.prepare(
+      `INSERT INTO worker_documents (worker_id, file_name, b2_key, category, folder_number, qr_code, document_status, uploaded_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        workerId,
+        description,
+        b2Key,
+        category,
+        folderNumber,
+        qrCode,
+        docStatus,
+        payload.id
+      )
+      .run();
+
+    newDoc = (await c.env.DB.prepare(
+      "SELECT * FROM worker_documents WHERE id = ?"
+    )
+      .bind(result.meta.last_row_id)
+      .first()) as unknown as DocumentRecord;
+  } catch {
+    return c.json({ detail: "No se pudo registrar el documento en la base de datos." }, 500);
+  }
+
+  if (!newDoc) {
+    return c.json({ detail: "No se pudo registrar el documento en la base de datos." }, 500);
+  }
+
+  let fileUrl = "";
+  try {
+    fileUrl = await getSignedDownloadUrl(
+      b2Client,
+      c.env.B2_ENDPOINT,
+      c.env.B2_BUCKET_NAME,
+      b2Key
+    );
+  } catch {}
+
+  return c.json({ ...newDoc, file_path: fileUrl }, 201);
+};
+
+workersRouter.post("/:workerId/documents", uploadWorkerDocHandler);
+workersRouter.post("/:workerId/documents/", uploadWorkerDocHandler);
+
+const uploadWorkerDocAutoHandler = async (c: AppContext) => {
+  const payload = c.get("jwtPayload");
+  const workerId = Number(c.req.param("workerId"));
+  const modeParam = c.req.query("mode") || "fast";
+
+  if (modeParam !== "fast" && modeParam !== "full") {
+    return c.json({ detail: "Modo de análisis inválido. Debe ser 'fast' o 'full'." }, 400);
+  }
+
+  const formData = await c.req.parseBody();
+  const file = formData.file;
+
+  if (!file || !(file instanceof File)) {
+    return c.json({ detail: "Archivo requerido." }, 400);
+  }
+
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    return c.json({ detail: "El archivo excede el tamaño máximo permitido de 15 MB." }, 400);
+  }
+
+  if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+    return c.json({ detail: "Formato no permitido. Solo se aceptan PDFs e imágenes (JPG, PNG, WebP)." }, 400);
+  }
+
+  const arrayBuffer = await file.arrayBuffer();
+  const uint8Array = new Uint8Array(arrayBuffer);
+  let binaryString = "";
+  for (let i = 0; i < uint8Array.length; i++) {
+    binaryString += String.fromCharCode(uint8Array[i]);
+  }
+  const base64 = btoa(binaryString);
+
+  let aiData: Record<string, any> = {};
+  try {
+    aiData = await analyzeWithVision(c.env.OPENROUTER_API_KEY, base64, file.type);
+  } catch (err) {
+    if (modeParam === "full") {
+      const message = err instanceof Error ? err.message : "Error desconocido";
+      return c.json({ detail: `No se pudo analizar el documento con IA: ${message}` }, 502);
+    }
+  }
+
+  const category = String(aiData.category || "Otros");
+  const docTitle = String(aiData.suggested_title || file.name);
+  const signatureDetected = String(aiData.has_signature ?? "").toLowerCase() === "true";
+  const docStatus = signatureDetected ? "validado" : "digitalizado";
+  const folderNumber = String(formData.folder_number || "S/N");
+  const qrCode = String(formData.qr_code || "");
+
+  const timestamp = Date.now();
+  const b2Key = `${workerId}_${timestamp}_${file.name.replace(/\s+/g, "_")}`;
+
+  const b2Client = getB2Client(
+    c.env.B2_APPLICATION_KEY_ID,
+    c.env.B2_APPLICATION_KEY
   );
 
-  const result = await c.env.DB.prepare(
-    `INSERT INTO worker_documents (worker_id, file_name, b2_key, category, folder_number, qr_code, document_status, uploaded_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  )
-    .bind(
-      workerId,
-      description,
+  try {
+    await uploadToB2(
+      b2Client,
+      c.env.B2_ENDPOINT,
+      c.env.B2_BUCKET_NAME,
       b2Key,
-      category,
-      folderNumber,
-      qrCode,
-      docStatus,
-      payload.id
+      arrayBuffer,
+      file.type || "application/octet-stream"
+    );
+  } catch {
+    return c.json({ detail: "No se pudo subir el archivo al almacenamiento en la nube. Intente de nuevo." }, 500);
+  }
+
+  let newDoc: DocumentRecord | null = null;
+  try {
+    const result = await c.env.DB.prepare(
+      `INSERT INTO worker_documents (worker_id, file_name, b2_key, category, folder_number, qr_code, document_status, uploaded_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .run();
+      .bind(
+        workerId,
+        docTitle,
+        b2Key,
+        category,
+        folderNumber,
+        qrCode,
+        docStatus,
+        payload.id
+      )
+      .run();
 
-  const newDoc = (await c.env.DB.prepare(
-    "SELECT * FROM worker_documents WHERE id = ?"
-  )
-    .bind(result.meta.last_row_id)
-    .first()) as unknown as DocumentRecord;
+    newDoc = (await c.env.DB.prepare(
+      "SELECT * FROM worker_documents WHERE id = ?"
+    )
+      .bind(result.meta.last_row_id)
+      .first()) as unknown as DocumentRecord;
+  } catch {
+    return c.json({ detail: "No se pudo registrar el documento en la base de datos." }, 500);
+  }
 
-  return c.json(newDoc, 201);
-});
+  if (!newDoc) {
+    return c.json({ detail: "No se pudo registrar el documento en la base de datos." }, 500);
+  }
+
+  let fileUrl = "";
+  try {
+    fileUrl = await getSignedDownloadUrl(
+      b2Client,
+      c.env.B2_ENDPOINT,
+      c.env.B2_BUCKET_NAME,
+      b2Key
+    );
+  } catch {}
+
+  return c.json({ ...newDoc, file_path: fileUrl }, 201);
+};
+
+workersRouter.post("/:workerId/documents/auto", uploadWorkerDocAutoHandler);
+workersRouter.post("/:workerId/documents/auto/", uploadWorkerDocAutoHandler);
 
 workersRouter.post("/:id/audit", async (c) => {
   const workerId = Number(c.req.param("id"));
@@ -307,7 +450,7 @@ workersRouter.post("/:id/audit", async (c) => {
     workStatus = match[1].trim();
   }
 
-  const auditResult = await auditWithGroq(
+  const auditResult = await auditWithAI(
     c.env.OPENROUTER_API_KEY,
     workStatus,
     categories
@@ -355,7 +498,7 @@ workersRouter.post("/auto-register", async (c) => {
   }
   const base64 = btoa(binaryString);
 
-  const aiData = await analyzeWithGroqVision(
+  const aiData = await analyzeWithVision(
     c.env.OPENROUTER_API_KEY,
     base64,
     file.type || "image/jpeg"

@@ -1,4 +1,4 @@
-export async function analyzeWithGroqVision(
+export async function analyzeWithVision(
   apiKey: string,
   base64Image: string,
   mimeType: string = "image/jpeg"
@@ -16,8 +16,10 @@ Tu tarea es analizar visualmente la imagen de la planilla o documento y extraer 
   "email": "Correo electrónico real del documento o null",
   "category": "Cédula, Contrato, Constancia, Certificado, Título, Seguro Social u Otros",
   "suggested_title": "Título descriptivo corto",
+  "has_signature": "true si el documento contiene firmas manuscritas o sellos visibles, false en caso contrario",
   "remarks": "Observaciones breves"
 }
+has_signature debe devolver true o false según se haya detectado firmas o sellos en el documento.
 Solo devuelve el JSON sin explicaciones ni markdown.`;
 
   const response = await fetch(
@@ -66,7 +68,7 @@ Solo devuelve el JSON sin explicaciones ni markdown.`;
   return content ? JSON.parse(content) : {};
 }
 
-export async function auditWithGroq(
+export async function auditWithAI(
   apiKey: string,
   workStatus: string,
   existingCategories: string[]

@@ -19,7 +19,7 @@ app.get("/", (c) => {
   return c.json({
     status: "online",
     system: "SAD-TH v2 API",
-    architecture: "Cloudflare Workers + D1 + Backblaze B2 + Groq Vision",
+    architecture: "Cloudflare Workers + D1 + Backblaze B2 + OpenRouter Vision",
   });
 });
 
