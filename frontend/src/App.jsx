@@ -6,7 +6,7 @@ import {
   MapPin, CreditCard, Bot, Send, ShieldAlert,
   Printer, FileDown, FileSpreadsheet, Paperclip, Eye, Trash2,
   PieChart, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
-  AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff
+  AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2
 } from "lucide-react";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
@@ -53,6 +53,8 @@ const globalCss = `
   
   @keyframes fadeInScale { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
   .modal-animate { animation: fadeInScale 0.2s ease-out forwards; }
+
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
   /* Animación del Pie Chart SVG */
   .pie-slice { transition: stroke-width 0.2s ease, opacity 0.2s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; transform-origin: center; }
@@ -1171,6 +1173,38 @@ function App() {
               ))}
             </div>
 
+            {isAutoRegistering && (
+              <div style={{
+                position: "fixed",
+                top: 0,
+                left: 0,
+                width: "100vw",
+                height: "100vh",
+                backgroundColor: "rgba(0, 0, 0, 0.7)",
+                backdropFilter: "blur(8px)",
+                WebkitBackdropFilter: "blur(8px)",
+                zIndex: 10000,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center"
+              }}>
+                <div style={{
+                  backgroundColor: "rgba(15, 23, 42, 0.8)",
+                  backdropFilter: "blur(16px)",
+                  WebkitBackdropFilter: "blur(16px)",
+                  border: "1px solid rgba(255, 255, 255, 0.12)",
+                  borderRadius: "16px",
+                  padding: "24px",
+                  textAlign: "center",
+                  color: "#f1f5f9",
+                  minWidth: "300px"
+                }}>
+                  <Loader2 size={48} color="#38bdf8" style={{animation: "spin 1s linear infinite"}} />
+                  <p style={{margin: "16px 0 0 0", fontSize: "15px", fontWeight: "bold"}}>Escaneando expediente con IA...</p>
+                </div>
+              </div>
+            )}
+
             {/* PESTAÑA 1: DIGITALIZACIÓN */}
             {activeTab === "archive" && (
               <div style={styles.splitLayout}>
@@ -1218,7 +1252,7 @@ function App() {
                         <button type="submit" style={{...styles.btnPrimary, backgroundColor: editingWorkerId ? "#003d99" : "#0052cc"}} className="btn-interactive btn-electric-blue">{editingWorkerId ? "Guardar Cambios" : "Guardar Expediente"}</button>
                         {!editingWorkerId && (
                           <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, backgroundColor: "#6366f1", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado">
-                            <Upload size={16} /> {isAutoRegistering ? "Analizando con Llama 4..." : "Subir Carpeta Escaneada"}
+                            <Upload size={16} /> {isAutoRegistering ? "Escaneando..." : "Subir Carpeta Escaneada"}
                           </button>
                         )}
                         <input type="file" ref={autoRegisterInputRef} onChange={handleAutoRegisterWorker} accept=".pdf,image/*" style={{display: "none"}} />
