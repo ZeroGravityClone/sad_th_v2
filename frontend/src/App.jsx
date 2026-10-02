@@ -4,13 +4,11 @@ import {
   FolderArchive, User, LogOut, Plus, Calendar, 
   Phone, Mail, FileText, Edit, RefreshCw, X, Search, 
   MapPin, CreditCard, Bot, Send, ShieldAlert,
-  Printer, FileDown, FileSpreadsheet, Paperclip, Eye, Trash2,
+  Printer, FileDown, Paperclip, Eye, Trash2,
   PieChart, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2
 } from "lucide-react";
 import jsPDF from "jspdf";
-import "jspdf-autotable";
-import * as XLSX from "xlsx";
 
 axios.defaults.baseURL = import.meta.env.VITE_API_URL || "";
 
@@ -164,6 +162,76 @@ const DonutChart = ({ data, title }) => {
       </div>
     </div>
   );
+};
+
+const WORK_STATUS_COLORS = {
+  ACTIVO: "#0ea5e9",
+  EGRESADO: "#8b5cf6",
+  "SEGURO SOCIAL": "#f43f5e",
+  JUBILADO: "#eab308",
+  VACACIONES: "#14b8a6",
+  FALLECIDO: "#64748b",
+  "SIN ESTADO": "#475569",
+};
+
+const DOC_STATUS_COLORS = {
+  COMPLETO: "#10b981",
+  PENDIENTE: "#f59e0b",
+  CRITICO: "#ef4444",
+};
+
+const WORK_STATUS_LABELS = {
+  ACTIVO: "Activos",
+  EGRESADO: "Egresados",
+  "SEGURO SOCIAL": "Seguro Social",
+  JUBILADO: "Jubilados",
+  VACACIONES: "Vacaciones",
+  FALLECIDO: "Fallecidos",
+  "SIN ESTADO": "Sin estado",
+};
+
+const WORK_STATUS_ORDER = ["ACTIVO", "VACACIONES", "EGRESADO", "JUBILADO", "SEGURO SOCIAL", "FALLECIDO", "SIN ESTADO"];
+
+const parseWorkerHistory = (medicalHistory) => {
+  const fullMatch = medicalHistory ? medicalHistory.match(/^\[ESTADO: (.*?)\] \[DOCS: (.*?)\] - (.*)$/) : null;
+  const partialMatch = medicalHistory ? medicalHistory.match(/^\[ESTADO: (.*?)\] - (.*)$/) : null;
+
+  let workStatus = "ACTIVO", docStatus = "PENDIENTE", notes = medicalHistory || "Sin observaciones.";
+  if (fullMatch) {
+    workStatus = fullMatch[1];
+    docStatus = fullMatch[2];
+    notes = fullMatch[3];
+  } else if (partialMatch) {
+    workStatus = partialMatch[1];
+    notes = partialMatch[2];
+  }
+
+  return { workStatus, docStatus, notes };
+};
+
+const formatDate = (value) => {
+  if (!value) return "No registrado";
+  const parts = String(value).split("-");
+  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+};
+
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+
+const docStatusColorFor = (docStatus) => {
+  if (docStatus === "COMPLETO") return "#10b981";
+  if (docStatus === "CRITICO") return "#ef4444";
+  return "#f59e0b";
+};
+
+const extractHistoryField = (medicalHistory, key) => {
+  const match = (medicalHistory || "").match(new RegExp(`\\[${key}:\\s*([^\\]]+)\\]`));
+  return match ? match[1].trim().toUpperCase() : "";
 };
 
 // --- APP PRINCIPAL ---
@@ -620,13 +688,91 @@ function App() {
     );
   };
 
-  // IMPRIMIR Y PDF
   const handlePrintCard = (worker) => {
+    const { workStatus, docStatus, notes } = parseWorkerHistory(worker.medical_history);
+    const emittedAt = new Date().toLocaleDateString();
     const printWindow = window.open("", "_blank");
+
     printWindow.document.write(`
-      <html><head><title>Ficha - ${worker.first_name} ${worker.last_name}</title><style>body { font-family: Arial, sans-serif; padding: 30px; } h1 { color: #0d9488; border-bottom: 2px solid #0d9488; padding-bottom: 10px;} .detail { margin-bottom: 15px; font-size: 16px; } .label { font-weight: bold; width: 150px; display: inline-block; color: #333;}</style></head>
-      <body><h1>Ficha de Personal - SAD-TH</h1><div class="detail"><span class="label">Nombres:</span> ${worker.first_name}</div><div class="detail"><span class="label">Apellidos:</span> ${worker.last_name}</div><div class="detail"><span class="label">Cédula:</span> ${worker.cedula}</div><div class="detail"><span class="label">Cargo:</span> ${worker.cargo || "No especificado"}</div><div class="detail"><span class="label">F. Ingreso:</span> ${worker.birth_date}</div><div class="detail"><span class="label">Teléfono:</span> ${worker.phone || "N/A"}</div><div class="detail"><span class="label">Dirección:</span> ${worker.address || "N/A"}</div><div class="detail"><span class="label">Observaciones:</span> ${worker.medical_history || "N/A"}</div><script>window.onload = function() { window.print(); window.close(); }</script></body></html>
-    `); printWindow.document.close();
+      <!doctype html>
+      <html lang="es">
+        <head>
+          <meta charset="utf-8" />
+          <title>Ficha - ${escapeHtml(worker.first_name)} ${escapeHtml(worker.last_name)}</title>
+          <style>
+            @page { margin: 10mm; }
+            * { box-sizing: border-box; }
+            body { margin: 0; padding: 18px; background: #fff; color: #1e293b; font-family: Helvetica, Arial, sans-serif; }
+            .doc-header { display: flex; justify-content: space-between; align-items: center; background: #0d9488; color: #fff; padding: 13px 18px; border-bottom: 3px solid #14b8a6; }
+            .doc-brand { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+            .doc-org { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; text-align: right; line-height: 1.5; }
+            .doc-title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin: 26px 0 4px; }
+            .doc-title { margin: 0; font-size: 20px; font-weight: 700; color: #1e293b; }
+            .doc-date { font-size: 11px; color: #94a3b8; white-space: nowrap; }
+            .section-title { margin: 20px 0 10px; padding: 6px 10px; background: #f1f5f9; color: #0d9488; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+            .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 26px; padding: 0 4px; }
+            .field .label { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 2px; }
+            .field .value { font-size: 13.5px; font-weight: 600; color: #334155; word-break: break-word; }
+            .value.teal { color: #0d9488; }
+            .full { grid-column: 1 / -1; }
+            .notes { margin-top: 16px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; }
+            .notes h4 { margin: 0 0 6px; font-size: 12px; color: #1e293b; }
+            .notes p { margin: 0; font-size: 12.5px; line-height: 1.55; color: #475569; white-space: pre-wrap; }
+            .signatures { display: flex; justify-content: space-between; gap: 40px; margin-top: 58px; }
+            .signature { flex: 1; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #94a3b8; padding-top: 7px; }
+            .doc-footer { margin-top: 26px; padding-top: 10px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 9px; color: #94a3b8; }
+          </style>
+        </head>
+        <body>
+          <div class="doc-header">
+            <span class="doc-brand">SAD-TH | SISTEMA DE ARCHIVO DIGITAL</span>
+            <span class="doc-org">Hospital General del Sur<br />Talento Humano</span>
+          </div>
+
+          <div class="doc-title-row">
+            <h1 class="doc-title">FICHA INDIVIDUAL DEL TRABAJADOR</h1>
+            <span class="doc-date">Fecha de Emisión: ${emittedAt}</span>
+          </div>
+
+          <div class="section-title">1. Datos de Identidad y Registro</div>
+          <div class="grid">
+            <div class="field"><span class="label">Nombres del Empleado</span><span class="value">${escapeHtml(worker.first_name)}</span></div>
+            <div class="field"><span class="label">Apellidos del Empleado</span><span class="value">${escapeHtml(worker.last_name)}</span></div>
+            <div class="field"><span class="label">Cédula de Identidad</span><span class="value teal">${escapeHtml(worker.cedula)}</span></div>
+            <div class="field"><span class="label">Cargo / Posición</span><span class="value">${escapeHtml(worker.cargo || "No especificado")}</span></div>
+          </div>
+
+          <div class="section-title">2. Información de Contacto y Ubicación</div>
+          <div class="grid">
+            <div class="field"><span class="label">Teléfono Celular</span><span class="value">${escapeHtml(worker.phone || "No registrado")}</span></div>
+            <div class="field"><span class="label">Correo Electrónico</span><span class="value">${escapeHtml(worker.email || "No registrado")}</span></div>
+            <div class="field full"><span class="label">Dirección de Habitación</span><span class="value">${escapeHtml(worker.address || "No registrada")}</span></div>
+          </div>
+
+          <div class="section-title">3. Estatus de Expediente y Control Físico</div>
+          <div class="grid">
+            <div class="field"><span class="label">Fecha de Ingreso</span><span class="value">${escapeHtml(formatDate(worker.birth_date))}</span></div>
+            <div class="field"><span class="label">Estatus Laboral</span><span class="value">${escapeHtml(workStatus)}</span></div>
+            <div class="field"><span class="label">Estatus Documental</span><span class="value" style="color: ${docStatusColorFor(docStatus)}">${escapeHtml(docStatus)}</span></div>
+          </div>
+
+          <div class="notes">
+            <h4>Bitácora de Observaciones Físicas y Documentos Faltantes:</h4>
+            <p>${escapeHtml(notes)}</p>
+          </div>
+
+          <div class="signatures">
+            <div class="signature">Firma del Trabajador</div>
+            <div class="signature">Talento Humano</div>
+          </div>
+
+          <div class="doc-footer">Documento confidencial generado por SAD-TH para uso exclusivo del Hospital General del Sur.</div>
+
+          <script>window.onload = function () { window.print(); window.close(); }</script>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
   };
 
   const handleExportIndividualPDF = (worker) => {
@@ -703,20 +849,9 @@ function App() {
     doc.setTextColor(71, 85, 105);
 
     doc.setFont("helvetica", "bold"); doc.text("Fecha de Ingreso:", 20, 172);
-    doc.setFont("helvetica", "normal"); doc.text(`${worker.birth_date}`, 65, 172);
+    doc.setFont("helvetica", "normal"); doc.text(formatDate(worker.birth_date), 65, 172);
 
-    const fullMatch = worker.medical_history ? worker.medical_history.match(/^\[ESTADO: (.*?)\] \[DOCS: (.*?)\] - (.*)$/) : null;
-    const partialMatch = worker.medical_history ? worker.medical_history.match(/^\[ESTADO: (.*?)\] - (.*)$/) : null;
-
-    let workStatus = "ACTIVO", docStatusPdf = "PENDIENTE", notes = worker.medical_history || "Sin observaciones.";
-    if (fullMatch) {
-      workStatus = fullMatch[1];
-      docStatusPdf = fullMatch[2];
-      notes = fullMatch[3];
-    } else if (partialMatch) {
-      workStatus = partialMatch[1];
-      notes = partialMatch[2];
-    }
+    const { workStatus, docStatus: docStatusPdf, notes } = parseWorkerHistory(worker.medical_history);
 
     doc.setFont("helvetica", "bold"); doc.text("Estatus Laboral:", 20, 180);
     doc.setFont("helvetica", "normal"); doc.text(workStatus, 65, 180);
@@ -741,6 +876,17 @@ function App() {
     const notesLines = doc.splitTextToSize(notes, pageWidth - 48);
     doc.text(notesLines, 24, 214);
 
+    doc.setDrawColor(148, 163, 184);
+    doc.setLineWidth(0.4);
+    doc.line(25, 256, 85, 256);
+    doc.line(pageWidth - 85, 256, pageWidth - 25, 256);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(71, 85, 105);
+    doc.text("Firma del Trabajador", 55, 262, { align: "center" });
+    doc.text("Talento Humano", pageWidth - 55, 262, { align: "center" });
+
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(148, 163, 184);
@@ -763,9 +909,6 @@ function App() {
     return (`${w.first_name} ${w.last_name}`.toLowerCase().includes(query) || (w.cedula && w.cedula.toLowerCase().includes(query)));
   });
 
-  const exportToPDF = () => { const doc = new jsPDF(); doc.text("Reporte General", 14, 15); const tableRows = filteredWorkersList.map(w => [w.cedula, w.first_name, w.last_name, w.birth_date, w.phone || "N/A"]); doc.autoTable({ head: [["Cédula", "Nombre", "Apellido", "F. Ingreso", "Teléfono"]], body: tableRows, startY: 20 }); doc.save("Reporte_SAD-TH.pdf"); };
-  const exportToExcel = () => { const ws = XLSX.utils.json_to_sheet(filteredWorkersList.map(w => ({ "Nombres": w.first_name, "Cédula": w.cedula }))); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Expedientes"); XLSX.writeFile(wb, "Reporte.xlsx"); };
-
   const visorSelectedWorker = workers.find(w => w.id === visorSelectedId);
 
   const visorFilteredWorkers = workers.filter(w => {
@@ -780,27 +923,47 @@ function App() {
     return statusMatch ? statusMatch[1] : "ACTIVO";
   })();
 
-  // --- CÁLCULOS PARA ESTADÍSTICAS ---
+  const laboralCounts = {};
+  workers.forEach((w) => {
+    const status = extractHistoryField(w.medical_history, "ESTADO") || "SIN ESTADO";
+    laboralCounts[status] = (laboralCounts[status] || 0) + 1;
+  });
+
+  const documentalCounts = { COMPLETO: 0, PENDIENTE: 0, CRITICO: 0 };
+  workers.forEach((w) => {
+    const status = extractHistoryField(w.medical_history, "DOCS");
+    const key = status === "COMPLETO" ? "COMPLETO" : status === "CRITICO" ? "CRITICO" : "PENDIENTE";
+    documentalCounts[key] += 1;
+  });
+
   const statsData = {
     total: workers.length,
-    activos: workers.filter(w => w.medical_history?.includes('[ESTADO: ACTIVO]')).length,
-    egresados: workers.filter(w => w.medical_history?.includes('[ESTADO: EGRESADO]')).length,
-    seguroSocial: workers.filter(w => w.medical_history?.includes('[ESTADO: SEGURO SOCIAL]')).length,
-    jubilados: workers.filter(w => w.medical_history?.includes('[ESTADO: JUBILADO]')).length,
-    completos: workers.filter(w => w.medical_history?.includes('[DOCS: COMPLETO]')).length,
-    pendientes: workers.filter(w => w.medical_history?.includes('[DOCS: PENDIENTE]') || w.medical_history?.includes('[DOCS: CRITICO]')).length,
+    activos: laboralCounts.ACTIVO || 0,
+    egresados: laboralCounts.EGRESADO || 0,
+    seguroSocial: laboralCounts["SEGURO SOCIAL"] || 0,
+    jubilados: laboralCounts.JUBILADO || 0,
+    completos: documentalCounts.COMPLETO,
+    pendientes: documentalCounts.PENDIENTE,
+    criticos: documentalCounts.CRITICO,
   };
 
-  const donutLaboral = [
-    { label: 'Activos', value: statsData.activos, color: '#3b82f6' },
-    { label: 'Egresados', value: statsData.egresados, color: '#8b5cf6' },
-    { label: 'Seguro Social', value: statsData.seguroSocial, color: '#f43f5e' }
-  ].filter(d => d.value > 0);
+  const donutLaboral = Object.keys(laboralCounts)
+    .sort((a, b) => {
+      const indexA = WORK_STATUS_ORDER.indexOf(a);
+      const indexB = WORK_STATUS_ORDER.indexOf(b);
+      return (indexA === -1 ? 99 : indexA) - (indexB === -1 ? 99 : indexB);
+    })
+    .map((status) => ({
+      label: WORK_STATUS_LABELS[status] || status,
+      value: laboralCounts[status],
+      color: WORK_STATUS_COLORS[status] || "#475569",
+    }));
 
   const donutDocumental = [
-    { label: 'Completos', value: statsData.completos, color: '#10b981' },
-    { label: 'Incompletos', value: statsData.pendientes, color: '#f59e0b' },
-  ].filter(d => d.value > 0);
+    { label: "Completos", value: documentalCounts.COMPLETO, color: DOC_STATUS_COLORS.COMPLETO },
+    { label: "Pendientes", value: documentalCounts.PENDIENTE, color: DOC_STATUS_COLORS.PENDIENTE },
+    { label: "Críticos", value: documentalCounts.CRITICO, color: DOC_STATUS_COLORS.CRITICO },
+  ].filter((d) => d.value > 0);
 
   return (
     <>
@@ -1267,8 +1430,7 @@ function App() {
                     <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", marginBottom: "10px"}}>
                       <h3 style={{margin: 0, fontSize: "16px", display: "flex", alignItems: "center", gap: "10px"}}>Bóveda Digital {recordsLoaded && <span style={styles.recordBadge}>{filteredWorkersList.length} Registros</span>}</h3>
                       <div style={{display: "flex", gap: "8px"}}>
-                        {recordsLoaded && filteredWorkersList.length > 0 && (<><button onClick={exportToPDF} style={styles.btnExport} className="btn-interactive"><FileDown size={14} color="#ef4444" /> Lista</button><button onClick={exportToExcel} style={styles.btnExport} className="btn-interactive"><FileSpreadsheet size={14} color="#10b981" /> Excel</button></>)}
-                        <button onClick={fetchWorkers} style={styles.btnLoadRecords} className="btn-interactive"><RefreshCw size={14} style={{marginRight: "6px"}} /> Sincronizar</button>
+                        <button onClick={fetchWorkers} style={styles.btnLoadRecords} className="btn-interactive"><RefreshCw size={16} style={{marginRight: "8px"}} /> Sincronizar</button>
                       </div>
                     </div>
                     {recordsLoaded && (<div style={styles.searchBarWrapper}><Search size={16} style={styles.searchIcon} /><input type="text" placeholder="Buscar por Cédula o Nombre..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInputField} className="input-interactive" /></div>)}
@@ -1470,18 +1632,31 @@ function App() {
             {/* PESTAÑA 2: ESTADÍSTICAS DASHBOARD CON ANIMACIONES SVG */}
             {activeTab === "stats" && (
               <div style={{display: "flex", flexDirection: "column", gap: "20px"}}>
-                <div style={{display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "15px"}}>
-                  <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: "4px solid #0d9488"}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Total Expedientes</p><h2 style={{margin: "5px 0 0 0", color: "var(--text-main)", fontSize: "32px"}}>{statsData.total}</h2></div>
-                  <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: "4px solid #3b82f6"}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Personal Activo</p><h2 style={{margin: "5px 0 0 0", color: "#3b82f6", fontSize: "32px"}}>{statsData.activos}</h2></div>
-                  <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: "4px solid #8b5cf6"}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Egresados</p><h2 style={{margin: "5px 0 0 0", color: "#8b5cf6", fontSize: "32px"}}>{statsData.egresados}</h2></div>
-                  <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: "4px solid #f43f5e"}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Seguro Social / Jub.</p><h2 style={{margin: "5px 0 0 0", color: "#f43f5e", fontSize: "32px"}}>{statsData.seguroSocial + statsData.jubilados}</h2></div>
-                </div>
-                
-                {/* GRÁFICOS CIRCULARES SVG PURO */}
-                <div style={{display: "flex", gap: "20px", width: "100%"}}>
-                  <DonutChart data={donutLaboral} title="Demografía Laboral" />
-                  <DonutChart data={donutDocumental} title="Estado Físico del Archivo" />
-                </div>
+                {!recordsLoaded ? (
+                  <div style={styles.placeholderBox}><Loader2 size={32} color="#38bdf8" style={{animation: "spin 1s linear infinite"}} /><p style={{margin: "14px 0 0", color: "var(--text-sub)", fontWeight: "bold"}}>Cargando estadísticas desde la base de datos...</p></div>
+                ) : statsData.total === 0 ? (
+                  <div style={styles.placeholderBox}><PieChart size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>No hay expedientes registrados</p></div>
+                ) : (
+                  <>
+                    <div style={{display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "15px"}}>
+                      <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: "4px solid #0d9488"}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Total Expedientes</p><h2 style={{margin: "5px 0 0 0", color: "var(--text-main)", fontSize: "32px"}}>{statsData.total}</h2></div>
+                      <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: `4px solid ${WORK_STATUS_COLORS.ACTIVO}`}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Personal Activo</p><h2 style={{margin: "5px 0 0 0", color: WORK_STATUS_COLORS.ACTIVO, fontSize: "32px"}}>{statsData.activos}</h2></div>
+                      <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: `4px solid ${WORK_STATUS_COLORS.EGRESADO}`}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Egresados</p><h2 style={{margin: "5px 0 0 0", color: WORK_STATUS_COLORS.EGRESADO, fontSize: "32px"}}>{statsData.egresados}</h2></div>
+                      <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: `4px solid ${WORK_STATUS_COLORS["SEGURO SOCIAL"]}`}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Seguro Social / Jub.</p><h2 style={{margin: "5px 0 0 0", color: WORK_STATUS_COLORS["SEGURO SOCIAL"], fontSize: "32px"}}>{statsData.seguroSocial + statsData.jubilados}</h2></div>
+                    </div>
+
+                    <div style={{display: "flex", gap: "20px", width: "100%"}}>
+                      <DonutChart data={donutLaboral} title="Demografía Laboral" />
+                      <DonutChart data={donutDocumental} title="Estado Físico del Archivo" />
+                    </div>
+
+                    <div style={{display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center"}}>
+                      <span style={{fontSize: "12px", color: "var(--text-sub)"}}>Completos: <strong style={{color: DOC_STATUS_COLORS.COMPLETO}}>{statsData.completos}</strong></span>
+                      <span style={{fontSize: "12px", color: "var(--text-sub)"}}>Pendientes: <strong style={{color: DOC_STATUS_COLORS.PENDIENTE}}>{statsData.pendientes}</strong></span>
+                      <span style={{fontSize: "12px", color: "var(--text-sub)"}}>Críticos: <strong style={{color: DOC_STATUS_COLORS.CRITICO}}>{statsData.criticos}</strong></span>
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
@@ -1577,8 +1752,7 @@ const styles = {
 
   searchHeader: { display: "flex", flexDirection: "column", gap: "10px", marginBottom: "15px", width: "100%" },
   recordBadge: { fontSize: "12px", backgroundColor: "#0d9488", color: "#fff", padding: "2px 8px", borderRadius: "12px", fontWeight: "normal" },
-  btnExport: { display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", backgroundColor: "#334155", color: "#fff", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: "bold", cursor: "pointer" },
-  btnLoadRecords: { display: "flex", alignItems: "center", padding: "6px 12px", backgroundColor: "#0d9488", color: "#fff", border: "none", borderRadius: "6px", fontSize: "13px", fontWeight: "bold", cursor: "pointer" },
+  btnLoadRecords: { display: "flex", alignItems: "center", justifyContent: "center", padding: "8px 26px", minWidth: "175px", backgroundColor: "#1e40af", color: "#fff", border: "1px solid #2563eb", borderRadius: "6px", fontSize: "13px", fontWeight: "bold", cursor: "pointer", boxShadow: "0 2px 6px rgba(30, 64, 175, 0.45)" },
   searchBarWrapper: { position: "relative", width: "100%" },
   searchIcon: { position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#64748b" },
   searchInputField: { width: "100%", padding: "10px 10px 10px 35px", borderRadius: "8px", border: "1px solid var(--border-color)", backgroundColor: "var(--bg-input)", color: "var(--text-main)", fontSize: "13.5px", boxSizing: "border-box" },

@@ -35,7 +35,7 @@ Todo funciona **sin servidor propio**: la API corre en Cloudflare Workers, los d
 | Frontend | React 19 + Vite 8 (JavaScript, JSX, estilos en línea con estética *glassmorphism*) |
 | HTTP client | Axios |
 | Iconografía | lucide-react |
-| Exportación | jsPDF + jspdf-autotable (PDF), xlsx (Excel) |
+| Exportación | jsPDF (ficha individual en PDF) |
 | Backend | Cloudflare Workers + Hono 4 (TypeScript) |
 | Base de datos | Cloudflare D1 (SQLite serverless) |
 | Almacenamiento de archivos | Backblaze B2 (compatible S3, firmado con `aws4fetch`) |
@@ -277,11 +277,9 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
 | Botón | Función |
 | --- | --- |
-| **Sincronizar** | Recarga la lista desde el servidor |
-| **Lista** | Exporta el listado filtrado a **PDF** |
-| **Excel** | Exporta el listado a **XLSX** |
-| **Ficha** | Imprime la ficha del trabajador |
-| **PDF** | Descarga el PDF individual del expediente |
+| **Sincronizar** | Recarga la lista desde el servidor (botón principal azul oscuro) |
+| **Ficha** | Imprime la ficha del trabajador con formato institucional |
+| **PDF** | Descarga la misma ficha en formato PDF |
 | **Auditar con IA** | Ejecuta la auditoría IA (ver 9.4) |
 | **Archivos** | Abre el modal de documentos escaneados (ver 9.3) |
 | **Lápiz / Papelera** | Edita o elimina el expediente |
@@ -319,7 +317,9 @@ Desde el botón **Auditar con IA** de la Bóveda Digital (solo visible para **AD
 ### 9.6 Pestaña *Estadísticas*
 
 - Cuatro tarjetas: total de expedientes, personal activo, egresados y *Seguro Social / Jubilados*.
-- Dos gráficos circulares: **Demografía Laboral** y **Estado Físico del Archivo**.
+- **Demografía Laboral**: gráfico circular con **todos** los estatus presentes en la base (`ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, `SEGURO SOCIAL`, `FALLECIDO`), cada uno con su color, de modo que la suma coincide siempre con el total de expedientes.
+- **Estado Físico del Archivo**: `Completos` (verde), `Pendientes` (ámbar) y `Críticos` (rojo), usando los mismos colores que las tarjetas de la Bóveda Digital.
+- Los datos se recargan desde D1 automáticamente al entrar en la pestaña; si aún no hay registros se muestra un indicador de carga.
 
 ### 9.7 Pestaña *Configuración* (solo ADMIN)
 
@@ -397,7 +397,7 @@ curl -X POST "https://sad-th-api.digitalth.workers.dev/workers/1/documents/auto?
 | Capacidad | ADMIN | GUEST |
 | --- | :---: | :---: |
 | Consultar expedientes y documentos | ✅ | ✅ |
-| Exportar PDF / Excel | ✅ | ✅ |
+| Descargar la ficha individual en PDF | ✅ | ✅ |
 | Ver estadísticas y visor de documentos | ✅ | según `permissions.tabs` |
 | Crear / editar / eliminar expedientes | ✅ | ❌ |
 | Subir y borrar documentos | ✅ | ❌ |
@@ -473,6 +473,7 @@ npx wrangler d1 execute sad_th_db --remote --file=./schema.sql
 - `backend/admin.sql` es un artefacto histórico: el arranque del administrador real lo hace `POST /auth/setup-admin`.
 - `backend/seed.sql` solo se aplica a la base **local**; sirve para probar la interfaz con datos de ejemplo.
 - `DELETE /workers/:id` borra los registros de D1 en cascada, pero **no** elimina los objetos correspondientes del bucket B2; conviene revisar `sad-th-docs` periódicamente para depurar huérfanos.
+- Las dependencias `xlsx` y `jspdf-autotable` siguen en `frontend/package.json` pero ya no se usan: la exportación masiva a PDF/Excel se retiró de la pestaña Digitalización.
 
 ---
 
