@@ -466,15 +466,4 @@ npx wrangler d1 execute sad_th_db --remote --file=./schema.sql
 
 ---
 
-## 15. Notas conocidas
-
-- El título de `frontend/index.html` sigue siendo `mi_frontend_medico`; se recomienda renombrarlo a *SAD-TH v2*.
-- La pestaña del **Asistente IA** está oculta en la barra, pero su estado y lógica permanecen en `App.jsx`.
-- `backend/admin.sql` es un artefacto histórico: el arranque del administrador real lo hace `POST /auth/setup-admin`.
-- `backend/seed.sql` solo se aplica a la base **local**; sirve para probar la interfaz con datos de ejemplo.
-- `DELETE /workers/:id` borra los registros de D1 en cascada, pero **no** elimina los objetos correspondientes del bucket B2; conviene revisar `sad-th-docs` periódicamente para depurar huérfanos.
-- Las dependencias `xlsx` y `jspdf-autotable` siguen en `frontend/package.json` pero ya no se usan: la exportación masiva a PDF/Excel se retiró de la pestaña Digitalización.
-
----
-
 *Proyecto desarrollado para el Hospital General del Sur — Talento Humano.*
