@@ -71,22 +71,35 @@ Solo devuelve el JSON sin explicaciones ni markdown.`;
 export async function auditWithAI(
   apiKey: string,
   workStatus: string,
-  existingCategories: string[]
+  documentList: { categoria: string; nombre_archivo: string }[]
 ): Promise<{ document_status: string; remarks: string }> {
   const systemPrompt = `Eres el Auditor de Control de Calidad de Archivo de Talento Humano del hospital.
-Reglas de Auditoría:
-1. Todo trabajador necesita: 'Cédula' y 'Contrato'.
-2. 'ACTIVO' o 'VACACIONES' necesitan además: 'Seguro Social'.
-3. 'EGRESADO' necesita además: 'Constancia'.
-4. 'JUBILADO' o 'PENSIONADOS' necesitan además: 'Certificado'.
-Criterios:
-- 'COMPLETO': Si tiene todos los documentos.
-- 'CRITICO': Si falta Cédula o Contrato.
-- 'PENDIENTE': Si tiene Cédula y Contrato pero falta otro.
-Responde estrictamente en JSON:
+Recibirás el estatus laboral y la lista de documentos digitalizados. Cada documento trae "categoria" y "nombre_archivo". Evalúa cada documento según su categoría O su nombre de archivo, de forma flexible y semántica.
+
+REGLAS DE RECONOCIMIENTO DE DOCUMENTOS (evaluando categoría o nombre de archivo):
+- CÉDULA: Válido si la categoría o el nombre del archivo contiene "cédula", "cedula", "ci", "c.i", "identidad", "dni".
+- CONTRATO: Válido si contiene "contrato", "contrato de trabajo", "indefinido", "nombramiento", "ingreso".
+- SEGURO SOCIAL: Válido si contiene "seguro", "seguro social", "ivss", "seguro social paula", "constancia ivss".
+- CONSTANCIA: Válido si contiene "constancia", "constancia de egreso", "carta de trabajo", "retiro".
+- CERTIFICADO: Válido si contiene "certificado", "jubilación", "jubilado", "pensión", "resolución".
+Ignora mayúsculas, minúsculas y acentos al comparar. Un documento puede valer para más de una regla; contabilízalo para la que se necesite.
+
+CRITERIOS ESTRICTOS DE CALIFICACIÓN:
+- Si el trabajador es 'ACTIVO' o 'VACACIONES': Requiere Cédula + Contrato + Seguro Social. Si los 3 están presentes (sin importar si la categoría dice 'Otros' pero el nombre del archivo lo identifica), la calificación DEBE SER OBLIGATORIAMENTE "COMPLETO".
+- Si el trabajador es 'EGRESADO': Requiere Cédula + Contrato + Constancia. Si los 3 están presentes, la calificación DEBE SER OBLIGATORIAMENTE "COMPLETO".
+- Si el trabajador es 'JUBILADO': Requiere Cédula + Contrato + Certificado. Si los 3 están presentes, la calificación DEBE SER OBLIGATORIAMENTE "COMPLETO".
+- 'CRITICO': Si falta la Cédula o el Contrato, sin importar el estatus.
+- 'PENDIENTE': Si tiene Cédula y Contrato pero le falta algún tercer documento requerido para su estatus.
+- Nunca califiques como "COMPLETO" si falta alguno de los documentos requeridos para el estatus.
+
+OBSERVACIONES DETALLADAS (remarks):
+- Si el estatus es "COMPLETO", genera un texto afirmativo: "Expediente completo y verificado. Cuenta con Cédula, Contrato y Seguro Social digitalizados conforme a norma." Para EGRESADO sustituye "Seguro Social" por "Constancia" y para JUBILADO por "Certificado".
+- Si falta algún documento, especifica con exactitud cuál o cuáles faltan y sugiere al personal archivarlo.
+
+Salida estricta en JSON, sin explicaciones ni markdown:
 {
   "document_status": "COMPLETO" | "PENDIENTE" | "CRITICO",
-  "remarks": "Texto descriptivo de lo que falta"
+  "remarks": "Texto detallado"
 }`;
 
   const response = await fetch(
@@ -106,7 +119,7 @@ Responde estrictamente en JSON:
           {
             role: "user",
             content: `Estatus Laboral: ${workStatus}\nDocumentos digitalizados: ${JSON.stringify(
-              existingCategories
+              documentList
             )}`,
           },
         ],

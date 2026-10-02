@@ -436,12 +436,15 @@ workersRouter.post("/:id/audit", async (c) => {
   }
 
   const { results: docs } = await c.env.DB.prepare(
-    "SELECT category FROM worker_documents WHERE worker_id = ?"
+    "SELECT category, file_name FROM worker_documents WHERE worker_id = ?"
   )
     .bind(workerId)
     .all();
 
-  const categories = (docs as any[]).map((d) => d.category);
+  const documentList = (docs as any[]).map((d) => ({
+    categoria: d.category,
+    nombre_archivo: d.file_name,
+  }));
 
   let workStatus = "ACTIVO";
   const historyText = worker.medical_history || "";
@@ -453,7 +456,7 @@ workersRouter.post("/:id/audit", async (c) => {
   const auditResult = await auditWithAI(
     c.env.OPENROUTER_API_KEY,
     workStatus,
-    categories
+    documentList
   );
 
   const newNotes = `[ESTADO: ${workStatus}] [DOCS: ${auditResult.document_status}] - ${auditResult.remarks}`;
