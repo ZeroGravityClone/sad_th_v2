@@ -5,8 +5,8 @@ import {
   Phone, Mail, FileText, Edit, RefreshCw, X, Search, 
   MapPin, CreditCard, Bot, Send, ShieldAlert,
   Printer, FileDown, FileSpreadsheet, Paperclip, Eye, Trash2,
-  PieChart, Settings, Images, Clock, Upload, File, ExternalLink, CheckCircle, Users,
-  AlertCircle, QrCode, Brain, Briefcase, Sun, Moon, Lock, EyeOff
+  PieChart, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
+  AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff
 } from "lucide-react";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
@@ -183,8 +183,7 @@ function App() {
   const [workers, setWorkers] = useState([]);
   const [recordsLoaded, setRecordsLoaded] = useState(false); 
   const [searchQuery, setSearchQuery] = useState(""); 
-  const [today] = useState(new Date().toISOString().split('T')[0]); 
-
+  
   // FORMULARIO DIGITALIZACION
   const [editingWorkerId, setEditingWorkerId] = useState(null);
   const [isAutoRegistering, setIsAutoRegistering] = useState(false);
@@ -229,19 +228,10 @@ function App() {
   const [editUserName, setEditUserName] = useState("");
   const [editUserPassword, setEditUserPassword] = useState(""); // Opcional
 
-  // --- ESTADOS DE LA PESTAÑA "PDF ESCANEADOS" ---
-  const [scannerConnected, setScannerConnected] = useState(false);
-  const [isScanning, setIsScanning] = useState(false);
-  const [isScanningQR, setIsScanningQR] = useState(false);
-  const [qrInputManual, setQrInputManual] = useState("");
-  const [selectedPatientForScan, setSelectedPatientForScan] = useState("");
-  const [scanFolderNum, setScanFolderNum] = useState("");
-  const [selectedScanCategory, setSelectedCategory] = useState("Cédula");
-  const [searchDocCategory, setSearchDocCategory] = useState("TODAS");
-  const [searchDocFolder, setSearchDocFolder] = useState("");
-  
-  // Lista global conectada al backend
-  const [globalDocsList, setGlobalDocsList] = useState([]);
+  const [visorSelectedId, setVisorSelectedId] = useState(null);
+  const [visorDocs, setVisorDocs] = useState([]);
+  const [visorLoading, setVisorLoading] = useState(false);
+  const [visorSearch, setVisorSearch] = useState("");
 
   const [showEditDocModal, setShowEditDocModal] = useState(false);
   const [editingDoc, setEditingDoc] = useState(null);
@@ -249,12 +239,7 @@ function App() {
   const [editDocFileName, setEditDocFileName] = useState("");
   const [editDocStatus, setEditDocStatus] = useState("");
 
-  const [digitalizationHistory, setDigitalizationHistory] = useState([
-    { id: 1, transcriptor: "archivo@hospital.com", date: "2026-06-18 09:30 AM", doc: "Copia de Cédula", worker: "Gómez, Carlos" },
-    { id: 2, transcriptor: "archivo@hospital.com", date: "2026-06-18 11:15 AM", doc: "Contrato de Trabajo", worker: "Rodríguez, María" }
-  ]);
-
-  const [aiMessage, setAiMessage] = useState("");
+    const [aiMessage, setAiMessage] = useState("");
   const [chatHistory, setChatHistory] = useState([]);
   const [aiLoading, setAiLoading] = useState(false);
 
@@ -299,8 +284,8 @@ function App() {
     if (user) {
       fetchSystemUsers();
       fetchWorkers();
-      if (activeTab === "pdf_scans") {
-        fetchGlobalDocs();
+      if (activeTab === "pdf_scans" && visorSelectedId) {
+        fetchVisorDocs(visorSelectedId);
       }
     }
   }, [user, activeTab]);
@@ -567,99 +552,26 @@ function App() {
     } catch (err) { showToast("Error al procesar el archivo.", "error"); } finally { setIsUploading(false); }
   };
 
-  // --- LÓGICA DE ESCANEO FÍSICO Y QR ---
-  const handleConnectScanner = () => {
-    setScannerConnected(!scannerConnected);
-    showToast(scannerConnected ? "Escáner físico desconectado." : "Escáner USB 3.0 conectado correctamente.", "info");
-  };
-
-  const handleSimulateScan = () => {
-    if(!scannerConnected) return showToast("Conecte el dispositivo físico de escáner primero.", "warning");
-    if(!selectedPatientForScan) return showToast("Seleccione un expediente para asociar el escaneo.", "warning");
-    
-    setIsScanning(true);
-    setTimeout(() => {
-      setIsScanning(false);
-      const target = workers.find(w => w.id === parseInt(selectedPatientForScan));
-      const mockName = `[${selectedScanCategory}] - Escaneo de ${selectedScanCategory} Oficial`;
-      
-      const newScan = {
-        id: Date.now(),
-        fileName: mockName,
-        category: selectedScanCategory,
-        workerName: target ? `${target.last_name}, ${target.first_name}` : "Externo",
-        date: today,
-        folder: scanFolderNum || "S/N",
-        status: "COMPLETO",
-        path: "uploads/mock_scanned.pdf"
-      };
-
-      setGlobalDocsList(prev => [newScan, ...prev]);
-      setDigitalizationHistory(prev => [{ id: Date.now(), transcriptor: user.username, date: new Date().toLocaleString(), doc: selectedScanCategory, worker: target ? `${target.last_name}, ${target.first_name}` : "S/N" }, ...prev]);
-      showToast("Foliado físico digitalizado con éxito mediante ADF.", "success");
-    }, 2500);
-  };
-
-  const handleSimulateQR = () => {
-    setIsScanningQR(true);
-    setTimeout(() => {
-      setIsScanningQR(false);
-      const randomTarget = workers[Math.floor(Math.random() * workers.length)];
-      if (randomTarget) {
-        const fakeFolder = Math.floor(100 + Math.random() * 800).toString();
-        setSelectedPatientForScan(randomTarget.id.toString());
-        setScanFolderNum(fakeFolder);
-        setQrInputManual(`SAD-TH-C${fakeFolder}`);
-        showToast(`Código QR leído con éxito. Vinculado a: ${randomTarget.last_name}.`, "success");
-      } else {
-        showToast("No hay registros en bóveda para asociar QR.", "warning");
-      }
-    }, 2000);
-  };
-
-  // --- ENDPOINT /auto DE CLASIFICACIÓN IA ---
-  const handleManualUploadPDF = async (e) => {
-    e.preventDefault();
-    if(!selectedPatientForScan || !fileUpload) return showToast("Seleccione un expediente y el PDF.", "warning");
-
-    setIsUploading(true);
+  const fetchVisorDocs = async (workerId) => {
     const token = localStorage.getItem("token");
-    
-    const formData = new FormData();
-    formData.append("file", fileUpload);
-    formData.append("description", fileDesc || `Digitalización de ${selectedScanCategory}`);
-    formData.append("category", selectedScanCategory);
-    formData.append("folder_number", scanFolderNum);
-    formData.append("document_status", "digitalizado");
-    formData.append("qr_code", qrInputManual || "");
-
+    setVisorLoading(true);
     try {
-      const res = await axios.post(`/workers/${selectedPatientForScan}/documents/auto`, formData, {
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" }
-      });
-
-      // Refrescamos el visor global
-      fetchGlobalDocs();
-      
-      setFileUpload(null); setFileDesc(""); setScanFolderNum(""); setQrInputManual("");
-      showToast(`PDF indexado con éxito. Clasificado como: ${res.data.category}`, "success");
-    } catch(err) {
-      showToast("Error al subir el archivo al servidor.", "error");
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
-  const fetchGlobalDocs = async () => {
-    const token = localStorage.getItem("token");
-    try {
-      const res = await axios.get("/documents/all", {
+      const res = await axios.get(`/workers/${workerId}/documents`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setGlobalDocsList(res.data);
+      setVisorDocs(res.data);
     } catch (err) {
-      console.error("Error al sincronizar documentos del servidor", err);
+      showToast("Error al cargar los documentos del expediente.", "error");
+      setVisorDocs([]);
+    } finally {
+      setVisorLoading(false);
     }
+  };
+
+  const handleSelectVisorWorker = (worker) => {
+    setVisorSelectedId(worker.id);
+    setVisorDocs([]);
+    fetchVisorDocs(worker.id);
   };
 
   const handleOpenEditDoc = (doc) => {
@@ -684,7 +596,7 @@ function App() {
         document_status: editDocStatus
       }, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
       showToast("Documento modificado con éxito.", "success");
-      fetchGlobalDocs();
+      if (visorSelectedId) fetchVisorDocs(visorSelectedId);
       handleCloseEditDoc();
     } catch (err) {
       showToast("Error al modificar la metadata del documento.", "error");
@@ -699,7 +611,7 @@ function App() {
         try {
           await axios.delete(`/documents/${documentId}`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
           showToast("Documento eliminado permanentemente.", "success");
-          fetchGlobalDocs();
+          if (visorSelectedId) fetchVisorDocs(visorSelectedId);
         } catch (err) {
           showToast("Error al eliminar el documento del servidor.", "error");
         }
@@ -853,22 +765,19 @@ function App() {
   const exportToPDF = () => { const doc = new jsPDF(); doc.text("Reporte General", 14, 15); const tableRows = filteredWorkersList.map(w => [w.cedula, w.first_name, w.last_name, w.birth_date, w.phone || "N/A"]); doc.autoTable({ head: [["Cédula", "Nombre", "Apellido", "F. Ingreso", "Teléfono"]], body: tableRows, startY: 20 }); doc.save("Reporte_SAD-TH.pdf"); };
   const exportToExcel = () => { const ws = XLSX.utils.json_to_sheet(filteredWorkersList.map(w => ({ "Nombres": w.first_name, "Cédula": w.cedula }))); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Expedientes"); XLSX.writeFile(wb, "Reporte.xlsx"); };
 
-  // --- FILTROS DE LA PESTAÑA "PDF ESCANEADOS" ---
-  const filteredScannedDocsList = globalDocsList.filter(d => {
-    const query = searchQuery.toLowerCase();
-    
-    const fileNameSafe = d.file_name ? d.file_name.toLowerCase() : "";
-    const folderSafe = d.folder_number ? d.folder_number.toString() : "";
-    
-    // Obtener nombre del trabajador asociado
-    const targetWorker = workers.find(w => w.id === d.patient_id);
-    const workerNameSafe = targetWorker ? `${targetWorker.last_name}, ${targetWorker.first_name}`.toLowerCase() : "";
+  const visorSelectedWorker = workers.find(w => w.id === visorSelectedId);
 
-    const matchQuery = fileNameSafe.includes(query) || workerNameSafe.includes(query) || folderSafe.includes(query);
-    const matchCategory = searchDocCategory === "TODAS" || d.category === searchDocCategory;
-    const matchFolder = !searchDocFolder || folderSafe.includes(searchDocFolder);
-    return matchQuery && matchCategory && matchFolder;
+  const visorFilteredWorkers = workers.filter(w => {
+    const q = visorSearch.trim().toLowerCase();
+    if (!q) return true;
+    return `${w.first_name} ${w.last_name}`.toLowerCase().includes(q) || (w.cedula || "").toLowerCase().includes(q);
   });
+
+  const visorWorkStatus = (() => {
+    if (!visorSelectedWorker || !visorSelectedWorker.medical_history) return "ACTIVO";
+    const statusMatch = visorSelectedWorker.medical_history.match(/^\[ESTADO: (.*?)\]/);
+    return statusMatch ? statusMatch[1] : "ACTIVO";
+  })();
 
   // --- CÁLCULOS PARA ESTADÍSTICAS ---
   const statsData = {
@@ -947,8 +856,7 @@ function App() {
           </div>
         )}
 
-        {/* MODAL DE MODIFICACIÓN DE METADATA (Visor Global "PDF Escaneados") */}
-        {showEditDocModal && editingDoc && (
+               {showEditDocModal && editingDoc && (
           <div style={styles.modalOverlay}>
             <div style={{...styles.modalContent, maxWidth: "420px"}} className="modal-animate">
               <div style={styles.modalHeader}>
@@ -1245,7 +1153,7 @@ function App() {
             <div style={styles.tabBar}>
               {[
                 { id: "archive", icon: <FolderArchive size={16} />, label: "Digitalización" },
-                { id: "pdf_scans", icon: <Images size={16} />, label: "PDF Escaneados" }, 
+                { id: "pdf_scans", icon: <FileText size={16} />, label: "Visor de Documentos" }, 
                 { id: "stats", icon: <PieChart size={16} />, label: "Estadísticas" },
                 ...(user?.role === "ADMIN" ? [{ id: "settings", icon: <Settings size={16} />, label: "Configuración" }] : [])
                 // Omitimos "ai" visualmente, toda su lógica y estados permanecen intactos abajo
@@ -1393,155 +1301,135 @@ function App() {
               </div>
             )}
 
-            {/* PESTAÑA "PDF ESCANEADOS" */}
             {activeTab === "pdf_scans" && (
               <div style={styles.splitLayout}>
                 <div style={styles.leftCol}>
-                  <div style={styles.medicalForm}>
-                    <h3 style={{...styles.sectionTitle, color: "#10b981", margin: 0}}>
-                      <Upload size={18} style={{marginRight: "8px"}} /> Terminal de Escáner
-                    </h3>
-                    
-                    <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", backgroundColor: "var(--bg-app)", padding: "10px 15px", borderRadius: "8px", border: "1px solid var(--border-color)"}}>
-                      <span style={{fontSize: "13px", color: "var(--text-sub)"}}>Estado del Dispositivo:</span>
-                      <span style={{fontSize: "12px", padding: "3px 10px", borderRadius: "10px", fontWeight: "bold", backgroundColor: scannerConnected ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)", color: scannerConnected ? "#34d399" : "#f87171"}}>
-                        {scannerConnected ? "CONECTADO" : "DESCONECTADO"}
-                      </span>
-                    </div>
-
-                    <div style={styles.grid2Col}>
-                      <button type="button" onClick={handleConnectScanner} style={{...styles.btnPrimary, backgroundColor: "#334155", color: "#fff"}} className="btn-interactive">
-                        {scannerConnected ? "Desconectar" : "Conectar Escáner"}
-                      </button>
-                      <button type="button" onClick={handleSimulateScan} style={{...styles.btnPrimary, backgroundColor: "#10b981"}} className="btn-interactive" disabled={isScanning}>
-                        {isScanning ? "Escaneando..." : "Escanear Físico"}
-                      </button>
-                    </div>
-
-                    <div style={{position: "relative", height: "160px", backgroundColor: "var(--bg-app)", borderRadius: "8px", border: "1px dashed var(--border-color)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", overflow: "hidden"}}>
-                      {isScanning ? (
-                        <>
-                          <Clock size={32} color="#10b981" className="btn-interactive" style={{animation: "spin 2s linear infinite"}} />
-                          <span style={{fontSize: "13px", color: "var(--text-sub)", marginTop: "10px"}}>ADF Procesando Hojas...</span>
-                        </>
-                      ) : isScanningQR ? (
-                        <>
-                          <QrCode size={32} color="#10b981" style={{animation: "pulse 1.5s infinite"}} />
-                          <span style={{fontSize: "13px", color: "var(--text-sub)", marginTop: "10px"}}>Escaneando Código QR de Carpeta...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Eye size={32} color="#334155" />
-                          <span style={{fontSize: "13px", color: "#64748b", marginTop: "10px"}}>Cámara de alineación lista</span>
-                        </>
-                      )}
-                    </div>
-
-                    <button type="button" onClick={handleSimulateQR} style={{...styles.btnPrimary, backgroundColor: "#8b5cf6"}} className="btn-interactive">
-                      Asociar vía Código QR
-                    </button>
-                  </div>
-
-                  {/* Formulario manual con metadata nativa */}
-                  <form onSubmit={handleManualUploadPDF} style={{...styles.medicalForm, marginTop: "20px", border: "1px solid var(--border-color)"}}>
-                    <h4 style={{margin: "0 0 10px 0", color: "var(--text-main)", fontSize: "14px"}}>Asociación Manual de PDF</h4>
-                    <select value={selectedPatientForScan} onChange={e=>setSelectedPatientForScan(e.target.value)} style={styles.formInput} className="input-interactive" required>
-                      <option value="">Seleccionar Expediente...</option>
-                      {workers.map(w => (
-                        <option key={w.id} value={w.id}>{w.last_name}, {w.first_name} ({w.cedula})</option>
-                      ))}
-                    </select>
-                    <div style={styles.grid2Col}>
-                      <select value={selectedScanCategory} onChange={e=>setSelectedCategory(e.target.value)} style={styles.formInput} className="input-interactive">
-                        <option value="Cédula">Cédula</option>
-                        <option value="Contrato">Contrato</option>
-                        <option value="Constancia">Constancia</option>
-                        <option value="Certificado">Certificado</option>
-                        <option value="Título">Título</option>
-                        <option value="Seguro Social">Seguro Social</option>
-                      </select>
-                      <input type="text" placeholder="Carpeta Nro." value={scanFolderNum} onChange={e=>setScanFolderNum(e.target.value)} style={styles.formInput} className="input-interactive" required />
-                    </div>
-                    <input type="file" onChange={e=>setFileUpload(e.target.files[0])} style={{color: "var(--text-sub)", fontSize: "13px"}} required />
-                    <button type="submit" style={styles.btnPrimary} className="btn-interactive" disabled={isUploading}>Indexar Documento PDF</button>
-                  </form>
-                </div>
-
-                <div style={styles.rightCol}>
-                  <div style={styles.searchHeader}>
-                    <div style={{display: "flex", justifyContent: "space-between", alignItems: "center"}}>
-                      <h3 style={{margin: 0, fontSize: "16px", display: "flex", gap: "10px", alignItems: "center"}}>
-                        Bóveda Documental
-                        <span style={styles.recordBadge}>{filteredScannedDocsList.length} PDFs</span>
-                      </h3>
-                      
-                      {/* Filtros avanzados de documentos */}
-                      <div style={{display: "flex", gap: "5px"}}>
-                        <select value={searchDocCategory} onChange={e=>setSearchDocCategory(e.target.value)} style={{...styles.formInput, width: "130px", padding: "5px"}} className="input-interactive">
-                          <option value="TODAS">Categorías</option>
-                          <option value="Cédula">Cédula</option>
-                          <option value="Contrato">Contrato</option>
-                          <option value="Seguro Social">Seguro Social</option>
-                          <option value="Egresado">Egresado</option>
-                        </select>
-                      </div>
-                    </div>
+                  <div style={{...styles.medicalForm, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)"}}>
+                    <h4 style={{...styles.sectionTitle, margin: 0, fontSize: "15px"}}>
+                      <FolderArchive size={18} color="#38bdf8" style={{marginRight: "8px"}} /> Selector de Expedientes
+                    </h4>
                     <div style={styles.searchBarWrapper}>
                       <Search size={16} style={styles.searchIcon} />
-                      <input type="text" placeholder="Buscar por Nombre del Trabajador..." value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} style={styles.searchInputField} className="input-interactive" />
+                      <input type="text" placeholder="Buscar por nombre o cédula..." value={visorSearch} onChange={(e) => setVisorSearch(e.target.value)} style={styles.searchInputField} className="input-interactive" />
+                    </div>
+                    <div style={{display: "flex", flexDirection: "column", gap: "8px", maxHeight: "540px", overflowY: "auto", paddingRight: "5px"}}>
+                      {visorFilteredWorkers.length === 0 ? (
+                        <p style={{margin: 0, color: "#64748b", fontSize: "13px", fontStyle: "italic", textAlign: "center"}}>Sin resultados en la bóveda.</p>
+                      ) : visorFilteredWorkers.map((w) => {
+                        const isSelected = visorSelectedId === w.id;
+                        return (
+                          <button key={w.id} type="button" onClick={() => handleSelectVisorWorker(w)} style={{...styles.medicalCard, cursor: "pointer", textAlign: "left", padding: "14px", display: "flex", flexDirection: "column", gap: "6px", border: isSelected ? "2px solid #0052cc" : "1px solid rgba(255, 255, 255, 0.08)", backgroundColor: isSelected ? "rgba(0, 82, 204, 0.25)" : "rgba(30, 41, 59, 0.65)"}}>
+                            <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px"}}>
+                              <span style={{fontSize: "14px", fontWeight: "bold", color: "var(--text-main)"}}>{w.last_name}, {w.first_name}</span>
+                              {isSelected && <span style={{...styles.patientIdBadge, backgroundColor: "#0052cc"}}>Seleccionado</span>}
+                            </div>
+                            <div style={styles.detailRow}><CreditCard size={14} color={isSelected ? "#93c5fd" : "#0d9488"} /> <span>{w.cedula}</span></div>
+                            <div style={styles.detailRow}><Briefcase size={14} color={isSelected ? "#93c5fd" : "#0d9488"} /> <span>{w.cargo || "Sin cargo registrado"}</span></div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
-
-                  {/* Visor Global de Documentos */}
-                  <div style={styles.patientsFeed}>
-                    {filteredScannedDocsList.map(doc => {
-                      const targetWorker = workers.find(w => w.id === doc.patient_id);
-                      const workerName = targetWorker ? `${targetWorker.last_name}, ${targetWorker.first_name}` : `ID: ${doc.patient_id}`;
-                      const uploader = systemUsers.find(u => u.id === doc.uploaded_by);
-                      const uploaderName = uploader ? uploader.username : `ID: ${doc.uploaded_by}`;
-                      
-                      return (
-                        <div key={doc.id} style={{...styles.medicalCard, borderLeft: "4px solid #3b82f6"}} className="card-interactive">
-                          <div style={styles.cardHeader}>
-                            <h4 style={styles.patientName}>{doc.file_name}</h4>
-                            <span style={{...styles.patientIdBadge, backgroundColor: "#3b82f6"}}>{doc.category}</span>
-                          </div>
-                          <div style={styles.cardDetails}>
-                            <div style={styles.detailRow}><User size={14} color="#3b82f6" /> <span><strong>Trabajador:</strong> {workerName}</span></div>
-                            <div style={styles.detailRow}><CreditCard size={14} color="#3b82f6" /> <span><strong>Cédula:</strong> {targetWorker ? targetWorker.cedula : "N/D"}</span></div>
-                            <div style={styles.detailRow}><FolderArchive size={14} color="#3b82f6" /> <span><strong>Ubicación Física:</strong> Carpeta Nro. {doc.folder_number || "S/N"}</span></div>
-                            <div style={styles.detailRow}><Clock size={14} color="#3b82f6" /> <span><strong>Digitalizado el:</strong> {new Date(doc.uploaded_at).toLocaleDateString()}</span></div>
-                            <div style={styles.detailRow}><CheckCircle size={14} color="#3b82f6" /> <span><strong>Estatus:</strong> {doc.document_status}</span></div>
-                            <div style={styles.detailRow}><User size={14} color="#3b82f6" /> <span><strong>Por:</strong> {uploaderName}</span></div>
-                          </div>
-                          <div style={{...styles.cardActionsBar, marginTop: "10px", paddingTop: "10px"}}>
-                            <a href={doc.file_path?.startsWith("http") ? doc.file_path : `/${doc.file_path}`} target="_blank" rel="noreferrer" style={styles.btnDocLink} className="btn-interactive">
-                              <Eye size={14} /> Ver PDF
-                            </a>
-                            {user?.role === "ADMIN" && (
-                              <div style={{display: "flex", gap: "6px"}}>
-                                <button onClick={() => handleOpenEditDoc(doc)} style={styles.btnActionIcon} className="btn-interactive btn-info" title="Modificar Metadata"><Edit size={14} /></button>
-                                <button onClick={() => handleDeleteGlobalDocument(doc.id)} style={styles.btnActionIcon} className="btn-interactive btn-danger" title="Eliminar Documento"><Trash2 size={14} /></button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Historial de Digitalización en vivo */}
-                  <div style={{...styles.medicalForm, marginTop: "20px"}}>
-                    <h4 style={{margin: 0, color: "var(--text-main)", display: "flex", alignItems: "center", gap: "8px"}}><Clock size={16} color="#10b981"/> Historial de Digitalización Reciente</h4>
-                    <div style={{display: "flex", flexDirection: "column", gap: "8px", marginTop: "10px"}}>
-                      {digitalizationHistory.map(h => (
-                        <div key={h.id} style={{fontSize: "12.5px", color: "var(--text-sub)", display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--border-color)", paddingBottom: "5px"}}>
-                          <span>{h.date} - <strong>{h.transcriptor}</strong> digitalizó <strong>{h.doc}</strong> de {h.worker}</span>
-                        </div>
-                      ))}
+                </div>
+                <div style={styles.rightCol}>
+                  {!visorSelectedWorker ? (
+                    <div style={{...styles.placeholderBox, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px dashed rgba(255, 255, 255, 0.15)", minHeight: "420px"}}>
+                      <FolderArchive size={48} color="#475569" style={{marginBottom: "10px"}} />
+                      <p style={{margin: "0 0 6px 0", color: "var(--text-main)", fontWeight: "bold", fontSize: "16px"}}>Visor de Documentos</p>
+                      <p style={{margin: 0, color: "var(--text-sub)", fontSize: "14px"}}>Selecciona un expediente para consultar sus documentos.</p>
                     </div>
-                  </div>
-
+                  ) : (
+                    <div style={{display: "flex", flexDirection: "column", gap: "16px", width: "100%"}}>
+                      <div style={{backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "16px", padding: "20px", display: "flex", flexDirection: "column", gap: "14px"}}>
+                        <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255, 255, 255, 0.1)", paddingBottom: "12px"}}>
+                          <h3 style={{margin: 0, fontSize: "17px", color: "var(--text-main)"}}>{visorSelectedWorker.first_name} {visorSelectedWorker.last_name}</h3>
+                          <span style={{...styles.patientIdBadge, backgroundColor: "#0052cc"}}>{visorWorkStatus}</span>
+                        </div>
+                        <div style={{display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px"}}>
+                          <div style={styles.inputGroup}>
+                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Nombres</label>
+                            <p style={{margin: "3px 0 0 0", fontSize: "14px", color: "var(--text-main)", fontWeight: "bold"}}>{visorSelectedWorker.first_name}</p>
+                          </div>
+                          <div style={styles.inputGroup}>
+                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Apellidos</label>
+                            <p style={{margin: "3px 0 0 0", fontSize: "14px", color: "var(--text-main)", fontWeight: "bold"}}>{visorSelectedWorker.last_name}</p>
+                          </div>
+                          <div style={styles.inputGroup}>
+                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Cédula</label>
+                            <p style={{margin: "3px 0 0 0", fontSize: "14px", color: "#38bdf8", fontWeight: "bold"}}>{visorSelectedWorker.cedula}</p>
+                          </div>
+                          <div style={styles.inputGroup}>
+                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Cargo</label>
+                            <p style={{margin: "3px 0 0 0", fontSize: "13px", color: "var(--text-main)"}}>{visorSelectedWorker.cargo || "Sin cargo registrado"}</p>
+                          </div>
+                          <div style={styles.inputGroup}>
+                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Estatus Laboral</label>
+                            <p style={{margin: "3px 0 0 0", fontSize: "13px", color: "var(--text-main)", fontWeight: "bold"}}>{visorWorkStatus}</p>
+                          </div>
+                          <div style={styles.inputGroup}>
+                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Correo Electrónico</label>
+                            <p style={{margin: "3px 0 0 0", fontSize: "13px", color: "var(--text-main)"}}>{visorSelectedWorker.email || "No registrado"}</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <h4 style={{...styles.sectionTitle, margin: "0 0 12px 0", fontSize: "15px", gap: "8px"}}>
+                          <Paperclip size={16} color="#38bdf8" /> Documentos Físicos del Expediente
+                          <span style={{...styles.recordBadge, backgroundColor: "#0052cc"}}>{visorDocs.length} Archivo{visorDocs.length === 1 ? "" : "s"}</span>
+                        </h4>
+                        {visorLoading ? (
+                          <div style={{...styles.placeholderBox, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", minHeight: "220px"}}>
+                            <Clock size={32} color="#3b82f6" style={{animation: "spin 2s linear infinite"}} />
+                            <p style={{margin: "10px 0 0 0", color: "var(--text-sub)", fontSize: "13px"}}>Cargando documentos del expediente...</p>
+                          </div>
+                        ) : visorDocs.length === 0 ? (
+                          <div style={{...styles.placeholderBox, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", minHeight: "220px"}}>
+                            <FolderArchive size={36} color="#475569" style={{marginBottom: "10px"}} />
+                            <p style={{margin: 0, color: "var(--text-sub)", fontSize: "14px"}}>No hay documentos digitalizados en este expediente.</p>
+                          </div>
+                        ) : (
+                          <div style={{display: "flex", flexDirection: "column", gap: "12px", maxHeight: "480px", overflowY: "auto", paddingRight: "5px"}}>
+                            {visorDocs.map((doc) => {
+                              const uploaderName = doc.uploader?.username || "Sistema";
+                              const statusColor = doc.document_status === "COMPLETO" || doc.document_status === "digitalizado" ? "#10b981" : "#f59e0b";
+                              return (
+                                <div key={doc.id} style={{...styles.medicalCard, borderLeft: "4px solid #0052cc"}} className="card-interactive">
+                                  <div style={styles.cardHeader}>
+                                    <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
+                                      <File size={18} color="#38bdf8" />
+                                      <span style={styles.patientName}>{doc.file_name}</span>
+                                    </div>
+                                    <span style={{...styles.patientIdBadge, backgroundColor: "#0052cc"}}>{doc.category}</span>
+                                  </div>
+                                  <div style={styles.cardDetails}>
+                                    <div style={styles.detailRow}><CreditCard size={14} color="#0d9488" /> <span><strong>Carpeta:</strong> {doc.folder_number || "S/N"}</span></div>
+                                    <div style={styles.detailRow}><Clock size={14} color="#0d9488" /> <span><strong>Digitalizado el:</strong> {new Date(doc.uploaded_at).toLocaleDateString()}</span></div>
+                                    <div style={styles.detailRow}><User size={14} color="#0d9488" /> <span><strong>Subido por:</strong> {uploaderName}</span></div>
+                                  </div>
+                                  <div style={styles.cardActionsBar}>
+                                    <span style={{display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: "bold", color: statusColor}}>
+                                      <CheckCircle size={14} /> {doc.document_status}
+                                    </span>
+                                    <div style={{display: "flex", gap: "6px"}}>
+                                      {doc.file_path && (
+                                        <a href={doc.file_path} target="_blank" rel="noreferrer" style={styles.btnDocLink} className="btn-interactive"><Eye size={14} /> Ver</a>
+                                      )}
+                                      {user?.role === "ADMIN" && (
+                                        <>
+                                          <button type="button" onClick={() => handleOpenEditDoc(doc)} style={styles.btnActionIcon} className="btn-interactive btn-info" title="Editar Metadata"><Edit size={14} /></button>
+                                          <button type="button" onClick={() => handleDeleteGlobalDocument(doc.id)} style={styles.btnActionIcon} className="btn-interactive btn-danger" title="Eliminar Documento"><Trash2 size={14} /></button>
+                                        </>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
