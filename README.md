@@ -268,6 +268,9 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 3. Escribe las observaciones de archivo.
 4. Pulsa **Guardar Expediente** para crear el registro.
 5. Para editar uno existente, pulsa el icono del **lápiz** en su tarjeta: el formulario pasa a *Modificando ID* y el botón se convierte en **Guardar Cambios** (el icono **X** cancela la edición).
+6. **Navegación con el teclado:** dentro del formulario las flechas **↓** y **↑** mueven el foco de un campo al siguiente o al anterior (Nombres → Apellidos → Cédula → Correo → Fecha → Teléfono → Dirección → Cargo → botones), y el contenido del campo queda seleccionado para sobrescribirlo.
+   - En **Estatus Laboral** y **Estado Documental** las flechas conservan su comportamiento nativo (cambian la opción): usa **Tab** para pasar de un selector a otro.
+   - En **Observaciones** las flechas mueven el cursor dentro del texto; en la primera o última línea pasan al campo contiguo.
 
 **Subida automática con IA:** el botón **Subir Carpeta Escaneada** abre el selector de archivos (PDF o imagen). La API extrae los datos con visión artificial, crea el expediente **y** su primer documento. Durante el proceso se muestra el overlay *Escaneando…*.
 
@@ -301,6 +304,7 @@ Usa el campo de búsqueda para filtrar por nombre, cédula o cargo.
 | Acercar / Alejar | Botones `+` / `−` del encabezado, teclas `+` `−`, o **Ctrl + rueda** del ratón |
 | Zoom continuo | **Ctrl + rueda** sobre el documento (paso del 15 %) |
 | Restablecer al 100 % | Botón de encuadre o tecla `0` |
+| Pantalla completa | Botón del encabezado o tecla `F`; **Esc** sale de pantalla completa (un segundo **Esc** cierra el visor) |
 | Rango | 50 % a 300 %, con desplazamiento por barras de scroll cuando se amplía |
 | Cerrar | Botón `X`, **Esc**, o pulsando fuera del visor |
 | Tipos admitidos | PDF (lector integrado) e imágenes `jpg/png/webp/gif/bmp/avif/svg`; el resto muestra un aviso con enlace para abrir el archivo |

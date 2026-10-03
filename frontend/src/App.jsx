@@ -4,7 +4,7 @@ import {
   FolderArchive, User, LogOut, Plus, Calendar, 
   Phone, Mail, FileText, Edit, RefreshCw, X, Search, 
   MapPin, CreditCard, Bot, Send, ShieldAlert,
-  Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2,
+  Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
   PieChart, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2
 } from "lucide-react";
@@ -91,9 +91,23 @@ const globalCss = `
 
   .visor-panel:focus { outline: none; }
   .visor-item { transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; }
-  .visor-item:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+  .visor-item:focus, .visor-item:focus-visible { outline: none; box-shadow: none; }
 
   .preview-panel:focus { outline: none; }
+  .preview-panel:fullscreen, .preview-panel:-webkit-full-screen {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    z-index: 100000;
+  }
   .preview-zoom-btn:hover { background-color: rgba(147, 197, 253, 0.2); color: #fff; }
   .preview-stage::-webkit-scrollbar { width: 10px; height: 10px; }
 `;
@@ -330,8 +344,10 @@ function App() {
 
   const [previewDoc, setPreviewDoc] = useState(null);
   const [previewZoom, setPreviewZoom] = useState(1);
+  const [isPreviewFullscreen, setIsPreviewFullscreen] = useState(false);
   const previewPanelRef = useRef(null);
   const previewStageRef = useRef(null);
+  const fullscreenExitAtRef = useRef(0);
 
   const [showEditDocModal, setShowEditDocModal] = useState(false);
   const [editingDoc, setEditingDoc] = useState(null);
@@ -616,13 +632,48 @@ function App() {
   const handleCloseDocs = () => { setShowDocModal(false); setSelectedWorker(null); setWorkerDocs([]); setFileUpload(null); setFileDesc(""); };
 
   const handleOpenPreview = (doc) => { setPreviewDoc(doc); setPreviewZoom(1); };
-  const handleClosePreview = () => { setPreviewDoc(null); setPreviewZoom(1); };
+
+  const exitPreviewFullscreen = () => {
+    const active = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!active) return;
+    if (typeof document.exitFullscreen === "function") {
+      const result = document.exitFullscreen();
+      if (result && typeof result.catch === "function") result.catch(() => {});
+    } else if (typeof document.webkitExitFullscreen === "function") {
+      document.webkitExitFullscreen();
+    }
+  };
+
+  const handleClosePreview = () => {
+    exitPreviewFullscreen();
+    setPreviewDoc(null);
+    setPreviewZoom(1);
+  };
+
   const handlePreviewZoom = (step) => { setPreviewZoom((z) => clampPreviewZoom(z + step)); };
+
+  const handleToggleFullscreen = () => {
+    const panel = previewPanelRef.current;
+    if (!panel) return;
+    const active = document.fullscreenElement || document.webkitFullscreenElement;
+    if (active) { exitPreviewFullscreen(); return; }
+    const request = panel.requestFullscreen || panel.webkitRequestFullscreen;
+    if (typeof request !== "function") return;
+    try {
+      const result = request.call(panel);
+      if (result && typeof result.catch === "function") result.catch(() => {});
+    } catch (err) {
+      setIsPreviewFullscreen(false);
+    }
+  };
 
   const handlePreviewKeyDown = (e) => {
     if (e.key === "Escape") {
+      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const justExited = Date.now() - fullscreenExitAtRef.current < 500;
       e.stopPropagation();
-      handleClosePreview();
+      if (active) exitPreviewFullscreen();
+      else if (!justExited) handleClosePreview();
     } else if (e.key === "+" || e.key === "=") {
       e.preventDefault();
       handlePreviewZoom(0.25);
@@ -632,8 +683,29 @@ function App() {
     } else if (e.key === "0") {
       e.preventDefault();
       setPreviewZoom(1);
+    } else if (e.key === "f" || e.key === "F") {
+      e.preventDefault();
+      handleToggleFullscreen();
     }
   };
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      setIsPreviewFullscreen(active);
+      if (active) {
+        if (previewPanelRef.current) previewPanelRef.current.focus();
+      } else {
+        fullscreenExitAtRef.current = Date.now();
+      }
+    };
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    document.addEventListener("webkitfullscreenchange", syncFullscreen);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      document.removeEventListener("webkitfullscreenchange", syncFullscreen);
+    };
+  }, []);
 
   useEffect(() => {
     if (!previewDoc) return;
@@ -648,6 +720,35 @@ function App() {
     stage.addEventListener("wheel", onWheel, { passive: false });
     return () => stage.removeEventListener("wheel", onWheel);
   }, [previewDoc]);
+
+  // Navegación con flechas ↑/↓ entre los campos del formulario "Ingreso de Carpeta"
+  const handleIngresoArrowNav = (e) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const field = e.target;
+    const tag = field.tagName;
+    if (tag === "SELECT") return;
+    if (tag === "TEXTAREA") {
+      const value = field.value || "";
+      const caret = field.selectionStart == null ? value.length : field.selectionStart;
+      const currentLine = value.slice(0, caret).split("\n").length;
+      const totalLines = value.split("\n").length;
+      if (e.key === "ArrowUp" && currentLine > 1) return;
+      if (e.key === "ArrowDown" && currentLine < totalLines) return;
+    }
+    const form = e.currentTarget;
+    const fields = Array.from(form.querySelectorAll("input, select, textarea, button"))
+      .filter((el) => !el.disabled && el.offsetParent !== null);
+    const index = fields.indexOf(field);
+    if (index === -1) return;
+    const next = e.key === "ArrowDown" ? index + 1 : index - 1;
+    if (next < 0 || next >= fields.length) return;
+    e.preventDefault();
+    const target = fields[next];
+    target.focus();
+    const selectable = target.tagName === "TEXTAREA" ||
+      (target.tagName === "INPUT" && ["text", "search", "url", "tel", "password", "email"].includes(target.type));
+    if (selectable && typeof target.select === "function") target.select();
+  };
   const fetchWorkerDocs = async (workerId) => {
     try { const res = await axios.get(`/workers/${workerId}/documents`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }); setWorkerDocs(res.data); } catch (err) {}
   };
@@ -1317,8 +1418,9 @@ function App() {
                     <button type="button" onClick={() => handlePreviewZoom(-0.25)} style={styles.previewZoomBtn} className="btn-interactive preview-zoom-btn" title="Alejar (-)"><ZoomOut size={16} /></button>
                     <span style={{minWidth: "46px", textAlign: "center", fontSize: "12px", fontWeight: "bold", color: "var(--text-main)"}}>{Math.round(previewZoom * 100)}%</span>
                     <button type="button" onClick={() => handlePreviewZoom(0.25)} style={styles.previewZoomBtn} className="btn-interactive preview-zoom-btn" title="Acercar (+)"><ZoomIn size={16} /></button>
-                    <button type="button" onClick={() => setPreviewZoom(1)} style={styles.previewZoomBtn} className="btn-interactive preview-zoom-btn" title="Restablecer al 100% (0)"><Minimize2 size={15} /></button>
+                    <button type="button" onClick={() => setPreviewZoom(1)} style={styles.previewZoomBtn} className="btn-interactive preview-zoom-btn" title="Restablecer al 100% (0)"><Scan size={15} /></button>
                   </div>
+                  <button type="button" onClick={handleToggleFullscreen} style={{...styles.previewZoomBtn, padding: "5px 8px"}} className="btn-interactive preview-zoom-btn" title={isPreviewFullscreen ? "Salir de pantalla completa (F)" : "Pantalla completa (F)"}>{isPreviewFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>
                   <button type="button" onClick={handleClosePreview} style={styles.btnCancelEdit} className="btn-interactive" title="Cerrar (Esc)"><X size={20} /></button>
                 </div>
               </div>
@@ -1342,7 +1444,7 @@ function App() {
               </div>
 
               <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "10px 20px", borderTop: "1px solid var(--border-color)", flexShrink: 0, fontSize: "11px", color: "var(--text-sub)"}}>
-                <span>Zoom <strong style={{color: "var(--text-main)"}}>{Math.round(previewZoom * 100)}%</strong> · Ctrl + rueda, teclas <strong style={{color: "var(--text-main)"}}>+ − 0</strong> o <strong style={{color: "var(--text-main)"}}>Esc</strong> para cerrar</span>
+                <span>Zoom <strong style={{color: "var(--text-main)"}}>{Math.round(previewZoom * 100)}%</strong> · Ctrl + rueda, teclas <strong style={{color: "var(--text-main)"}}>+ − 0</strong>, <strong style={{color: "var(--text-main)"}}>F</strong> pantalla completa, <strong style={{color: "var(--text-main)"}}>Esc</strong> para cerrar</span>
                 <a href={previewUrl} target="_blank" rel="noreferrer" style={{display: "flex", alignItems: "center", gap: "5px", color: "#38bdf8", textDecoration: "none", fontWeight: "bold"}} className="btn-interactive"><ExternalLink size={12} /> Pestaña nueva</a>
               </div>
             </div>
@@ -1533,7 +1635,7 @@ function App() {
               <div style={styles.splitLayout}>
                 {user?.role === "ADMIN" ? (
                   <div style={styles.leftCol}>
-                    <form onSubmit={handleDigitalize} style={{...styles.medicalForm, border: editingWorkerId ? "2px solid #0d9488" : "1px solid var(--border-color)"}}>
+                    <form onSubmit={handleDigitalize} onKeyDown={handleIngresoArrowNav} style={{...styles.medicalForm, border: editingWorkerId ? "2px solid #0d9488" : "1px solid var(--border-color)"}}>
                       <div style={{display: "flex", justifyContent: "space-between", alignItems: "center"}}>
                         <h3 style={{...styles.sectionTitle, margin: 0, color: editingWorkerId ? "#0d9488" : "#fff"}}>{editingWorkerId ? <Edit size={18} style={{marginRight: "8px"}} /> : <Plus size={18} style={{marginRight: "8px"}} />} {editingWorkerId ? `Modificando ID: ${editingWorkerId}` : "Ingreso de Carpeta"}</h3>
                         {editingWorkerId && (<button type="button" onClick={handleCancelEdit} style={styles.btnCancelEdit} className="btn-interactive btn-danger"><X size={16} /></button>)}
