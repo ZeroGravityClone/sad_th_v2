@@ -5,6 +5,7 @@ import { authRouter } from "./routes/auth";
 import { usersRouter } from "./routes/users";
 import { workersRouter } from "./routes/workers";
 import { documentsRouter } from "./routes/documents";
+import { backupRouter } from "./routes/backup";
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
@@ -14,6 +15,7 @@ app.route("/auth", authRouter);
 app.route("/users", usersRouter);
 app.route("/workers", workersRouter);
 app.route("/documents", documentsRouter);
+app.route("/admin", backupRouter);
 
 app.get("/", (c) => {
   return c.json({

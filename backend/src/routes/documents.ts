@@ -131,3 +131,45 @@ documentsRouter.delete("/:id", async (c) => {
 
   return c.body(null, 204);
 });
+
+documentsRouter.get("/:id/file", async (c) => {
+  const docId = Number(c.req.param("id"));
+  const doc = await c.env.DB.prepare("SELECT * FROM worker_documents WHERE id = ?")
+    .bind(docId)
+    .first<DocumentRecord>();
+
+  if (!doc) {
+    return c.json({ detail: "Documento no encontrado." }, 404);
+  }
+
+  const b2Client = getB2Client(
+    c.env.B2_APPLICATION_KEY_ID,
+    c.env.B2_APPLICATION_KEY
+  );
+
+  let signedUrl = "";
+  try {
+    signedUrl = await getSignedDownloadUrl(
+      b2Client,
+      c.env.B2_ENDPOINT,
+      c.env.B2_BUCKET_NAME,
+      doc.b2_key
+    );
+  } catch {
+    return c.json({ detail: "No se pudo firmar la descarga del archivo." }, 502);
+  }
+
+  const upstream = await fetch(signedUrl);
+
+  if (!upstream.ok || !upstream.body) {
+    return c.json({ detail: "El archivo no está disponible en el almacenamiento." }, 502);
+  }
+
+  const headers = new Headers({
+    "Content-Type": upstream.headers.get("Content-Type") || "application/octet-stream",
+    "Content-Disposition": `attachment; filename="${doc.file_name.replace(/["\\]/g, "")}"`,
+    "Cache-Control": "private, max-age=0",
+  });
+
+  return new Response(upstream.body, { headers });
+});

@@ -9,6 +9,7 @@ import {
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2
 } from "lucide-react";
 import jsPDF from "jspdf";
+import { zipSync } from "fflate";
 
 axios.defaults.baseURL = import.meta.env.VITE_API_URL || "";
 
@@ -258,6 +259,18 @@ const extractHistoryField = (medicalHistory, key) => {
   return match ? match[1].trim().toUpperCase() : "";
 };
 
+const getDocBucket = (medicalHistory) => {
+  const status = extractHistoryField(medicalHistory, "DOCS");
+  return status === "COMPLETO" ? "COMPLETO" : status === "CRITICO" ? "CRITICO" : "PENDIENTE";
+};
+
+const DOC_FILTER_OPTIONS = [
+  { id: "ALL", label: "Ver todos", color: "#94a3b8", icon: FolderArchive, hint: "Muestra todos los expedientes de la bóveda" },
+  { id: "CRITICO", label: "Expedientes Críticos", color: "#ef4444", icon: ShieldAlert, hint: "Expedientes en rojo: faltan cédula, contrato u otros documentos críticos" },
+  { id: "PENDIENTE", label: "Expedientes Pendientes", color: "#f59e0b", icon: Clock, hint: "Expedientes en amarillo: faltan documentos por digitalizar" },
+  { id: "COMPLETO", label: "Expedientes Completos", color: "#10b981", icon: CheckCircle, hint: "Expedientes en verde: dossier completo" },
+];
+
 const clampPreviewZoom = (value) => Math.min(Math.max(Math.round(value * 100) / 100, 0.5), 3);
 
 const getPreviewUrl = (filePath) => {
@@ -292,6 +305,9 @@ function App() {
   const [workers, setWorkers] = useState([]);
   const [recordsLoaded, setRecordsLoaded] = useState(false); 
   const [searchQuery, setSearchQuery] = useState(""); 
+  const [docFilter, setDocFilter] = useState("ALL");
+  const [zippingWorkerId, setZippingWorkerId] = useState(null);
+  const [backupLoading, setBackupLoading] = useState(false);
   
   // FORMULARIO DIGITALIZACION
   const [editingWorkerId, setEditingWorkerId] = useState(null);
@@ -951,6 +967,31 @@ function App() {
     );
   };
 
+  const handleExportBackup = async () => {
+    if (backupLoading) return;
+    setBackupLoading(true);
+    try {
+      const res = await axios.get("/admin/backup", {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        responseType: "text"
+      });
+      const blob = new Blob([res.data], { type: "application/sql;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `respaldo_sad_th_${new Date().toISOString().slice(0, 10)}.sql`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast("Respaldo de la base de datos exportado correctamente.", "success");
+    } catch (err) {
+      showToast(err.response?.data?.detail || "Error al exportar el respaldo de la base de datos.", "error");
+    } finally {
+      setBackupLoading(false);
+    }
+  };
+
   const handlePrintCard = (worker) => {
     const { workStatus, docStatus, notes } = parseWorkerHistory(worker.medical_history);
     const emittedAt = new Date().toLocaleDateString();
@@ -1038,7 +1079,7 @@ function App() {
     printWindow.document.close();
   };
 
-  const handleExportIndividualPDF = (worker) => {
+  const buildWorkerPdf = (worker) => {
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.width;
 
@@ -1155,7 +1196,60 @@ function App() {
     doc.setTextColor(148, 163, 184);
     doc.text("Documento confidencial generado por SAD-TH para uso exclusivo del Hospital General del Sur.", pageWidth / 2, 280, { align: "center" });
 
-    doc.save(`Ficha_SAD-TH_${worker.cedula}.pdf`);
+    return doc;
+  };
+
+  const handleExportIndividualPDF = (worker) => {
+    buildWorkerPdf(worker).save(`Ficha_SAD-TH_${worker.cedula}.pdf`);
+  };
+
+  const handleDownloadDossier = async (worker) => {
+    if (zippingWorkerId) return;
+    setZippingWorkerId(worker.id);
+    const token = localStorage.getItem("token");
+    try {
+      const docsRes = await axios.get(`/workers/${worker.id}/documents`, { headers: { Authorization: `Bearer ${token}` } });
+      const docList = Array.isArray(docsRes.data) ? docsRes.data : [];
+
+      const folderName = `Expediente_${String(worker.cedula || worker.id).replace(/[^\p{L}\p{N}-]+/gu, "_")}`;
+      const files = {};
+      const usedPaths = new Set();
+
+      files[`${folderName}/Ficha_SAD-TH_${worker.cedula}.pdf`] = new Uint8Array(buildWorkerPdf(worker).output("arraybuffer"));
+
+      for (const doc of docList) {
+        const res = await axios.get(`/documents/${doc.id}/file`, { headers: { Authorization: `Bearer ${token}` }, responseType: "arraybuffer" });
+        const category = String(doc.category || "Otros").replace(/[\\/:*?"<>|]+/g, " ").trim() || "Otros";
+        const rawName = String(doc.file_name || `documento_${doc.id}`).replace(/[\\/:*?"<>|]+/g, " ").trim() || `documento_${doc.id}`;
+        const dotIndex = rawName.lastIndexOf(".");
+        const baseName = dotIndex > 0 ? rawName.slice(0, dotIndex) : rawName;
+        const extension = dotIndex > 0 ? rawName.slice(dotIndex) : "";
+        let fileName = rawName;
+        let copy = 2;
+        while (usedPaths.has(`${category}/${fileName}`)) {
+          fileName = `${baseName} (${copy})${extension}`;
+          copy += 1;
+        }
+        usedPaths.add(`${category}/${fileName}`);
+        files[`${folderName}/${category}/${fileName}`] = new Uint8Array(res.data);
+      }
+
+      const zipBlob = new Blob([zipSync(files, { level: 0, mtime: new Date() })], { type: "application/zip" });
+      const url = URL.createObjectURL(zipBlob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `${folderName}.zip`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+      showToast(`Carpeta completa de ${worker.first_name} ${worker.last_name}: ${docList.length} archivo(s) digitalizado(s) + Ficha en PDF.`, "success");
+    } catch (err) {
+      showToast(err.response?.data?.detail || "Error al empaquetar la carpeta completa.", "error");
+    } finally {
+      setZippingWorkerId(null);
+    }
   };
 
   // --- FILTROS DE EXPEDIENTES (CONSOLIDADOS) ---
@@ -1167,10 +1261,17 @@ function App() {
     ? ALL_WORK_STATUS_OPTIONS.filter(s => user?.permissions.allowed_work_statuses.includes(s))
     : ALL_WORK_STATUS_OPTIONS;
 
-  const filteredWorkersList = workers.filter((w) => {
+  const searchFilteredWorkers = workers.filter((w) => {
     const query = searchQuery.toLowerCase();
     return (`${w.first_name} ${w.last_name}`.toLowerCase().includes(query) || (w.cedula && w.cedula.toLowerCase().includes(query)));
   });
+
+  const docFilterCounts = { ALL: searchFilteredWorkers.length, CRITICO: 0, PENDIENTE: 0, COMPLETO: 0 };
+  searchFilteredWorkers.forEach((w) => { docFilterCounts[getDocBucket(w.medical_history)] += 1; });
+
+  const filteredWorkersList = docFilter === "ALL"
+    ? searchFilteredWorkers
+    : searchFilteredWorkers.filter((w) => getDocBucket(w.medical_history) === docFilter);
 
   const visorSelectedWorker = workers.find(w => w.id === visorSelectedId);
 
@@ -1197,9 +1298,7 @@ function App() {
 
   const documentalCounts = { COMPLETO: 0, PENDIENTE: 0, CRITICO: 0 };
   workers.forEach((w) => {
-    const status = extractHistoryField(w.medical_history, "DOCS");
-    const key = status === "COMPLETO" ? "COMPLETO" : status === "CRITICO" ? "CRITICO" : "PENDIENTE";
-    documentalCounts[key] += 1;
+    documentalCounts[getDocBucket(w.medical_history)] += 1;
   });
 
   const statsData = {
@@ -1744,15 +1843,31 @@ function App() {
                     <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", marginBottom: "10px"}}>
                       <h3 style={{margin: 0, fontSize: "16px", display: "flex", alignItems: "center", gap: "10px"}}>Bóveda Digital {recordsLoaded && <span style={styles.recordBadge}>{filteredWorkersList.length} Registros</span>}</h3>
                       <div style={{display: "flex", gap: "8px"}}>
-                        <button onClick={fetchWorkers} style={styles.btnLoadRecords} className="btn-interactive"><RefreshCw size={16} style={{marginRight: "8px"}} /> Sincronizar</button>
+                        <button onClick={fetchWorkers} style={{...styles.btnLoadRecords, padding: 0, minWidth: 0, width: "36px", height: "36px", flexShrink: 0}} className="btn-interactive" title="Sincronizar expedientes" aria-label="Sincronizar expedientes"><RefreshCw size={16} /></button>
                       </div>
                     </div>
                     {recordsLoaded && (<div style={styles.searchBarWrapper}><Search size={16} style={styles.searchIcon} /><input type="text" placeholder="Buscar por Cédula o Nombre..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInputField} className="input-interactive" /></div>)}
+                    {recordsLoaded && (
+                      <div style={{display: "flex", flexWrap: "wrap", gap: "8px"}}>
+                        {DOC_FILTER_OPTIONS.map((option) => {
+                          const isActive = docFilter === option.id;
+                          const FilterIcon = option.icon;
+                          return (
+                            <button key={option.id} type="button" onClick={() => setDocFilter(option.id)} title={option.hint} className="btn-interactive"
+                              style={{display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", fontSize: "12px", fontWeight: "bold", cursor: "pointer", borderRadius: "999px", border: `1px solid ${option.color}`, color: isActive ? "#0f172a" : option.color, backgroundColor: isActive ? option.color : "transparent"}}>
+                              <FilterIcon size={13} /> {option.label} <span style={{fontWeight: "bold"}}>{docFilterCounts[option.id]}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                   <div style={styles.patientsFeed}>
                     {!recordsLoaded ? (
                       <div style={styles.placeholderBox}><FolderArchive size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>Bóveda Cerrada</p></div>
+                    ) : filteredWorkersList.length === 0 ? (
+                      <div style={styles.placeholderBox}><FolderArchive size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>Sin expedientes en este filtro</p></div>
                     ) : filteredWorkersList.map((w) => {
                         const fullMatch = w.medical_history ? w.medical_history.match(/^\[ESTADO: (.*?)\] \[DOCS: (.*?)\] - (.*)$/) : null;
                         const partialMatch = w.medical_history ? w.medical_history.match(/^\[ESTADO: (.*?)\] - (.*)$/) : null;
@@ -1784,10 +1899,13 @@ function App() {
                               </div>
                             </div>
                             <div style={styles.cardActionsBar}>
-                              <div style={{display: "flex", gap: "6px"}}>
+                              <div style={{display: "flex", gap: "6px", flexWrap: "wrap"}}>
                                 <button onClick={() => handleOpenDocs(w)} style={styles.btnActionSecondary} className="btn-interactive btn-info" title="Ver Archivos Físicos"><Paperclip size={14} /> Archivos</button>
                                 <button onClick={() => handlePrintCard(w)} style={styles.btnActionSecondary} className="btn-interactive btn-print-ficha" title="Imprimir Plantilla"><Printer size={14} /> Ficha</button>
                                 <button onClick={() => handleExportIndividualPDF(w)} style={styles.btnActionSecondary} className="btn-interactive btn-pdf-soft" title="Descargar PDF Indiv."><FileDown size={14} /> PDF</button>
+                                <button onClick={() => handleDownloadDossier(w)} style={{...styles.btnActionSecondary, backgroundColor: "#1e40af"}} className="btn-interactive" title="Descargar Carpeta Completa (.ZIP): todos los escaneos del expediente junto con la Ficha de Personal en PDF" disabled={zippingWorkerId !== null}>
+                                  <FolderArchive size={14} /> {zippingWorkerId === w.id ? "Empaquetando..." : "Carpeta .ZIP"}
+                                </button>
                                 {user?.role === "ADMIN" && (
                                   <button onClick={() => handleAuditWorker(w.id)} style={styles.btnActionSecondary} className="btn-interactive btn-ai-audit" title="Auditar Expediente con IA" disabled={auditingWorkerId === w.id}>
                                     <Brain size={14} /> {auditingWorkerId === w.id ? "Auditando..." : "Auditar con IA"}
@@ -1881,6 +1999,11 @@ function App() {
                             <p style={{margin: "3px 0 0 0", fontSize: "13px", color: "var(--text-main)"}}>{visorSelectedWorker.email || "No registrado"}</p>
                           </div>
                         </div>
+                        <button type="button" onClick={() => handleDownloadDossier(visorSelectedWorker)} disabled={zippingWorkerId !== null}
+                          style={{...styles.btnPrimary, width: "100%", marginTop: "2px", backgroundColor: "#1e40af", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", opacity: zippingWorkerId ? 0.7 : 1}}
+                          className="btn-interactive" title="Descarga todos los escaneos del expediente (Cédula, Contrato, Seguro Social, etc.) junto con la Ficha de Personal en PDF">
+                          <FolderArchive size={16} /> {zippingWorkerId === visorSelectedWorker.id ? "Empaquetando la carpeta..." : "Descargar Carpeta Completa (.ZIP)"}
+                        </button>
                       </div>
                       <div>
                         <h4 style={{...styles.sectionTitle, margin: "0 0 12px 0", fontSize: "15px", gap: "8px"}}>
@@ -1975,6 +2098,10 @@ function App() {
                 <h2 style={{color: "var(--text-main)", margin: "0 0 10px 0"}}>Panel Administrativo</h2>
                 <p style={{color: "var(--text-sub)", maxWidth: "500px", textAlign: "center"}}>Gestiona los permisos de los transcriptores y personal de consulta.</p>
                 <button onClick={handleOpenUserModal} style={{...styles.btnPrimary, width: "250px", marginTop: "20px", display: "flex", justifyContent: "center", gap: "10px"}} className="btn-interactive"><Users size={18}/> Administrar Usuarios</button>
+                <button onClick={handleExportBackup} disabled={backupLoading} style={{...styles.btnPrimary, width: "360px", marginTop: "12px", backgroundColor: "#0d9488", display: "flex", justifyContent: "center", gap: "10px", opacity: backupLoading ? 0.7 : 1}} className="btn-interactive">
+                  <FileDown size={18} /> {backupLoading ? "Generando respaldo..." : "Exportar Respaldo de Base de Datos (Solo admin)"}
+                </button>
+                <p style={{color: "var(--text-sub)", maxWidth: "520px", textAlign: "center", fontSize: "13px", marginTop: "12px", marginBottom: 0}}>Descarga un archivo <strong>.sql</strong> con las tablas de usuarios, expedientes y documentos (esquema + datos) para restaurar todo en caso de desastre.</p>
               </div>
             )}
 

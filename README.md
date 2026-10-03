@@ -108,7 +108,8 @@ sad_th_v2/
 | `/auth` | `routes/auth.ts` | Inicio de sesión y creación del administrador inicial |
 | `/users` | `routes/users.ts` | Consulta de perfil, listado, creación, edición y borrado de usuarios (solo ADMIN) |
 | `/workers` | `routes/workers.ts` | Expedientes, subida de documentos (manual e IA), auto-registro y auditoría IA |
-| `/documents` | `routes/documents.ts` | Listado global de documentos, edición de metadatos y borrado |
+| `/documents` | `routes/documents.ts` | Listado global, edición de metadatos, borrado y descarga binaria del archivo |
+| `/admin` | `routes/backup.ts` | Respaldo completo de la base de datos en `.sql` (solo ADMIN) |
 
 Librerías internas:
 
@@ -124,10 +125,10 @@ La interfaz se organiza en **pestañas** visibles en la barra superior tras inic
 
 | Pestaña | `id` | Descripción | Visibilidad |
 | --- | --- | --- | --- |
-| **Digitalización** | `archive` | Alta y edición de expedientes + *Bóveda Digital* con búsqueda y exportaciones | ADMIN y GUEST |
-| **Visor de Documentos** | `pdf_scans` | Vista maestro–detallada de **todos** los documentos del sistema | ADMIN y GUEST |
+| **Digitalización** | `archive` | Alta y edición de expedientes + *Bóveda Digital* con búsqueda, filtros rápidos por estatus documental, descarga de carpeta .ZIP y exportaciones | ADMIN y GUEST |
+| **Visor de Documentos** | `pdf_scans` | Selector de expedientes con sus documentos, visor con zoom y descarga de carpeta .ZIP | ADMIN y GUEST |
 | **Estadísticas** | `stats` | 2 gráficos circulares ampliados (demografía laboral y estado documental) | ADMIN y GUEST |
-| **Configuración** | `settings` | Administración de usuarios, roles y permisos | Solo ADMIN |
+| **Configuración** | `settings` | Administración de usuarios, roles y permisos + respaldo de la BD | Solo ADMIN |
 | Asistente IA | `ai` | Chat de consulta normativa (la pestaña está oculta; su lógica permanece intacta) | Oculta |
 
 ### 4.3 Inteligencia artificial
@@ -278,16 +279,43 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
 **Panel derecho — Bóveda Digital**
 
+**Filtros rápidos de auditoría.** Debajo del buscador hay cuatro píldoras que filtran la lista al instante y muestran su recuento:
+
+| Píldora | Color | Qué muestra |
+| --- | --- | --- |
+| **Ver todos** | gris | La bóveda completa |
+| **Expedientes Críticos** | 🔴 rojo | `[DOCS: CRITICO]` — faltan cédula o contrato |
+| **Expedientes Pendientes** | 🟡 ámbar | `[DOCS: PENDIENTE]` — faltan documentos por digitalizar |
+| **Expedientes Completos** | 🟢 verde | `[DOCS: COMPLETO]` — dossier completo |
+
+El contador de **Registros** del encabezado y el estado vacío (*Sin expedientes en este filtro*) siguen al filtro activo; los colores coinciden con los de las tarjetas y con el donut de *Estado Físico del Archivo*.
+
 | Botón | Función |
 | --- | --- |
-| **Sincronizar** | Recarga la lista desde el servidor (botón principal azul oscuro) |
+| **⟳ (icono)** | **Sincronizar**: recarga la lista desde el servidor; ahora es un cuadro pequeño con el símbolo de refresco |
+| **Carpeta .ZIP** | Descarga la **Carpeta Completa** del expediente (ver más abajo) |
 | **Ficha** | Imprime la ficha del trabajador con formato institucional |
 | **PDF** | Descarga la misma ficha en formato PDF |
 | **Auditar con IA** | Ejecuta la auditoría IA (ver 9.4) |
 | **Archivos** | Abre el modal de documentos escaneados (ver 9.3) |
 | **Lápiz / Papelera** | Edita o elimina el expediente |
 
-Usa el campo de búsqueda para filtrar por nombre, cédula o cargo.
+Usa el campo de búsqueda para filtrar por nombre, cédula o cargo. La búsqueda y los píldoras se combinan (primero busca, luego filtra por estatus documental).
+
+**Carpeta Completa (.ZIP) — Dossier Digital.** El botón **Carpeta .ZIP** de la tarjeta (y el botón **Descargar Carpeta Completa (.ZIP)** del Visor, ver 9.5) empaqueta en un solo archivo comprimido:
+
+```
+Expediente_V-12456789.zip
+└── Expediente_V-12456789/
+    ├── Ficha_SAD-TH_V-12456789.pdf      ← ficha generada al vuelo con jsPDF
+    ├── Cedula/…
+    ├── Contrato/…
+    └── Seguro Social/…
+```
+
+- Los escaneos se agrupan por **categoría** y conservan su nombre original (si se repite se numeran ` (2)`, ` (3)`…).
+- El paquete se arma **en el navegador** con `fflate` (almacenado, sin recomprimir) y los bytes viajan por el nuevo endpoint autenticado `GET /documents/:id/file`, de modo que no depende de la configuración CORS de B2.
+- Mientras dura el empaquetado el botón muestra *Empaquetando…* y queda bloqueado para evitar dobles descargas.
 
 ### 9.3 Modal *Archivos Escaneados*
 
@@ -331,6 +359,7 @@ Desde el botón **Auditar con IA** de la Bóveda Digital (solo visible para **AD
 
 - Lista **maestro–detallada** de todos los documentos del sistema, con buscador global.
 - Al seleccionar un documento se muestran sus metadatos y la vista previa del archivo (URL firmada); el botón **Ver** abre el mismo **visor emergente con zoom** descrito en §9.3, sin salir de la pestaña.
+- **Descargar Carpeta Completa (.ZIP)**: botón situado bajo la ficha del expediente seleccionado; genera el mismo dossier descrito en §9.2 (todos los escaneos agrupados por categoría + la Ficha de Personal en PDF).
 - Como **ADMIN** puedes editar nombre, categoría, número de carpeta y estatus del documento, o eliminarlo (el objeto también se borra de B2).
 
 ### 9.6 Pestaña *Estadísticas*
@@ -348,6 +377,14 @@ Desde el botón **Auditar con IA** de la Bóveda Digital (solo visible para **AD
   - **Pestañas visibles** (`permissions.tabs`): `archive`, `pdf_scans`, `stats`, `settings`.
   - **Estatus laborales permitidos** (`permissions.allowed_work_statuses`): filtra las opciones del selector de estatus.
 - El usuario administrador principal (`id = 1`) no puede degradarse ni eliminarse.
+- **Exportar Respaldo de Base de Datos (Solo admin)**: descarga en un clic un archivo `respaldo_sad_th_AAAA-MM-DD.sql` con el esquema completo (tablas + índices) y **todos** los datos de `users`, `workers` y `worker_documents` (Disaster Recovery). Detalles:
+  - El dump incluye `PRAGMA foreign_keys=OFF;`, `BEGIN TRANSACTION;` … `COMMIT;` y sentencias `INSERT OR REPLACE` con los `id` originales, por lo que **no crea duplicados**.
+  - Las tablas se emiten con `CREATE … IF NOT EXISTS`, así que el archivo puede aplicarse **sobre una base que ya exista**.
+  - Se excluyen las tablas internas de D1 (`_cf_METADATA`, …). Restauración:
+    ```bash
+    npx wrangler d1 execute sad_th_db --remote --file respaldo_sad_th_AAAA-MM-DD.sql
+    ```
+  - Los archivos en B2 **no** van dentro del respaldo: el dump repone la base y las `b2_key` siguen apuntando a los objetos del bucket.
 
 ---
 
@@ -391,8 +428,15 @@ Todas las respuestas de error usan el formato `{ "detail": "mensaje" }`. Salvo `
 | Método | Ruta | Rol | Descripción |
 | --- | --- | --- | --- |
 | `GET` | `/documents/all` | Cualquiera | Todos los documentos con datos del trabajador y subidor |
+| `GET` | `/documents/:id/file` | Cualquiera | Descarga binaria del archivo (streaming desde B2 con `Content-Disposition`; base de la carpeta .ZIP) |
 | `PUT` | `/documents/:id` | ADMIN | Actualiza metadatos (`file_name`, `category`, `folder_number`, `document_status`) |
 | `DELETE` | `/documents/:id` | ADMIN | Borra el documento en D1 **y** el objeto en B2 |
+
+### `/admin`
+
+| Método | Ruta | Rol | Descripción |
+| --- | --- | --- | --- |
+| `GET` | `/admin/backup` | ADMIN | Respaldo completo de la BD como archivo `.sql` (esquema + datos, `application/sql`) |
 
 **Ejemplo de login:**
 
