@@ -57,7 +57,7 @@ flowchart LR
 ```
 
 - El frontend nunca habla directamente con B2 ni con OpenRouter: todo pasa por la API.
-- Los archivos se sirven mediante **URL firmadas** con caducidad de 24 horas (`X-Amz-Expires=86400`), por lo que el botón **Ver** funciona sin recargar la página.
+- Los archivos se sirven mediante **URL firmadas** con caducidad de 24 horas (`X-Amz-Expires=86400`), y el botón **Ver** los abre en un **visor emergente dentro de la misma pestaña** (PDF e imágenes integrados, zoom 50–300 %) en lugar de abrir una ventana nueva.
 - En desarrollo, Vite hace *proxy* de `/auth`, `/users`, `/workers` y `/documents` hacia `http://127.0.0.1:8787`.
 
 ---
@@ -294,6 +294,19 @@ Usa el campo de búsqueda para filtrar por nombre, cédula o cargo.
    - **Completo** — exige el análisis de IA; si falla, devuelve un error explicativo.
 3. Pulsa **Subir Escaneo**. La IA decide la **categoría** y un **título sugerido**, y si detecta firmas o sellos el documento queda como `validado`, si no como `digitalizado`.
 4. El documento aparece **inmediatamente** en la lista con su botón **Ver** (URL firmada), sin recargar la ventana.
+5. **Ver** abre el documento en un **visor emergente en la misma pestaña** (sin ventanas nuevas del navegador), con animación de entrada y estas herramientas internas:
+
+| Herramienta | Cómo |
+| --- | --- |
+| Acercar / Alejar | Botones `+` / `−` del encabezado, teclas `+` `−`, o **Ctrl + rueda** del ratón |
+| Zoom continuo | **Ctrl + rueda** sobre el documento (paso del 15 %) |
+| Restablecer al 100 % | Botón de encuadre o tecla `0` |
+| Rango | 50 % a 300 %, con desplazamiento por barras de scroll cuando se amplía |
+| Cerrar | Botón `X`, **Esc**, o pulsando fuera del visor |
+| Tipos admitidos | PDF (lector integrado) e imágenes `jpg/png/webp/gif/bmp/avif/svg`; el resto muestra un aviso con enlace para abrir el archivo |
+
+- El visor se superpone al modal de *Archivos Escaneados*: al cerrarlo sigues en la lista del trabajador.
+- Un enlace secundario **Pestaña nueva** queda disponible en el pie por si prefieres la vista nativa del navegador.
 
 ### 9.4 Auditoría IA
 
@@ -311,7 +324,7 @@ Desde el botón **Auditar con IA** de la Bóveda Digital (solo visible para **AD
 ### 9.5 Pestaña *Visor de Documentos*
 
 - Lista **maestro–detallada** de todos los documentos del sistema, con buscador global.
-- Al seleccionar un documento se muestran sus metadatos y la vista previa del archivo (URL firmada).
+- Al seleccionar un documento se muestran sus metadatos y la vista previa del archivo (URL firmada); el botón **Ver** abre el mismo **visor emergente con zoom** descrito en §9.3, sin salir de la pestaña.
 - Como **ADMIN** puedes editar nombre, categoría, número de carpeta y estatus del documento, o eliminarlo (el objeto también se borra de B2).
 
 ### 9.6 Pestaña *Estadísticas*

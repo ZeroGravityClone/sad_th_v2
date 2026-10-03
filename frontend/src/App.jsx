@@ -4,7 +4,7 @@ import {
   FolderArchive, User, LogOut, Plus, Calendar, 
   Phone, Mail, FileText, Edit, RefreshCw, X, Search, 
   MapPin, CreditCard, Bot, Send, ShieldAlert,
-  Printer, FileDown, Paperclip, Eye, Trash2,
+  Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2,
   PieChart, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2
 } from "lucide-react";
@@ -92,6 +92,10 @@ const globalCss = `
   .visor-panel:focus { outline: none; }
   .visor-item { transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; }
   .visor-item:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
+  .preview-panel:focus { outline: none; }
+  .preview-zoom-btn:hover { background-color: rgba(147, 197, 253, 0.2); color: #fff; }
+  .preview-stage::-webkit-scrollbar { width: 10px; height: 10px; }
 `;
 
 // --- COMPONENTE: GRÁFICO CIRCULAR INTERACTIVO (SVG Puro, 0 librerías extra) ---
@@ -238,6 +242,21 @@ const extractHistoryField = (medicalHistory, key) => {
   return match ? match[1].trim().toUpperCase() : "";
 };
 
+const clampPreviewZoom = (value) => Math.min(Math.max(Math.round(value * 100) / 100, 0.5), 3);
+
+const getPreviewUrl = (filePath) => {
+  if (!filePath) return "";
+  return filePath.startsWith("http") ? filePath : `/${filePath}`;
+};
+
+const getPreviewKind = (doc) => {
+  const name = (doc?.file_name || "").toLowerCase();
+  const path = (doc?.file_path || "").split("?")[0].toLowerCase();
+  if (name.endsWith(".pdf") || path.endsWith(".pdf")) return "pdf";
+  if (/\.(png|jpe?g|gif|webp|bmp|avif|svg)$/.test(name) || /\.(png|jpe?g|gif|webp|bmp|avif|svg)$/.test(path)) return "image";
+  return "other";
+};
+
 // --- APP PRINCIPAL ---
 const ALL_TABS_OPTIONS = [
   { id: "archive", label: "Digitalización" },
@@ -308,6 +327,11 @@ function App() {
   const [visorSearch, setVisorSearch] = useState("");
   const visorItemRefs = useRef({});
   const visorRequestRef = useRef(0);
+
+  const [previewDoc, setPreviewDoc] = useState(null);
+  const [previewZoom, setPreviewZoom] = useState(1);
+  const previewPanelRef = useRef(null);
+  const previewStageRef = useRef(null);
 
   const [showEditDocModal, setShowEditDocModal] = useState(false);
   const [editingDoc, setEditingDoc] = useState(null);
@@ -590,6 +614,40 @@ function App() {
   // ARCHIVOS INDIVIDUALES POR TRABAJADOR
   const handleOpenDocs = (worker) => { setSelectedWorker(worker); setShowDocModal(true); fetchWorkerDocs(worker.id); };
   const handleCloseDocs = () => { setShowDocModal(false); setSelectedWorker(null); setWorkerDocs([]); setFileUpload(null); setFileDesc(""); };
+
+  const handleOpenPreview = (doc) => { setPreviewDoc(doc); setPreviewZoom(1); };
+  const handleClosePreview = () => { setPreviewDoc(null); setPreviewZoom(1); };
+  const handlePreviewZoom = (step) => { setPreviewZoom((z) => clampPreviewZoom(z + step)); };
+
+  const handlePreviewKeyDown = (e) => {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      handleClosePreview();
+    } else if (e.key === "+" || e.key === "=") {
+      e.preventDefault();
+      handlePreviewZoom(0.25);
+    } else if (e.key === "-" || e.key === "_") {
+      e.preventDefault();
+      handlePreviewZoom(-0.25);
+    } else if (e.key === "0") {
+      e.preventDefault();
+      setPreviewZoom(1);
+    }
+  };
+
+  useEffect(() => {
+    if (!previewDoc) return;
+    if (previewPanelRef.current) previewPanelRef.current.focus();
+    const stage = previewStageRef.current;
+    if (!stage) return;
+    const onWheel = (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      setPreviewZoom((z) => clampPreviewZoom(z + (e.deltaY < 0 ? 0.15 : -0.15)));
+    };
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    return () => stage.removeEventListener("wheel", onWheel);
+  }, [previewDoc]);
   const fetchWorkerDocs = async (workerId) => {
     try { const res = await axios.get(`/workers/${workerId}/documents`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }); setWorkerDocs(res.data); } catch (err) {}
   };
@@ -975,6 +1033,9 @@ function App() {
     return statusMatch ? statusMatch[1] : "ACTIVO";
   })();
 
+  const previewKind = previewDoc ? getPreviewKind(previewDoc) : "other";
+  const previewUrl = previewDoc ? getPreviewUrl(previewDoc.file_path) : "";
+
   const laboralCounts = {};
   workers.forEach((w) => {
     const status = extractHistoryField(w.medical_history, "ESTADO") || "SIN ESTADO";
@@ -1218,7 +1279,7 @@ function App() {
                             <span style={{fontSize: "14px", color: "var(--text-main)", fontWeight: "bold"}}>{doc.file_name}</span>
                           </div>
                           <div style={{display: "flex", gap: "6px", alignItems: "center"}}>
-                            <a href={doc.file_path?.startsWith("http") ? doc.file_path : `/${doc.file_path}`} target="_blank" rel="noreferrer" style={styles.btnDocLink} className="btn-interactive"><ExternalLink size={14} /> Ver</a>
+                            <button type="button" onClick={() => handleOpenPreview(doc)} style={{...styles.btnDocLink, border: "none", fontFamily: "inherit"}} className="btn-interactive"><Eye size={14} /> Ver</button>
                             {user?.role === "ADMIN" && (
                               <button type="button" onClick={() => handleDeleteDocument(doc.id)} style={styles.btnActionIcon} className="btn-interactive btn-danger" title="Eliminar Documento"><Trash2 size={14} /></button>
                             )}
@@ -1235,6 +1296,54 @@ function App() {
                     );
                   })
                 }
+              </div>
+            </div>
+          </div>
+        )}
+
+        {previewDoc && (
+          <div style={styles.modalOverlay} onClick={handleClosePreview}>
+            <div ref={previewPanelRef} tabIndex={-1} onKeyDown={handlePreviewKeyDown} onClick={(e) => e.stopPropagation()} className="modal-animate preview-panel" style={{...styles.modalContent, width: "94vw", maxWidth: "1180px", height: "90vh", padding: 0, gap: 0, overflow: "hidden"}}>
+              <div style={{...styles.modalHeader, padding: "14px 20px"}}>
+                <div style={{display: "flex", alignItems: "center", gap: "12px", minWidth: 0}}>
+                  <FileText size={22} color="#38bdf8" />
+                  <div style={{minWidth: 0}}>
+                    <h3 style={{...styles.modalTitle, fontSize: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{previewDoc.file_name}</h3>
+                    <p style={{margin: "3px 0 0 0", color: "var(--text-sub)", fontSize: "12px"}}>{previewDoc.category} · Carpeta {previewDoc.folder_number || "S/N"}</p>
+                  </div>
+                </div>
+                <div style={{display: "flex", alignItems: "center", gap: "8px"}}>
+                  <div style={{display: "flex", alignItems: "center", gap: "4px", backgroundColor: "rgba(2, 6, 23, 0.75)", border: "1px solid var(--border-color)", borderRadius: "8px", padding: "4px 6px"}}>
+                    <button type="button" onClick={() => handlePreviewZoom(-0.25)} style={styles.previewZoomBtn} className="btn-interactive preview-zoom-btn" title="Alejar (-)"><ZoomOut size={16} /></button>
+                    <span style={{minWidth: "46px", textAlign: "center", fontSize: "12px", fontWeight: "bold", color: "var(--text-main)"}}>{Math.round(previewZoom * 100)}%</span>
+                    <button type="button" onClick={() => handlePreviewZoom(0.25)} style={styles.previewZoomBtn} className="btn-interactive preview-zoom-btn" title="Acercar (+)"><ZoomIn size={16} /></button>
+                    <button type="button" onClick={() => setPreviewZoom(1)} style={styles.previewZoomBtn} className="btn-interactive preview-zoom-btn" title="Restablecer al 100% (0)"><Minimize2 size={15} /></button>
+                  </div>
+                  <button type="button" onClick={handleClosePreview} style={styles.btnCancelEdit} className="btn-interactive" title="Cerrar (Esc)"><X size={20} /></button>
+                </div>
+              </div>
+
+              <div ref={previewStageRef} className="preview-stage" style={{position: "relative", flex: 1, minHeight: 0, overflow: "auto", backgroundColor: "#020617", padding: "14px", boxSizing: "border-box"}}>
+                <div style={{width: `${previewZoom * 100}%`, height: `${previewZoom * 100}%`, transition: "width 0.18s ease, height 0.18s ease", borderRadius: "6px", overflow: "hidden"}}>
+                  {previewKind === "image" && (
+                    <img src={previewUrl} alt={previewDoc.file_name} style={{width: "100%", height: "100%", objectFit: "contain", display: "block", backgroundColor: "#fff"}} />
+                  )}
+                  {previewKind === "pdf" && (
+                    <iframe src={previewUrl} title={previewDoc.file_name} style={{width: "100%", height: "100%", border: 0, display: "block", backgroundColor: "#fff"}} />
+                  )}
+                  {previewKind === "other" && (
+                    <div style={{width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "14px", backgroundColor: "#0f172a", borderRadius: "6px", padding: "20px", textAlign: "center"}}>
+                      <FileText size={46} color="#475569" />
+                      <p style={{margin: 0, color: "var(--text-sub)", fontSize: "14px"}}>No hay vista previa integrada para este tipo de archivo.</p>
+                      <a href={previewUrl} target="_blank" rel="noreferrer" style={styles.btnDocLink} className="btn-interactive"><ExternalLink size={14} /> Abrir archivo</a>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "10px 20px", borderTop: "1px solid var(--border-color)", flexShrink: 0, fontSize: "11px", color: "var(--text-sub)"}}>
+                <span>Zoom <strong style={{color: "var(--text-main)"}}>{Math.round(previewZoom * 100)}%</strong> · Ctrl + rueda, teclas <strong style={{color: "var(--text-main)"}}>+ − 0</strong> o <strong style={{color: "var(--text-main)"}}>Esc</strong> para cerrar</span>
+                <a href={previewUrl} target="_blank" rel="noreferrer" style={{display: "flex", alignItems: "center", gap: "5px", color: "#38bdf8", textDecoration: "none", fontWeight: "bold"}} className="btn-interactive"><ExternalLink size={12} /> Pestaña nueva</a>
               </div>
             </div>
           </div>
@@ -1660,7 +1769,7 @@ function App() {
                                     </span>
                                     <div style={{display: "flex", gap: "6px"}}>
                                       {doc.file_path && (
-                                        <a href={doc.file_path} target="_blank" rel="noreferrer" style={styles.btnDocLink} className="btn-interactive"><Eye size={14} /> Ver</a>
+                                        <button type="button" onClick={() => handleOpenPreview(doc)} style={{...styles.btnDocLink, border: "none", fontFamily: "inherit"}} className="btn-interactive"><Eye size={14} /> Ver</button>
                                       )}
                                       {user?.role === "ADMIN" && (
                                         <>
@@ -1834,6 +1943,7 @@ const styles = {
   docList: { display: "flex", flexDirection: "column", gap: "10px", maxHeight: "220px", overflowY: "auto", paddingRight: "5px" },
   docItem: { display: "flex", justifyContent: "space-between", alignItems: "center", backgroundColor: "var(--bg-app)", padding: "12px", borderRadius: "8px", borderLeft: "4px solid #3b82f6" },
   btnDocLink: { display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", backgroundColor: "#0ea5e9", color: "#fff", textDecoration: "none", borderRadius: "6px", fontSize: "12px", fontWeight: "bold" },
+  previewZoomBtn: { display: "flex", alignItems: "center", justifyContent: "center", padding: "5px", backgroundColor: "transparent", border: "none", borderRadius: "6px", color: "#93c5fd", cursor: "pointer" },
 
   aiContainer: { display: "flex", flexDirection: "column", gap: "20px" },
   aiHeader: { display: "flex", alignItems: "center", gap: "15px", backgroundColor: "var(--bg-app)", padding: "15px", borderRadius: "12px" },
