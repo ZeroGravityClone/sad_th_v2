@@ -6,7 +6,8 @@ import {
   MapPin, CreditCard, Bot, Send, ShieldAlert,
   Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
   PieChart, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
-  AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2
+  AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2,
+  Database, HardDrive, UserPlus
 } from "lucide-react";
 import jsPDF from "jspdf";
 import { zipSync } from "fflate";
@@ -76,16 +77,23 @@ const globalCss = `
   ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
   ::-webkit-scrollbar-thumb:hover { background: #475569; }
 
-  /* Estilos de los botones "Auditar con IA" y "Ficha" */
-  .btn-ai-audit { background-color: rgba(99, 102, 241, 0.15) !important; color: #a5b4fc !important; border: 1px solid rgba(99, 102, 241, 0.4) !important; }
-  .btn-ai-audit:hover { background-color: #6366f1 !important; color: #fff !important; transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 16px rgba(99, 102, 241, 0.5); filter: brightness(1.1); }
+  .btn-glass {
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn-glass:hover { background-color: rgba(13, 148, 136, 0.2); border-color: rgba(13, 148, 136, 0.5); color: #ffffff; }
+  .btn-glass:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-glass:disabled:hover { transform: none; filter: none; box-shadow: none; background-color: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1); color: #cbd5e1; }
+  .btn-glass-icon { padding: 6px; }
 
-  .btn-print-ficha { background-color: rgba(16, 185, 129, 0.15) !important; color: #6ee7b7 !important; border: 1px solid rgba(16, 185, 129, 0.4) !important; }
-  .btn-print-ficha:hover { background-color: #10b981 !important; color: #fff !important; transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.5); filter: brightness(1.1); }
+  .btn-pill-filter { opacity: 0.72; }
+  .btn-pill-filter:hover { opacity: 1; }
+  .btn-pill-filter.is-active { opacity: 1; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
 
-  /* Botón "PDF": rojo suave por defecto, rojo intenso en hover */
-  .btn-pdf-soft { background-color: rgba(239, 68, 68, 0.15) !important; color: #fca5a5 !important; border: 1px solid rgba(239, 68, 68, 0.4) !important; }
-  .btn-pdf-soft:hover { background-color: #ef4444 !important; color: #fff !important; transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.5); filter: brightness(1.1); }
+  .panel-expand { animation: fadeInScale 0.18s ease-out forwards; }
 
   /* Botones azul eléctrico institucional (Login "Ingresar" y "Guardar Expediente") */
   .btn-electric-blue:hover { background-color: #1d68e0 !important; filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 82, 204, 0.5); }
@@ -191,11 +199,11 @@ const DonutChart = ({ data, title }) => {
 
 const WORK_STATUS_COLORS = {
   ACTIVO: "#0ea5e9",
-  EGRESADO: "#8b5cf6",
-  "SEGURO SOCIAL": "#f43f5e",
-  JUBILADO: "#eab308",
-  VACACIONES: "#14b8a6",
-  FALLECIDO: "#64748b",
+  VACACIONES: "#0d9488",
+  EGRESADO: "#6366f1",
+  JUBILADO: "#64748b",
+  "SEGURO SOCIAL": "#0369a1",
+  FALLECIDO: "#94a3b8",
   "SIN ESTADO": "#475569",
 };
 
@@ -265,11 +273,22 @@ const getDocBucket = (medicalHistory) => {
 };
 
 const DOC_FILTER_OPTIONS = [
-  { id: "ALL", label: "Ver todos", color: "#94a3b8", icon: FolderArchive, hint: "Muestra todos los expedientes de la bóveda" },
-  { id: "CRITICO", label: "Expedientes Críticos", color: "#ef4444", icon: ShieldAlert, hint: "Expedientes en rojo: faltan cédula, contrato u otros documentos críticos" },
-  { id: "PENDIENTE", label: "Expedientes Pendientes", color: "#f59e0b", icon: Clock, hint: "Expedientes en amarillo: faltan documentos por digitalizar" },
-  { id: "COMPLETO", label: "Expedientes Completos", color: "#10b981", icon: CheckCircle, hint: "Expedientes en verde: dossier completo" },
+  { id: "ALL", label: "Ver todos", icon: FolderArchive, hint: "Muestra todos los expedientes de la bóveda", bg: "rgba(255, 255, 255, 0.06)", border: "rgba(255, 255, 255, 0.15)", text: "#cbd5e1" },
+  { id: "CRITICO", label: "Expedientes Críticos", icon: ShieldAlert, hint: "Expedientes en rojo: faltan cédula, contrato u otros documentos críticos", bg: "rgba(239, 68, 68, 0.12)", border: "rgba(239, 68, 68, 0.3)", text: "#f87171" },
+  { id: "PENDIENTE", label: "Expedientes Pendientes", icon: Clock, hint: "Expedientes en amarillo: faltan documentos por digitalizar", bg: "rgba(245, 158, 11, 0.12)", border: "rgba(245, 158, 11, 0.3)", text: "#fbbf24" },
+  { id: "COMPLETO", label: "Expedientes Completos", icon: CheckCircle, hint: "Expedientes en verde: dossier completo", bg: "rgba(16, 185, 129, 0.12)", border: "rgba(16, 185, 129, 0.3)", text: "#34d399" },
 ];
+
+const SYS_STATUS_META = {
+  on: { label: "Conectado", color: "#34d399", bg: "rgba(16, 185, 129, 0.12)", border: "rgba(16, 185, 129, 0.3)" },
+  off: { label: "Sin conexión", color: "#f87171", bg: "rgba(239, 68, 68, 0.12)", border: "rgba(239, 68, 68, 0.3)" },
+  check: { label: "Verificando...", color: "#fbbf24", bg: "rgba(245, 158, 11, 0.12)", border: "rgba(245, 158, 11, 0.3)" },
+};
+
+const ROLES_BADGE = {
+  ADMIN: { color: "#93c5fd", bg: "rgba(0, 82, 204, 0.18)", border: "rgba(0, 82, 204, 0.55)" },
+  GUEST: { color: "#cbd5e1", bg: "rgba(255, 255, 255, 0.06)", border: "rgba(255, 255, 255, 0.15)" },
+};
 
 const clampPreviewZoom = (value) => Math.min(Math.max(Math.round(value * 100) / 100, 0.5), 3);
 
@@ -289,8 +308,9 @@ const getPreviewKind = (doc) => {
 // --- APP PRINCIPAL ---
 const ALL_TABS_OPTIONS = [
   { id: "archive", label: "Digitalización" },
+  { id: "pdf_scans", label: "Visor de Documentos" },
   { id: "stats", label: "Estadísticas" },
-  { id: "ai", label: "Asistente IA" },
+  { id: "settings", label: "Configuración" },
 ];
 const ALL_WORK_STATUS_OPTIONS = ["ACTIVO", "EGRESADO", "SEGURO SOCIAL", "JUBILADO", "VACACIONES", "FALLECIDO"];
 
@@ -338,20 +358,20 @@ function App() {
   const [isUploading, setIsUploading] = useState(false);
   const [scanAnalysisMode, setScanAnalysisMode] = useState("fast"); // Modo de análisis IA ("fast" | "full")
 
-  // MODAL DE USUARIOS
-  const [showUserModal, setShowUserModal] = useState(false);
   const [systemUsers, setSystemUsers] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(false);
   const [newUserName, setNewUserName] = useState("");
   const [newUserPassword, setNewUserPassword] = useState("");
   const [newUserRole, setNewUserRole] = useState("GUEST");
-  const [userSuccessMsg, setUserSuccessMsg] = useState(""); // <-- Banner de éxito interno (reemplaza alert nativo)
-  const [showEditUserModal, setShowEditUserModal] = useState(false);
+  const [userSuccessMsg, setUserSuccessMsg] = useState("");
   const [editingUser, setEditingUser] = useState(null);
   const [editUserRole, setEditUserRole] = useState("GUEST");
   const [editUserTabs, setEditUserTabs] = useState([]);
   const [editUserWorkStatuses, setEditUserWorkStatuses] = useState([]);
   const [editUserName, setEditUserName] = useState("");
-  const [editUserPassword, setEditUserPassword] = useState(""); // Opcional
+  const [editUserPassword, setEditUserPassword] = useState("");
+  const [backupFormat, setBackupFormat] = useState("sql");
+  const [systemStatus, setSystemStatus] = useState({ d1: "check", b2: "check" });
 
   const [visorSelectedId, setVisorSelectedId] = useState(null);
   const [visorDocs, setVisorDocs] = useState([]);
@@ -454,27 +474,28 @@ function App() {
     localStorage.removeItem("token");
     delete axios.defaults.headers.common["Authorization"]; // <-- Limpieza de cabecera global (fix 401)
     setUser(null); setWorkers([]); setRecordsLoaded(false); setChatHistory([]);
-    handleCancelEdit(); handleCloseDocs(); setShowUserModal(false);
+    handleCancelEdit(); handleCloseDocs();
   };
 
   // GESTIÓN DE USUARIOS
   const fetchSystemUsers = async () => {
+    setUsersLoading(true);
     try {
       const res = await axios.get("/users", { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }});
       setSystemUsers(res.data);
-    } catch (err) { console.error(err); }
+    } catch (err) { console.error(err); } finally { setUsersLoading(false); }
   };
 
   const handleCreateUser = async (e) => {
     e.preventDefault();
-    if(!newUserName || !newUserPassword) return alert("Faltan credenciales");
+    if (!newUserName || !newUserPassword) return showToast("Faltan credenciales del nuevo usuario.", "warning");
     try {
       await axios.post("/users", { username: newUserName, password: newUserPassword, role: newUserRole });
-      setUserSuccessMsg("Usuario creado exitosamente.");
+      setUserSuccessMsg(`Usuario "${newUserName}" creado exitosamente.`);
       setTimeout(() => setUserSuccessMsg(""), 4000);
       setNewUserName(""); setNewUserPassword("");
       fetchSystemUsers();
-    } catch (err) { alert("Error al crear usuario."); }
+    } catch (err) { showToast(err.response?.data?.detail || "Error al crear usuario.", "error"); }
   };
 
   const handleDeleteUser = async (userId) => {
@@ -492,20 +513,17 @@ function App() {
     );
   };
 
-  const handleOpenUserModal = () => { setShowUserModal(true); fetchSystemUsers(); };
-
   const handleOpenEditUser = (su) => {
     setEditingUser(su);
     setEditUserRole(su.role || "GUEST");
     setEditUserTabs(Array.isArray(su.permissions?.tabs) ? su.permissions.tabs : ALL_TABS_OPTIONS.map(t => t.id));
     setEditUserWorkStatuses(Array.isArray(su.permissions?.allowed_work_statuses) ? su.permissions.allowed_work_statuses : ALL_WORK_STATUS_OPTIONS);
     setEditUserName(su.username || "");
-    setEditUserPassword(""); // Siempre inicia en blanco
-    setShowEditUserModal(true);
+    setEditUserPassword("");
   };
 
   const handleCloseEditUser = () => {
-    setShowEditUserModal(false); setEditingUser(null); setEditUserRole("GUEST"); setEditUserTabs([]); setEditUserWorkStatuses([]);
+    setEditingUser(null); setEditUserRole("GUEST"); setEditUserTabs([]); setEditUserWorkStatuses([]);
     setEditUserName(""); setEditUserPassword("");
   };
 
@@ -527,9 +545,8 @@ function App() {
         role: editUserRole,
         permissions: editUserRole === "GUEST" ? { tabs: editUserTabs, allowed_work_statuses: editUserWorkStatuses } : null
       };
-      if (editUserPassword) payload.password = editUserPassword; // Solo si se escribió una nueva clave
+      if (editUserPassword) payload.password = editUserPassword;
       const res = await axios.put(`/users/${editingUser.id}`, payload, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
-      // Si el ADMIN se edita a sí mismo, refresca el estado local "user" al instante
       if (user?.id === editingUser.id) {
         setUser(res.data);
       }
@@ -541,6 +558,23 @@ function App() {
       showToast("Error al actualizar el usuario.", "error");
     }
   };
+
+  const checkSystemStatus = async () => {
+    setSystemStatus({ d1: "check", b2: "check" });
+    try {
+      const res = await axios.get("/admin/health", { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+      setSystemStatus({ d1: res.data.d1 === "ok" ? "on" : "off", b2: res.data.b2 === "ok" ? "on" : "off" });
+    } catch (err) {
+      setSystemStatus({ d1: "off", b2: "off" });
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === "settings" && user?.role === "ADMIN") {
+      fetchSystemUsers();
+      checkSystemStatus();
+    }
+  }, [activeTab, user?.role]);
 
   // EXPEDIENTES (BÓVEDA DIGITAL)
   const fetchWorkers = async () => {
@@ -970,21 +1004,22 @@ function App() {
   const handleExportBackup = async () => {
     if (backupLoading) return;
     setBackupLoading(true);
+    const fmt = backupFormat === "json" ? "json" : "sql";
     try {
-      const res = await axios.get("/admin/backup", {
+      const res = await axios.get(`/admin/backup?format=${fmt}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
         responseType: "text"
       });
-      const blob = new Blob([res.data], { type: "application/sql;charset=utf-8" });
+      const blob = new Blob([res.data], { type: fmt === "json" ? "application/json;charset=utf-8" : "application/sql;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = `respaldo_sad_th_${new Date().toISOString().slice(0, 10)}.sql`;
+      anchor.download = `respaldo_sad_th_${new Date().toISOString().slice(0, 10)}.${fmt}`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
-      showToast("Respaldo de la base de datos exportado correctamente.", "success");
+      showToast(`Respaldo ${fmt.toUpperCase()} de la base de datos exportado correctamente.`, "success");
     } catch (err) {
       showToast(err.response?.data?.detail || "Error al exportar el respaldo de la base de datos.", "error");
     } finally {
@@ -1363,7 +1398,7 @@ function App() {
 
         {/* === STATEFUL CONFIRMATION MODAL === */}
         {confirm.isOpen && (
-          <div style={{...styles.modalOverlay, zIndex: 10005}}> {/* <-- Z-Index elevado para quedar por encima del modal de Gestión de Accesos (9999) */}
+          <div style={{...styles.modalOverlay, zIndex: 10005}}>
             <div style={{...styles.modalContent, maxWidth: "420px"}} className="modal-animate">
               <div style={styles.modalHeader}>
                 <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
@@ -1422,72 +1457,6 @@ function App() {
             </div>
           </div>
         )}
-
-        {/* MODAL DE EDICIÓN DE USUARIO Y PERMISOS GRANULARES */}
-        {showEditUserModal && editingUser && (
-          <div style={{...styles.modalOverlay, zIndex: 10005}}> {/* <-- Se abre sobre Gestión de Accesos (9999) */}
-            <div style={{...styles.modalContent, maxWidth: "500px"}} className="modal-animate">
-              <div style={styles.modalHeader}>
-                <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
-                  <Edit size={20} color="#0d9488" />
-                  <h3 style={styles.modalTitle}>Editar Usuario: {editingUser.username}</h3>
-                </div>
-                <button onClick={handleCloseEditUser} style={styles.btnCancelEdit} className="btn-interactive"><X size={18} /></button>
-              </div>
-              <form onSubmit={handleUpdateUser} style={{display: "flex", flexDirection: "column", gap: "14px", marginTop: "10px"}}>
-                <div style={styles.inputGroup}>
-                  <label style={{fontSize: "11px", color: "var(--text-sub)", marginLeft: "5px"}}>Nombre de Usuario</label>
-                  <input type="text" value={editUserName} onChange={(e) => setEditUserName(e.target.value)} style={styles.formInput} className="input-interactive" required />
-                </div>
-                <div style={styles.inputGroup}>
-                  <label style={{fontSize: "11px", color: "var(--text-sub)", marginLeft: "5px"}}>Nueva Contraseña (opcional)</label>
-                  <input type="password" value={editUserPassword} onChange={(e) => setEditUserPassword(e.target.value)} style={styles.formInput} className="input-interactive" placeholder="Dejar en blanco para no modificarla" />
-                </div>
-                <div style={styles.inputGroup}>
-                  <label style={{fontSize: "11px", color: "var(--text-sub)", marginLeft: "5px"}}>Rol</label>
-                  <select value={editUserRole} onChange={(e) => setEditUserRole(e.target.value)} style={styles.formInput} className="input-interactive">
-                    <option value="GUEST">GUEST</option>
-                    <option value="ADMIN">ADMIN</option>
-                  </select>
-                </div>
-
-                {editUserRole === "GUEST" && (
-                  <>
-                    <div>
-                      <label style={{fontSize: "12px", color: "var(--text-sub)", fontWeight: "bold"}}>Pestañas Permitidas</label>
-                      <div style={{display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px"}}>
-                        {ALL_TABS_OPTIONS.map(t => (
-                          <label key={t.id} style={{display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", color: "#e2e8f0", backgroundColor: "var(--bg-app)", padding: "6px 10px", borderRadius: "6px", border: "1px solid var(--border-color)", cursor: "pointer"}}>
-                            <input type="checkbox" checked={editUserTabs.includes(t.id)} onChange={() => toggleEditUserTab(t.id)} />
-                            {t.label}
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label style={{fontSize: "12px", color: "var(--text-sub)", fontWeight: "bold"}}>Estatus Laborales Permitidos</label>
-                      <div style={{display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px"}}>
-                        {ALL_WORK_STATUS_OPTIONS.map(s => (
-                          <label key={s} style={{display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", color: "#e2e8f0", backgroundColor: "var(--bg-app)", padding: "6px 10px", borderRadius: "6px", border: "1px solid var(--border-color)", cursor: "pointer"}}>
-                            <input type="checkbox" checked={editUserWorkStatuses.includes(s)} onChange={() => toggleEditUserWorkStatus(s)} />
-                            {s}
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                <div style={{display: "flex", gap: "10px", marginTop: "5px"}}>
-                  <button type="button" onClick={handleCloseEditUser} style={{...styles.btnPrimary, backgroundColor: "#334155", color: "#fff"}} className="btn-interactive">Cancelar</button>
-                  <button type="submit" style={styles.btnPrimary} className="btn-interactive">Guardar Cambios</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
-
 
         {/* === MODAL DE ARCHIVOS ESCANEADOS === */}
         {showDocModal && selectedWorker && (
@@ -1596,49 +1565,6 @@ function App() {
                   <span>Teclado: <strong style={{color: "var(--text-main)"}}>↑ ↓ ← →</strong> desplazan · <strong style={{color: "var(--text-main)"}}>+ − 0</strong> zoom · <strong style={{color: "var(--text-main)"}}>F</strong> pantalla completa · <strong style={{color: "var(--text-main)"}}>Esc</strong> cerrar</span>
                 </div>
                 <a href={previewUrl} target="_blank" rel="noreferrer" style={{display: "flex", alignItems: "center", gap: "5px", color: "#38bdf8", textDecoration: "none", fontWeight: "bold"}} className="btn-interactive"><ExternalLink size={12} /> Pestaña nueva</a>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* MODAL DE GESTIÓN DE USUARIOS */}
-        {showUserModal && (
-          <div style={styles.modalOverlay}>
-            <div style={{...styles.modalContent, maxWidth: "700px"}} className="modal-animate">
-              <div style={styles.modalHeader}>
-                <div style={{display: "flex", alignItems: "center", gap: "10px"}}><Users size={24} color="#0d9488" /><h3 style={styles.modalTitle}>Gestión de Accesos</h3></div>
-                <button onClick={() => setShowUserModal(false)} style={styles.btnCancelEdit} className="btn-interactive"><X size={20} /></button>
-              </div>
-              
-              {userSuccessMsg && <div style={styles.alertSuccess}>{userSuccessMsg}</div>}
-
-              <form onSubmit={handleCreateUser} style={{display: "flex", gap: "10px", marginBottom: "15px"}}>
-                <input 
-                  type="text"
-                  placeholder="Nombre de usuario..."
-                  value={newUserName} 
-                  onChange={e => setNewUserName(e.target.value)} // Ojo: "N" mayúscula — un typo aquí ya rompió este formulario antes
-                  style={styles.formInput} 
-                  className="input-interactive" 
-                  required
-                />
-                <input type="password" placeholder="Clave..." value={newUserPassword} onChange={e=>setNewUserPassword(e.target.value)} style={{...styles.formInput, width: "150px"}} className="input-interactive" required/>
-                <select value={newUserRole} onChange={e=>setNewUserRole(e.target.value)} style={{...styles.formInput, width: "120px"}} className="input-interactive"><option value="GUEST">GUEST</option><option value="ADMIN">ADMIN</option></select>
-                <button type="submit" style={{...styles.btnPrimary, width: "auto", display: "flex", gap: "5px", alignItems: "center"}} className="btn-interactive"><Plus size={16}/> Crear</button>
-              </form>
-              
-              <div style={{backgroundColor: "var(--bg-app)", borderRadius: "8px", border: "1px solid var(--border-color)"}}>
-                <div style={{display: "flex", justifyContent: "space-between", padding: "12px 15px", borderBottom: "1px solid var(--border-color)", color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}><span style={{flex: 2}}>Usuario</span><span style={{flex: 1}}>Rol</span><span style={{flex: 1, textAlign: "right"}}>Acciones</span></div>
-                {systemUsers.map(su => (
-                  <div key={su.id} style={{display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 15px", borderBottom: "1px solid var(--border-color)"}}>
-                    <span style={{flex: 2, color: "var(--text-main)", display: "flex", alignItems: "center", gap: "8px"}}>{su.id === user.id ? <CheckCircle size={16} color="#10b981"/> : <User size={16} color="#94a3b8"/>} {su.username}</span>
-                    <span style={{flex: 1}}><span style={{...styles.userRoleBadge, backgroundColor: su.role === "ADMIN" ? "#0052cc" : "#475569"}}>{su.role}</span></span>
-                    <div style={{flex: 1, textAlign: "right", display: "flex", gap: "6px", justifyContent: "flex-end"}}>
-                      <button onClick={() => handleOpenEditUser(su)} style={styles.btnActionIcon} className="btn-interactive btn-info" title="Editar Usuario y Permisos"><Edit size={14}/></button>
-                      <button onClick={() => handleDeleteUser(su.id)} style={{...styles.btnActionIcon, opacity: su.id === user.id ? 0.3 : 1}} className="btn-interactive btn-danger" disabled={su.id === user.id}><Trash2 size={14}/></button>
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           </div>
@@ -1843,7 +1769,7 @@ function App() {
                     <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", marginBottom: "10px"}}>
                       <h3 style={{margin: 0, fontSize: "16px", display: "flex", alignItems: "center", gap: "10px"}}>Bóveda Digital {recordsLoaded && <span style={styles.recordBadge}>{filteredWorkersList.length} Registros</span>}</h3>
                       <div style={{display: "flex", gap: "8px"}}>
-                        <button onClick={fetchWorkers} style={{...styles.btnLoadRecords, padding: 0, minWidth: 0, width: "36px", height: "36px", flexShrink: 0}} className="btn-interactive" title="Sincronizar expedientes" aria-label="Sincronizar expedientes"><RefreshCw size={16} /></button>
+                        <button onClick={fetchWorkers} style={{width: "36px", height: "36px", flexShrink: 0, padding: 0, borderRadius: "6px"}} className="btn-interactive btn-glass btn-glass-icon" title="Sincronizar expedientes" aria-label="Sincronizar expedientes"><RefreshCw size={16} color="#38bdf8" /></button>
                       </div>
                     </div>
                     {recordsLoaded && (<div style={styles.searchBarWrapper}><Search size={16} style={styles.searchIcon} /><input type="text" placeholder="Buscar por Cédula o Nombre..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInputField} className="input-interactive" /></div>)}
@@ -1853,9 +1779,9 @@ function App() {
                           const isActive = docFilter === option.id;
                           const FilterIcon = option.icon;
                           return (
-                            <button key={option.id} type="button" onClick={() => setDocFilter(option.id)} title={option.hint} className="btn-interactive"
-                              style={{display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", fontSize: "12px", fontWeight: "bold", cursor: "pointer", borderRadius: "999px", border: `1px solid ${option.color}`, color: isActive ? "#0f172a" : option.color, backgroundColor: isActive ? option.color : "transparent"}}>
-                              <FilterIcon size={13} /> {option.label} <span style={{fontWeight: "bold"}}>{docFilterCounts[option.id]}</span>
+                            <button key={option.id} type="button" onClick={() => setDocFilter(option.id)} title={option.hint} className={`btn-interactive btn-pill-filter${isActive ? " is-active" : ""}`}
+                              style={{display: "flex", alignItems: "center", gap: "6px", padding: "6px 13px", fontSize: "12px", fontWeight: "bold", cursor: "pointer", borderRadius: "999px", border: `1px solid ${option.border}`, color: option.text, backgroundColor: option.bg, backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)"}}>
+                              <FilterIcon size={13} /> {option.label} <span style={{fontWeight: "bold", opacity: 0.85}}>{docFilterCounts[option.id]}</span>
                             </button>
                           );
                         })}
@@ -1887,7 +1813,7 @@ function App() {
                           <div key={w.id} style={styles.medicalCard} className="card-interactive">
                             <div style={styles.cardHeader}>
                               <h4 style={styles.patientName}>{w.first_name} {w.last_name}</h4>
-                              <span style={{ ...styles.patientIdBadge, backgroundColor: status === "ACTIVO" ? "#0ea5e9" : status === "EGRESADO" ? "#8b5cf6" : status === "SEGURO SOCIAL" ? "#f43f5e" : "#475569" }}>{status}</span>
+                              <span style={{ ...styles.patientIdBadge, backgroundColor: WORK_STATUS_COLORS[status] || "#475569" }}>{status}</span>
                             </div>
                             <div style={styles.cardDetails}>
                               <div style={styles.detailRow}><CreditCard size={14} color="#0d9488" /> <span><strong>Cédula:</strong> {w.cedula}</span></div>
@@ -1900,22 +1826,22 @@ function App() {
                             </div>
                             <div style={styles.cardActionsBar}>
                               <div style={{display: "flex", gap: "6px", flexWrap: "wrap"}}>
-                                <button onClick={() => handleOpenDocs(w)} style={styles.btnActionSecondary} className="btn-interactive btn-info" title="Ver Archivos Físicos"><Paperclip size={14} /> Archivos</button>
-                                <button onClick={() => handlePrintCard(w)} style={styles.btnActionSecondary} className="btn-interactive btn-print-ficha" title="Imprimir Plantilla"><Printer size={14} /> Ficha</button>
-                                <button onClick={() => handleExportIndividualPDF(w)} style={styles.btnActionSecondary} className="btn-interactive btn-pdf-soft" title="Descargar PDF Indiv."><FileDown size={14} /> PDF</button>
-                                <button onClick={() => handleDownloadDossier(w)} style={{...styles.btnActionSecondary, backgroundColor: "#1e40af"}} className="btn-interactive" title="Descargar Carpeta Completa (.ZIP): todos los escaneos del expediente junto con la Ficha de Personal en PDF" disabled={zippingWorkerId !== null}>
-                                  <FolderArchive size={14} /> {zippingWorkerId === w.id ? "Empaquetando..." : "Carpeta .ZIP"}
+                                <button onClick={() => handleOpenDocs(w)} className="btn-interactive btn-glass" title="Ver Archivos Físicos"><Paperclip size={14} color="#38bdf8" /> Archivos</button>
+                                <button onClick={() => handlePrintCard(w)} className="btn-interactive btn-glass" title="Imprimir Plantilla"><Printer size={14} color="#34d399" /> Ficha</button>
+                                <button onClick={() => handleExportIndividualPDF(w)} className="btn-interactive btn-glass" title="Descargar PDF Indiv."><FileDown size={14} color="#f87171" /> PDF</button>
+                                <button onClick={() => handleDownloadDossier(w)} className="btn-interactive btn-glass" title="Descargar Carpeta Completa (.ZIP): todos los escaneos del expediente junto con la Ficha de Personal en PDF" disabled={zippingWorkerId !== null}>
+                                  <FolderArchive size={14} color="#2dd4bf" /> {zippingWorkerId === w.id ? "Empaquetando..." : "Carpeta .ZIP"}
                                 </button>
                                 {user?.role === "ADMIN" && (
-                                  <button onClick={() => handleAuditWorker(w.id)} style={styles.btnActionSecondary} className="btn-interactive btn-ai-audit" title="Auditar Expediente con IA" disabled={auditingWorkerId === w.id}>
-                                    <Brain size={14} /> {auditingWorkerId === w.id ? "Auditando..." : "Auditar con IA"}
+                                  <button onClick={() => handleAuditWorker(w.id)} className="btn-interactive btn-glass" title="Auditar Expediente con IA" disabled={auditingWorkerId === w.id}>
+                                    <Brain size={14} color="#818cf8" /> {auditingWorkerId === w.id ? "Auditando..." : "Auditar con IA"}
                                   </button>
                                 )}
                               </div>
                               {user?.role === "ADMIN" && (
                                 <div style={{display: "flex", gap: "6px"}}>
-                                  <button onClick={() => handleSelectEdit(w)} style={styles.btnActionIcon} className="btn-interactive btn-info"><Edit size={14} /></button>
-                                  <button onClick={() => handleDeleteWorker(w.id)} style={styles.btnActionIcon} className="btn-interactive btn-danger"><Trash2 size={14} /></button>
+                                  <button onClick={() => handleSelectEdit(w)} className="btn-interactive btn-glass btn-glass-icon" title="Modificar expediente"><Edit size={14} color="#38bdf8" /></button>
+                                  <button onClick={() => handleDeleteWorker(w.id)} className="btn-interactive btn-glass btn-glass-icon" title="Eliminar expediente"><Trash2 size={14} color="#f87171" /></button>
                                 </div>
                               )}
                             </div>
@@ -2000,9 +1926,9 @@ function App() {
                           </div>
                         </div>
                         <button type="button" onClick={() => handleDownloadDossier(visorSelectedWorker)} disabled={zippingWorkerId !== null}
-                          style={{...styles.btnPrimary, width: "100%", marginTop: "2px", backgroundColor: "#1e40af", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", opacity: zippingWorkerId ? 0.7 : 1}}
-                          className="btn-interactive" title="Descarga todos los escaneos del expediente (Cédula, Contrato, Seguro Social, etc.) junto con la Ficha de Personal en PDF">
-                          <FolderArchive size={16} /> {zippingWorkerId === visorSelectedWorker.id ? "Empaquetando la carpeta..." : "Descargar Carpeta Completa (.ZIP)"}
+                          style={{width: "100%", marginTop: "2px", padding: "12px", fontSize: "14px", justifyContent: "center", gap: "8px", opacity: zippingWorkerId ? 0.7 : 1}}
+                          className="btn-interactive btn-glass" title="Descarga todos los escaneos del expediente (Cédula, Contrato, Seguro Social, etc.) junto con la Ficha de Personal en PDF">
+                          <FolderArchive size={16} color="#2dd4bf" /> {zippingWorkerId === visorSelectedWorker.id ? "Empaquetando la carpeta..." : "Descargar Carpeta Completa (.ZIP)"}
                         </button>
                       </div>
                       <div>
@@ -2091,17 +2017,182 @@ function App() {
               </div>
             )}
 
-            {/* PESTAÑA 3: CONFIGURACIÓN (Solo ADMIN) */}
             {activeTab === "settings" && user?.role === "ADMIN" && (
-              <div style={{backgroundColor: "var(--bg-app)", borderRadius: "16px", padding: "40px", display: "flex", flexDirection: "column", alignItems: "center", border: "1px dashed var(--border-color)"}}>
-                <Settings size={48} color="#64748b" style={{marginBottom: "15px"}} />
-                <h2 style={{color: "var(--text-main)", margin: "0 0 10px 0"}}>Panel Administrativo</h2>
-                <p style={{color: "var(--text-sub)", maxWidth: "500px", textAlign: "center"}}>Gestiona los permisos de los transcriptores y personal de consulta.</p>
-                <button onClick={handleOpenUserModal} style={{...styles.btnPrimary, width: "250px", marginTop: "20px", display: "flex", justifyContent: "center", gap: "10px"}} className="btn-interactive"><Users size={18}/> Administrar Usuarios</button>
-                <button onClick={handleExportBackup} disabled={backupLoading} style={{...styles.btnPrimary, width: "360px", marginTop: "12px", backgroundColor: "#0d9488", display: "flex", justifyContent: "center", gap: "10px", opacity: backupLoading ? 0.7 : 1}} className="btn-interactive">
-                  <FileDown size={18} /> {backupLoading ? "Generando respaldo..." : "Exportar Respaldo de Base de Datos (Solo admin)"}
-                </button>
-                <p style={{color: "var(--text-sub)", maxWidth: "520px", textAlign: "center", fontSize: "13px", marginTop: "12px", marginBottom: 0}}>Descarga un archivo <strong>.sql</strong> con las tablas de usuarios, expedientes y documentos (esquema + datos) para restaurar todo en caso de desastre.</p>
+              <div style={{display: "flex", flexDirection: "column", gap: "18px", width: "100%"}}>
+                <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px"}}>
+                  <div>
+                    <h2 style={{color: "var(--text-main)", margin: 0, fontSize: "20px", display: "flex", alignItems: "center", gap: "10px"}}><Settings size={22} color="#0d9488" /> Centro de Administración</h2>
+                    <p style={{color: "var(--text-sub)", margin: "6px 0 0 0", fontSize: "13px"}}>Respaldo de continuidad, altas de usuario y control de accesos en un solo panel.</p>
+                  </div>
+                  <button onClick={checkSystemStatus} className="btn-interactive btn-glass" title="Volver a verificar D1 y B2"><RefreshCw size={14} color="#38bdf8" /> Verificar servicios</button>
+                </div>
+
+                {userSuccessMsg && <div style={styles.alertSuccess}>{userSuccessMsg}</div>}
+
+                <div style={styles.splitLayout}>
+                  <div style={styles.leftCol}>
+                    <div style={{display: "flex", flexDirection: "column", gap: "18px", width: "100%"}}>
+                      <div style={styles.adminCard}>
+                        <h3 style={styles.adminCardTitle}><Database size={18} color="#0d9488" /> Respaldo y Continuidad</h3>
+                        <div style={{display: "flex", flexDirection: "column", gap: "8px"}}>
+                          {[{ key: "d1", label: "D1 · Base de datos", icon: <Database size={14} color="#38bdf8" /> }, { key: "b2", label: "B2 · Almacenamiento", icon: <HardDrive size={14} color="#38bdf8" /> }].map((svc) => {
+                            const meta = SYS_STATUS_META[systemStatus[svc.key]] || SYS_STATUS_META.check;
+                            return (
+                              <div key={svc.key} style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", padding: "10px 12px", borderRadius: "8px", backgroundColor: "rgba(255, 255, 255, 0.04)", border: "1px solid rgba(255, 255, 255, 0.08)"}}>
+                                <span style={{display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", color: "#cbd5e1"}}>{svc.icon} {svc.label}</span>
+                                <span style={{fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: meta.color, backgroundColor: meta.bg, border: `1px solid ${meta.border}`}}>{meta.label}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div style={{display: "flex", alignItems: "center", gap: "8px"}}>
+                          <span style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.5px"}}>Formato</span>
+                          {["sql", "json"].map((fmt) => (
+                            <button key={fmt} type="button" onClick={() => setBackupFormat(fmt)} className="btn-interactive"
+                              style={{padding: "4px 12px", fontSize: "11px", fontWeight: "bold", borderRadius: "999px", cursor: "pointer",
+                                border: `1px solid ${backupFormat === fmt ? "rgba(13, 148, 136, 0.55)" : "rgba(255, 255, 255, 0.15)"}`,
+                                backgroundColor: backupFormat === fmt ? "rgba(13, 148, 136, 0.25)" : "transparent",
+                                color: backupFormat === fmt ? "#ffffff" : "#94a3b8"}}>{fmt.toUpperCase()}</button>
+                          ))}
+                        </div>
+                        <button onClick={handleExportBackup} disabled={backupLoading} className="btn-interactive"
+                          style={{...styles.btnPrimary, backgroundColor: "#0d9488", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: "14px", opacity: backupLoading ? 0.7 : 1}}>
+                          <FileDown size={16} /> {backupLoading ? "Generando respaldo..." : "Exportar Respaldo SQL / JSON"}
+                        </button>
+                        <p style={{margin: 0, fontSize: "12px", color: "var(--text-sub)", lineHeight: "1.5"}}>
+                          {backupFormat === "sql"
+                            ? "Archivo .sql con el esquema y todas las filas: restaura con wrangler d1 execute sad_th_db --remote --file <archivo>."
+                            : "Archivo .json con las tablas users, workers y worker_documents (esquema + datos) para migraciones externas."}
+                        </p>
+                      </div>
+
+                      <div style={styles.adminCard}>
+                        <h3 style={styles.adminCardTitle}><UserPlus size={18} color="#0d9488" /> Crear Nuevo Usuario</h3>
+                        <form onSubmit={handleCreateUser} style={{display: "flex", flexDirection: "column", gap: "12px"}}>
+                          <div style={styles.inputGroup}>
+                            <label style={styles.inputLabel}>Nombre de usuario</label>
+                            <input type="text" value={newUserName} onChange={(e) => setNewUserName(e.target.value)} style={styles.formInput} className="input-interactive" required />
+                          </div>
+                          <div style={styles.inputGroup}>
+                            <label style={styles.inputLabel}>Clave de acceso</label>
+                            <input type="password" value={newUserPassword} onChange={(e) => setNewUserPassword(e.target.value)} style={styles.formInput} className="input-interactive" required />
+                          </div>
+                          <div style={styles.inputGroup}>
+                            <label style={styles.inputLabel}>Rol</label>
+                            <select value={newUserRole} onChange={(e) => setNewUserRole(e.target.value)} style={styles.formInput} className="input-interactive">
+                              <option value="GUEST">GUEST</option>
+                              <option value="ADMIN">ADMIN</option>
+                            </select>
+                          </div>
+                          <button type="submit" style={{...styles.btnPrimary, display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: "14px"}} className="btn-interactive btn-electric-blue"><Plus size={16} /> Crear Usuario</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={styles.rightCol}>
+                    <div style={styles.adminCard}>
+                      <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px"}}>
+                        <h3 style={styles.adminCardTitle}><Users size={18} color="#0d9488" /> Directorio de Usuarios y Accesos</h3>
+                        <span style={styles.recordBadge}>{systemUsers.length} Usuario{systemUsers.length === 1 ? "" : "s"}</span>
+                      </div>
+                      <div style={{border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", overflow: "hidden"}}>
+                        <div style={styles.adminTableHead}>
+                          <span>Usuario</span>
+                          <span>Rol</span>
+                          <span>Estado</span>
+                          <span style={{textAlign: "right"}}>Acciones</span>
+                        </div>
+                        {usersLoading ? (
+                          <p style={{margin: 0, padding: "20px 15px", color: "var(--text-sub)", fontSize: "13px", fontStyle: "italic", textAlign: "center"}}>Cargando directorio de usuarios...</p>
+                        ) : systemUsers.length === 0 ? (
+                          <p style={{margin: 0, padding: "20px 15px", color: "var(--text-sub)", fontSize: "13px", fontStyle: "italic", textAlign: "center"}}>No hay usuarios registrados.</p>
+                        ) : systemUsers.map((su) => {
+                          const roleBadge = ROLES_BADGE[su.role] || ROLES_BADGE.GUEST;
+                          const isRowExpanded = Boolean(editingUser && editingUser.id === su.id);
+                          return (
+                            <div key={su.id} style={{borderTop: "1px solid rgba(255, 255, 255, 0.06)"}}>
+                              <div style={styles.adminTableRow}>
+                                <span style={{display: "flex", alignItems: "center", gap: "8px", color: "var(--text-main)", fontSize: "13px", fontWeight: "600", minWidth: 0}}>
+                                  {su.id === user.id ? <CheckCircle size={15} color="#34d399" /> : <User size={15} color="#94a3b8" />}
+                                  <span style={{overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>{su.username}</span>
+                                </span>
+                                <span><span style={{...styles.userRoleBadge, backgroundColor: roleBadge.bg, color: roleBadge.color, border: `1px solid ${roleBadge.border}`}}>{su.role}</span></span>
+                                <span><span style={{fontSize: "10px", padding: "2px 8px", borderRadius: "999px", fontWeight: "bold", color: su.is_active ? "#34d399" : "#f87171", backgroundColor: su.is_active ? "rgba(16, 185, 129, 0.12)" : "rgba(239, 68, 68, 0.12)", border: `1px solid ${su.is_active ? "rgba(16, 185, 129, 0.3)" : "rgba(239, 68, 68, 0.3)"}`}}>{su.is_active ? "Activo" : "Inactivo"}</span></span>
+                                <span style={{display: "flex", gap: "6px", justifyContent: "flex-end"}}>
+                                  <button onClick={() => isRowExpanded ? handleCloseEditUser() : handleOpenEditUser(su)} className="btn-interactive btn-glass btn-glass-icon" title={isRowExpanded ? "Cerrar edición" : "Editar usuario y permisos granulares"}><Edit size={14} color={isRowExpanded ? "#34d399" : "#38bdf8"} /></button>
+                                  <button onClick={() => handleDeleteUser(su.id)} className="btn-interactive btn-glass btn-glass-icon" title="Eliminar usuario" style={{opacity: su.id === user.id ? 0.35 : 1}} disabled={su.id === user.id}><Trash2 size={14} color="#f87171" /></button>
+                                </span>
+                              </div>
+                              {isRowExpanded && (
+                                <form onSubmit={handleUpdateUser} className="panel-expand" style={styles.adminEditPanel}>
+                                  <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px"}}>
+                                    <strong style={{display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", color: "#ffffff"}}><Edit size={14} color="#5eead4" /> Editando: {editingUser.username}</strong>
+                                    <button type="button" onClick={handleCloseEditUser} className="btn-interactive btn-glass btn-glass-icon" title="Cerrar subpanel de edición"><X size={14} /></button>
+                                  </div>
+                                  <div style={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px"}}>
+                                    <div style={styles.inputGroup}>
+                                      <label style={{fontSize: "11px", color: "var(--text-sub)"}}>Nombre de usuario</label>
+                                      <input type="text" value={editUserName} onChange={(e) => setEditUserName(e.target.value)} style={styles.formInput} className="input-interactive" required />
+                                    </div>
+                                    <div style={styles.inputGroup}>
+                                      <label style={{fontSize: "11px", color: "var(--text-sub)"}}>Nueva contraseña</label>
+                                      <input type="password" value={editUserPassword} onChange={(e) => setEditUserPassword(e.target.value)} style={styles.formInput} className="input-interactive" placeholder="Sin cambios si se deja en blanco" />
+                                    </div>
+                                    <div style={styles.inputGroup}>
+                                      <label style={{fontSize: "11px", color: "var(--text-sub)"}}>Rol</label>
+                                      <select value={editUserRole} onChange={(e) => setEditUserRole(e.target.value)} style={styles.formInput} className="input-interactive">
+                                        <option value="GUEST">GUEST</option>
+                                        <option value="ADMIN">ADMIN</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                  {editUserRole === "GUEST" && (
+                                    <div style={{display: "flex", flexDirection: "column", gap: "12px"}}>
+                                      <div>
+                                        <label style={{fontSize: "12px", color: "var(--text-sub)", fontWeight: "bold"}}>Pestañas permitidas</label>
+                                        <div style={{display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px"}}>
+                                          {ALL_TABS_OPTIONS.map((t) => {
+                                            const checked = editUserTabs.includes(t.id);
+                                            return (
+                                              <label key={t.id} style={{display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", padding: "6px 10px", borderRadius: "6px", cursor: "pointer", color: checked ? "#ffffff" : "#94a3b8", backgroundColor: checked ? "rgba(13, 148, 136, 0.15)" : "rgba(255, 255, 255, 0.05)", border: `1px solid ${checked ? "rgba(13, 148, 136, 0.5)" : "rgba(255, 255, 255, 0.1)"}`}}>
+                                                <input type="checkbox" checked={checked} onChange={() => toggleEditUserTab(t.id)} />
+                                                {t.label}
+                                              </label>
+                                            );
+                                          })}
+                                        </div>
+                                      </div>
+                                      <div>
+                                        <label style={{fontSize: "12px", color: "var(--text-sub)", fontWeight: "bold"}}>Estatus laborales permitidos</label>
+                                        <div style={{display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px"}}>
+                                          {ALL_WORK_STATUS_OPTIONS.map((s) => {
+                                            const checked = editUserWorkStatuses.includes(s);
+                                            return (
+                                              <label key={s} style={{display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", padding: "6px 10px", borderRadius: "6px", cursor: "pointer", color: checked ? "#ffffff" : "#94a3b8", backgroundColor: checked ? "rgba(13, 148, 136, 0.15)" : "rgba(255, 255, 255, 0.05)", border: `1px solid ${checked ? "rgba(13, 148, 136, 0.5)" : "rgba(255, 255, 255, 0.1)"}`}}>
+                                                <input type="checkbox" checked={checked} onChange={() => toggleEditUserWorkStatus(s)} />
+                                                {s}
+                                              </label>
+                                            );
+                                          })}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
+                                  <div style={{display: "flex", gap: "10px"}}>
+                                    <button type="button" onClick={handleCloseEditUser} className="btn-interactive btn-glass" style={{flex: 1, justifyContent: "center"}}>Cancelar</button>
+                                    <button type="submit" style={{...styles.btnPrimary, flex: 2, backgroundColor: "#0d9488", fontSize: "14px"}} className="btn-interactive">Guardar Cambios</button>
+                                  </div>
+                                </form>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <p style={{margin: 0, fontSize: "12px", color: "var(--text-sub)", lineHeight: "1.5"}}>Al pulsar <strong>Editar</strong> se despliega el subpanel de permisos granulares: pestañas visibles y estatus laborales permitidos para usuarios <strong>GUEST</strong>.</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -2176,6 +2267,12 @@ const styles = {
   splitLayout: { display: "grid", gridTemplateColumns: "35fr 65fr", gap: "25px", alignItems: "start", width: "100%" },
   leftCol: { display: "flex", flexDirection: "column" },
   rightCol: { display: "flex", flexDirection: "column", width: "100%", minWidth: 0 }, 
+
+  adminCard: { width: "100%", boxSizing: "border-box", backgroundColor: "rgba(30, 41, 59, 0.65)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "14px", padding: "20px", display: "flex", flexDirection: "column", gap: "14px" },
+  adminCardTitle: { margin: 0, fontSize: "15px", color: "var(--text-main)", fontWeight: "700", display: "flex", alignItems: "center", gap: "8px" },
+  adminTableHead: { display: "grid", gridTemplateColumns: "2fr 0.9fr 0.9fr auto", gap: "10px", padding: "10px 15px", backgroundColor: "rgba(255, 255, 255, 0.04)", color: "var(--text-sub)", fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.5px" },
+  adminTableRow: { display: "grid", gridTemplateColumns: "2fr 0.9fr 0.9fr auto", gap: "10px", alignItems: "center", padding: "12px 15px" },
+  adminEditPanel: { display: "flex", flexDirection: "column", gap: "12px", padding: "14px", margin: "0 12px 12px", backgroundColor: "rgba(13, 148, 136, 0.07)", border: "1px solid rgba(13, 148, 136, 0.3)", borderRadius: "10px" },
   
   sectionTitle: { margin: "0 0 15px 0", fontSize: "16px", color: "var(--text-main)", display: "flex", alignItems: "center" },
   medicalForm: { backgroundColor: "rgba(15, 23, 42, 0.65)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", border: "1px solid rgba(255, 255, 255, 0.1)", padding: "20px", borderRadius: "12px", display: "flex", flexDirection: "column", gap: "12px" },

@@ -109,7 +109,7 @@ sad_th_v2/
 | `/users` | `routes/users.ts` | Consulta de perfil, listado, creación, edición y borrado de usuarios (solo ADMIN) |
 | `/workers` | `routes/workers.ts` | Expedientes, subida de documentos (manual e IA), auto-registro y auditoría IA |
 | `/documents` | `routes/documents.ts` | Listado global, edición de metadatos, borrado y descarga binaria del archivo |
-| `/admin` | `routes/backup.ts` | Respaldo completo de la base de datos en `.sql` (solo ADMIN) |
+| `/admin` | `routes/backup.ts` | Respaldos de la BD en `.sql` o `.json` y healthcheck D1/B2 (solo ADMIN) |
 
 Librerías internas:
 
@@ -128,7 +128,7 @@ La interfaz se organiza en **pestañas** visibles en la barra superior tras inic
 | **Digitalización** | `archive` | Alta y edición de expedientes + *Bóveda Digital* con búsqueda, filtros rápidos por estatus documental, descarga de carpeta .ZIP y exportaciones | ADMIN y GUEST |
 | **Visor de Documentos** | `pdf_scans` | Selector de expedientes con sus documentos, visor con zoom y descarga de carpeta .ZIP | ADMIN y GUEST |
 | **Estadísticas** | `stats` | 2 gráficos circulares ampliados (demografía laboral y estado documental) | ADMIN y GUEST |
-| **Configuración** | `settings` | Administración de usuarios, roles y permisos + respaldo de la BD | Solo ADMIN |
+| **Configuración** | `settings` | Centro de Administración: respaldo SQL/JSON, healthcheck D1/B2 y directorio de usuarios con permisos en línea | Solo ADMIN |
 | Asistente IA | `ai` | Chat de consulta normativa (la pestaña está oculta; su lógica permanece intacta) | Oculta |
 
 ### 4.3 Inteligencia artificial
@@ -279,16 +279,16 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
 **Panel derecho — Bóveda Digital**
 
-**Filtros rápidos de auditoría.** Debajo del buscador hay cuatro píldoras que filtran la lista al instante y muestran su recuento:
+**Filtros rápidos de auditoría.** Debajo del buscador hay cuatro píldoras traslúcidas de baja saturación que filtran la lista al instante y muestran su recuento:
 
-| Píldora | Color | Qué muestra |
+| Píldora | Tono (fondo / borde / texto) | Qué muestra |
 | --- | --- | --- |
-| **Ver todos** | gris | La bóveda completa |
-| **Expedientes Críticos** | 🔴 rojo | `[DOCS: CRITICO]` — faltan cédula o contrato |
-| **Expedientes Pendientes** | 🟡 ámbar | `[DOCS: PENDIENTE]` — faltan documentos por digitalizar |
-| **Expedientes Completos** | 🟢 verde | `[DOCS: COMPLETO]` — dossier completo |
+| **Ver todos** | blanco 6 % / 15 % / `#cbd5e1` | La bóveda completa |
+| **Expedientes Críticos** | rojo 12 % / 30 % / `#f87171` | `[DOCS: CRITICO]` — faltan cédula o contrato |
+| **Expedientes Pendientes** | ámbar 12 % / 30 % / `#fbbf24` | `[DOCS: PENDIENTE]` — faltan documentos por digitalizar |
+| **Expedientes Completos** | verde 12 % / 30 % / `#34d399` | `[DOCS: COMPLETO]` — dossier completo |
 
-El contador de **Registros** del encabezado y el estado vacío (*Sin expedientes en este filtro*) siguen al filtro activo; los colores coinciden con los de las tarjetas y con el donut de *Estado Físico del Archivo*.
+La píldora activa se muestra a opacidad completa con una sombra sutil y las inactivas al 72 %; los tonos coinciden con los de las tarjetas y con el donut de *Estado Físico del Archivo*. El contador de **Registros** del encabezado y el estado vacío (*Sin expedientes en este filtro*) siguen al filtro activo.
 
 | Botón | Función |
 | --- | --- |
@@ -299,6 +299,8 @@ El contador de **Registros** del encabezado y el estado vacío (*Sin expedientes
 | **Auditar con IA** | Ejecuta la auditoría IA (ver 9.4) |
 | **Archivos** | Abre el modal de documentos escaneados (ver 9.3) |
 | **Lápiz / Papelera** | Edita o elimina el expediente |
+
+**Estilo unificado.** Todos los botones de la tarjeta comparten el mismo patrón Glassmorphism (fondo blanco al 5 %, borde translúcido al 10 %, texto `#cbd5e1`) y solo su icono conserva un tinte suave para distinguirlos: Archivos cielo `#38bdf8`, Ficha menta `#34d399`, PDF rojo `#f87171`, Carpeta .ZIP turquesa `#2dd4bf`, IA índigo `#818cf8`. Al pasar el cursor el botón se tiñe de teal institucional (`rgba(13, 148, 136, 0.2)`). El cuadro **⟳ Sincronizar**, los iconos de **Lápiz / Papelera** y el botón **Descargar Carpeta Completa (.ZIP)** del Visor usan exactamente el mismo patrón.
 
 Usa el campo de búsqueda para filtrar por nombre, cédula o cargo. La búsqueda y los píldoras se combinan (primero busca, luego filtra por estatus documental).
 
@@ -366,25 +368,42 @@ Desde el botón **Auditar con IA** de la Bóveda Digital (solo visible para **AD
 
 - La pestaña se compone **solo por los dos gráficos circulares**: ya no hay tarjetas de indicadores (KPI) arriba; los conteos por estatus se leen sobre el propio gráfico (pasa el cursor por cada porción para ver *etiqueta, valor y porcentaje*, y el centro muestra siempre el total).
 - Los donuts son **grandes** (hasta 340 px de diámetro, antes 170 px), con el total en el centro a mayor tamaño y leyenda ampliada; si la ventana es estrecha los dos gráficos se apilan en columna en lugar de comprimirse.
-- **Demografía Laboral**: gráfico circular con **todos** los estatus presentes en la base (`ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, `SEGURO SOCIAL`, `FALLECIDO`), cada uno con su color, de modo que la suma coincide siempre con el total de expedientes.
+- **Demografía Laboral**: paleta institucional armonizada — Activos `#0ea5e9` (cian), Vacaciones `#0d9488` (teal), Egresados `#6366f1` (índigo), Jubilados `#64748b` (pizarra), Seguro Social `#0369a1` (azul profundo), Fallecidos `#94a3b8` y Sin estado `#475569`. El gráfico muestra **todos** los estatus presentes en la base (`ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, `SEGURO SOCIAL`, `FALLECIDO`, `SIN ESTADO`) y el total en el centro., `SEGURO SOCIAL`, `FALLECIDO`), cada uno con su color, de modo que la suma coincide siempre con el total de expedientes.
 - **Estado Físico del Archivo**: `Completos` (verde), `Pendientes` (ámbar) y `Críticos` (rojo), usando los mismos colores que las tarjetas de la Bóveda Digital.
 - Los datos se recargan desde D1 automáticamente al entrar en la pestaña; si aún no hay registros se muestra un indicador de carga.
 
 ### 9.7 Pestaña *Configuración* (solo ADMIN)
 
-- **Administrar Usuarios**: crear, editar y eliminar usuarios.
-- Al crear o editar un usuario `GUEST` puedes definir permisos granulares:
+La pestaña se abre como **Centro de Administración** a dos columnas (35 % / 65 %), sin modales flotantes:
+
+**Columna izquierda**
+
+| Tarjeta | Contenido |
+| --- | --- |
+| **Respaldo y Continuidad** | Estado en vivo de **D1 · Base de datos** y **B2 · Almacenamiento** (insignia *Conectado* / *Verificando…* / *Sin conexión*), selector de formato **SQL \| JSON** y botón teal **Exportar Respaldo SQL / JSON** |
+| **Crear Nuevo Usuario** | Formulario integrado: nombre de usuario, clave, selector de rol (`ADMIN` / `GUEST`) y botón **Crear Usuario** |
+
+- La verificación de servicios es **real**: `SELECT 1` contra D1 y una petición firmada al bucket de B2; el botón **Verificar servicios** de la cabecera la repite bajo demanda.
+- El resultado de crear o actualizar un usuario aparece en el banner verde superior del panel.
+
+**Columna derecha**
+
+- **Tarjeta «Directorio de Usuarios y Accesos»**: la tabla se renderiza directamente (sin modal), con las columnas **Usuario**, **Rol** (insignia sobria translúcida), **Estado** (`Activo` / `Inactivo`) y **Acciones** (Editar / Eliminar).
+- Al pulsar **Editar** se despliega con animación el **subpanel de permisos granulares** para usuarios `GUEST`:
   - **Pestañas visibles** (`permissions.tabs`): `archive`, `pdf_scans`, `stats`, `settings`.
   - **Estatus laborales permitidos** (`permissions.allowed_work_statuses`): filtra las opciones del selector de estatus.
+  - Además de usuario, contraseña opcional y rol.
 - El usuario administrador principal (`id = 1`) no puede degradarse ni eliminarse.
-- **Exportar Respaldo de Base de Datos (Solo admin)**: descarga en un clic un archivo `respaldo_sad_th_AAAA-MM-DD.sql` con el esquema completo (tablas + índices) y **todos** los datos de `users`, `workers` y `worker_documents` (Disaster Recovery). Detalles:
-  - El dump incluye `PRAGMA foreign_keys=OFF;`, `BEGIN TRANSACTION;` … `COMMIT;` y sentencias `INSERT OR REPLACE` con los `id` originales, por lo que **no crea duplicados**.
-  - Las tablas se emiten con `CREATE … IF NOT EXISTS`, así que el archivo puede aplicarse **sobre una base que ya exista**.
-  - Se excluyen las tablas internas de D1 (`_cf_METADATA`, …). Restauración:
-    ```bash
-    npx wrangler d1 execute sad_th_db --remote --file respaldo_sad_th_AAAA-MM-DD.sql
-    ```
-  - Los archivos en B2 **no** van dentro del respaldo: el dump repone la base y las `b2_key` siguen apuntando a los objetos del bucket.
+
+**Respaldos (Disaster Recovery)** — el botón descarga `respaldo_sad_th_AAAA-MM-DD.sql` o `.json` con el esquema completo (tablas + índices) y **todos** los datos de `users`, `workers` y `worker_documents`:
+
+- **SQL** (formato por defecto): incluye `PRAGMA foreign_keys=OFF;`, `BEGIN TRANSACTION;` … `COMMIT;` y sentencias `INSERT OR REPLACE` con los `id` originales, por lo que **no crea duplicados**.
+- **JSON**: objeto `{ system, generated_at, schema, tables }` con las sentencias DDL y cada tabla como lista de filas, pensado para migraciones externas.
+- En ambos formatos las tablas se emiten con `CREATE … IF NOT EXISTS`, así que el archivo puede aplicarse **sobre una base que ya exista** y se excluyen las tablas internas de D1 (`_cf_METADATA`, …). Restauración del SQL:
+  ```bash
+  npx wrangler d1 execute sad_th_db --remote --file respaldo_sad_th_AAAA-MM-DD.sql
+  ```
+- Los archivos en B2 **no** van dentro del respaldo: el dump repone la base y las `b2_key` siguen apuntando a los objetos del bucket.
 
 ---
 
@@ -436,7 +455,9 @@ Todas las respuestas de error usan el formato `{ "detail": "mensaje" }`. Salvo `
 
 | Método | Ruta | Rol | Descripción |
 | --- | --- | --- | --- |
-| `GET` | `/admin/backup` | ADMIN | Respaldo completo de la BD como archivo `.sql` (esquema + datos, `application/sql`) |
+| `GET` | `/admin/backup?format=sql` | ADMIN | Respaldo completo de la BD como archivo `.sql` (esquema + datos, `application/sql`). Es el valor por defecto del parámetro `format` |
+| `GET` | `/admin/backup?format=json` | ADMIN | Mismo respaldo como archivo `.json` con `{ system, generated_at, schema, tables }` (`application/json`) |
+| `GET` | `/admin/health` | ADMIN | Salud de la plataforma: `{ d1, b2 }` con valor `"ok"` o `"error"` (consulta real en D1 y petición firmada a B2) |
 
 **Ejemplo de login:**
 
