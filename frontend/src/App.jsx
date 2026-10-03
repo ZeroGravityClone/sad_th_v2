@@ -724,9 +724,14 @@ function App() {
   // Navegación con flechas ↑/↓ entre los campos del formulario "Ingreso de Carpeta"
   const handleIngresoArrowNav = (e) => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const field = e.target;
     const tag = field.tagName;
-    if (tag === "SELECT") return;
+    if (tag === "SELECT") {
+      let pickerOpen = false;
+      try { pickerOpen = field.matches(":open"); } catch (err) { pickerOpen = false; }
+      if (pickerOpen) return;
+    }
     if (tag === "TEXTAREA") {
       const value = field.value || "";
       const caret = field.selectionStart == null ? value.length : field.selectionStart;
@@ -1670,7 +1675,7 @@ function App() {
 
                       <div style={styles.inputWithIcon}>
                         <FileText size={16} style={{...styles.innerIcon, top: "15px"}} />
-                        <textarea placeholder="Faltan copias de cédula..." value={archiveNotes} onChange={(e) => setArchiveNotes(e.target.value)} style={{...styles.formInput, height: "70px", paddingLeft: "35px", paddingTop: "10px"}} className="input-interactive" required />
+                        <textarea placeholder="Faltan copias de cédula..." value={archiveNotes} onChange={(e) => setArchiveNotes(e.target.value)} style={{...styles.formInput, height: "70px", paddingLeft: "35px", paddingTop: "10px", resize: "none"}} className="input-interactive" required />
                       </div>
                       {autoRegisterSuccessMsg && <div style={styles.alertSuccess}>{autoRegisterSuccessMsg}</div>}
                       <div style={{display: "flex", gap: "10px"}}>

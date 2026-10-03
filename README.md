@@ -268,8 +268,8 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 3. Escribe las observaciones de archivo.
 4. Pulsa **Guardar Expediente** para crear el registro.
 5. Para editar uno existente, pulsa el icono del **lápiz** en su tarjeta: el formulario pasa a *Modificando ID* y el botón se convierte en **Guardar Cambios** (el icono **X** cancela la edición).
-6. **Navegación con el teclado:** dentro del formulario las flechas **↓** y **↑** mueven el foco de un campo al siguiente o al anterior (Nombres → Apellidos → Cédula → Correo → Fecha → Teléfono → Dirección → Cargo → botones), y el contenido del campo queda seleccionado para sobrescribirlo.
-   - En **Estatus Laboral** y **Estado Documental** las flechas conservan su comportamiento nativo (cambian la opción): usa **Tab** para pasar de un selector a otro.
+6. **Navegación con el teclado:** dentro del formulario las flechas **↓** y **↑** mueven el foco de un campo al siguiente o al anterior (Nombres → Apellidos → Cédula → Correo → Fecha → Teléfono → Dirección → Cargo → Estatus Laboral → Estado Documental → Observaciones → botones), y el contenido del campo queda seleccionado para sobrescribirlo.
+   - **Estatus Laboral** y **Estado Documental** ya no bloquean el recorrido: las flechas pasan al campo contiguo (también hacia atrás). Para cambiar la opción abre el desplegable con **Enter**, **Alt + ↓** o un clic; mientras el desplegable está abierto las flechas recorren la lista con normalidad.
    - En **Observaciones** las flechas mueven el cursor dentro del texto; en la primera o última línea pasan al campo contiguo.
 
 **Subida automática con IA:** el botón **Subir Carpeta Escaneada** abre el selector de archivos (PDF o imagen). La API extrae los datos con visión artificial, crea el expediente **y** su primer documento. Durante el proceso se muestra el overlay *Escaneando…*.
