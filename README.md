@@ -306,6 +306,8 @@ Usa el campo de búsqueda para filtrar por nombre, cédula o cargo.
 | Restablecer al 100 % | Botón de encuadre o tecla `0` |
 | Pantalla completa | Botón del encabezado o tecla `F`; **Esc** sale de pantalla completa (un segundo **Esc** cierra el visor) |
 | Rango | 50 % a 300 %, con desplazamiento por barras de scroll cuando se amplía |
+| Desplazar con el ratón (imágenes) | Mantén pulsado el botón izquierdo sobre el documento y arrástralo; el cursor cambia a ✋ y el arrastre sigue aunque salgas del visor |
+| Desplazar con el teclado | Flechas **↑ ↓ ← →** dentro del visor (≈ 30 % de la vista por pulsación) |
 | Cerrar | Botón `X`, **Esc**, o pulsando fuera del visor |
 | Tipos admitidos | PDF (lector integrado) e imágenes `jpg/png/webp/gif/bmp/avif/svg`; el resto muestra un aviso con enlace para abrir el archivo |
 

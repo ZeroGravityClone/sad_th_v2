@@ -94,6 +94,8 @@ const globalCss = `
   .visor-item:focus, .visor-item:focus-visible { outline: none; box-shadow: none; }
 
   .preview-panel:focus { outline: none; }
+  .preview-stage--image { cursor: grab; }
+  .preview-stage--image.is-panning { cursor: grabbing; user-select: none; -webkit-user-select: none; }
   .preview-panel:fullscreen, .preview-panel:-webkit-full-screen {
     position: fixed !important;
     top: 0 !important;
@@ -348,6 +350,7 @@ function App() {
   const previewPanelRef = useRef(null);
   const previewStageRef = useRef(null);
   const fullscreenExitAtRef = useRef(0);
+  const panRef = useRef(null);
 
   const [showEditDocModal, setShowEditDocModal] = useState(false);
   const [editingDoc, setEditingDoc] = useState(null);
@@ -645,12 +648,51 @@ function App() {
   };
 
   const handleClosePreview = () => {
+    panRef.current = null;
     exitPreviewFullscreen();
     setPreviewDoc(null);
     setPreviewZoom(1);
   };
 
   const handlePreviewZoom = (step) => { setPreviewZoom((z) => clampPreviewZoom(z + step)); };
+
+  const scrollPreviewStage = (dirX, dirY) => {
+    const stage = previewStageRef.current;
+    if (!stage) return;
+    const stepX = Math.max(60, Math.round(stage.clientWidth * 0.3));
+    const stepY = Math.max(60, Math.round(stage.clientHeight * 0.3));
+    stage.scrollLeft += dirX * stepX;
+    stage.scrollTop += dirY * stepY;
+  };
+
+  const handleStagePointerDown = (e) => {
+    if (previewKind !== "image" || e.pointerType !== "mouse" || e.button !== 0) return;
+    const stage = previewStageRef.current;
+    if (!stage) return;
+    e.preventDefault();
+    panRef.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+    stage.classList.add("is-panning");
+    if (typeof stage.setPointerCapture === "function") stage.setPointerCapture(e.pointerId);
+  };
+
+  const handleStagePointerMove = (e) => {
+    const pan = panRef.current;
+    if (!pan || pan.pointerId !== e.pointerId) return;
+    const stage = previewStageRef.current;
+    if (!stage) return;
+    stage.scrollLeft = pan.left - (e.clientX - pan.x);
+    stage.scrollTop = pan.top - (e.clientY - pan.y);
+  };
+
+  const handleStagePointerUp = (e) => {
+    const pan = panRef.current;
+    if (!pan || pan.pointerId !== e.pointerId) return;
+    panRef.current = null;
+    const stage = previewStageRef.current;
+    if (!stage) return;
+    stage.classList.remove("is-panning");
+    if (typeof stage.releasePointerCapture === "function" && stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+  };
 
   const handleToggleFullscreen = () => {
     const panel = previewPanelRef.current;
@@ -683,6 +725,11 @@ function App() {
     } else if (e.key === "0") {
       e.preventDefault();
       setPreviewZoom(1);
+    } else if (e.key && e.key.startsWith("Arrow")) {
+      e.preventDefault();
+      const stepX = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      const stepY = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      scrollPreviewStage(stepX, stepY);
     } else if (e.key === "f" || e.key === "F") {
       e.preventDefault();
       handleToggleFullscreen();
@@ -1430,10 +1477,10 @@ function App() {
                 </div>
               </div>
 
-              <div ref={previewStageRef} className="preview-stage" style={{position: "relative", flex: 1, minHeight: 0, overflow: "auto", backgroundColor: "#020617", padding: "14px", boxSizing: "border-box"}}>
+              <div ref={previewStageRef} className={`preview-stage${previewKind === "image" ? " preview-stage--image" : ""}`} onPointerDown={handleStagePointerDown} onPointerMove={handleStagePointerMove} onPointerUp={handleStagePointerUp} onPointerCancel={handleStagePointerUp} style={{position: "relative", flex: 1, minHeight: 0, overflow: "auto", backgroundColor: "#020617", padding: "14px", boxSizing: "border-box"}}>
                 <div style={{width: `${previewZoom * 100}%`, height: `${previewZoom * 100}%`, transition: "width 0.18s ease, height 0.18s ease", borderRadius: "6px", overflow: "hidden"}}>
                   {previewKind === "image" && (
-                    <img src={previewUrl} alt={previewDoc.file_name} style={{width: "100%", height: "100%", objectFit: "contain", display: "block", backgroundColor: "#fff"}} />
+                    <img src={previewUrl} alt={previewDoc.file_name} draggable={false} style={{width: "100%", height: "100%", objectFit: "contain", display: "block", backgroundColor: "#fff"}} />
                   )}
                   {previewKind === "pdf" && (
                     <iframe src={previewUrl} title={previewDoc.file_name} style={{width: "100%", height: "100%", border: 0, display: "block", backgroundColor: "#fff"}} />
@@ -1449,7 +1496,10 @@ function App() {
               </div>
 
               <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "10px 20px", borderTop: "1px solid var(--border-color)", flexShrink: 0, fontSize: "11px", color: "var(--text-sub)"}}>
-                <span>Zoom <strong style={{color: "var(--text-main)"}}>{Math.round(previewZoom * 100)}%</strong> · Ctrl + rueda, teclas <strong style={{color: "var(--text-main)"}}>+ − 0</strong>, <strong style={{color: "var(--text-main)"}}>F</strong> pantalla completa, <strong style={{color: "var(--text-main)"}}>Esc</strong> para cerrar</span>
+                <div style={{display: "flex", flexDirection: "column", gap: "3px"}}>
+                  <span>{previewKind === "image" ? "Ratón: arrastra el documento para desplazar · " : ""}Ctrl + rueda para acercar/alejar</span>
+                  <span>Teclado: <strong style={{color: "var(--text-main)"}}>↑ ↓ ← →</strong> desplazan · <strong style={{color: "var(--text-main)"}}>+ − 0</strong> zoom · <strong style={{color: "var(--text-main)"}}>F</strong> pantalla completa · <strong style={{color: "var(--text-main)"}}>Esc</strong> cerrar</span>
+                </div>
                 <a href={previewUrl} target="_blank" rel="noreferrer" style={{display: "flex", alignItems: "center", gap: "5px", color: "#38bdf8", textDecoration: "none", fontWeight: "bold"}} className="btn-interactive"><ExternalLink size={12} /> Pestaña nueva</a>
               </div>
             </div>
