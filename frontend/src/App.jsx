@@ -1204,14 +1204,22 @@ function App() {
 
   const statsData = {
     total: workers.length,
-    activos: laboralCounts.ACTIVO || 0,
-    egresados: laboralCounts.EGRESADO || 0,
-    seguroSocial: laboralCounts["SEGURO SOCIAL"] || 0,
-    jubilados: laboralCounts.JUBILADO || 0,
     completos: documentalCounts.COMPLETO,
     pendientes: documentalCounts.PENDIENTE,
     criticos: documentalCounts.CRITICO,
   };
+
+  const kpiStatuses = [...WORK_STATUS_ORDER, ...Object.keys(laboralCounts).filter((status) => !WORK_STATUS_ORDER.includes(status)).sort()];
+
+  const kpiCards = [
+    { key: "total", label: "Total Expedientes", value: statsData.total, color: "#0d9488" },
+    ...kpiStatuses.map((status) => ({
+      key: status,
+      label: WORK_STATUS_LABELS[status] || status,
+      value: laboralCounts[status] || 0,
+      color: WORK_STATUS_COLORS[status] || "#475569",
+    })),
+  ];
 
   const donutLaboral = Object.keys(laboralCounts)
     .sort((a, b) => {
@@ -1958,10 +1966,12 @@ function App() {
                 ) : (
                   <>
                     <div style={{display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "15px"}}>
-                      <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: "4px solid #0d9488"}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Total Expedientes</p><h2 style={{margin: "5px 0 0 0", color: "var(--text-main)", fontSize: "32px"}}>{statsData.total}</h2></div>
-                      <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: `4px solid ${WORK_STATUS_COLORS.ACTIVO}`}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Personal Activo</p><h2 style={{margin: "5px 0 0 0", color: WORK_STATUS_COLORS.ACTIVO, fontSize: "32px"}}>{statsData.activos}</h2></div>
-                      <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: `4px solid ${WORK_STATUS_COLORS.EGRESADO}`}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Egresados</p><h2 style={{margin: "5px 0 0 0", color: WORK_STATUS_COLORS.EGRESADO, fontSize: "32px"}}>{statsData.egresados}</h2></div>
-                      <div style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: `4px solid ${WORK_STATUS_COLORS["SEGURO SOCIAL"]}`}}><p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>Seguro Social / Jub.</p><h2 style={{margin: "5px 0 0 0", color: WORK_STATUS_COLORS["SEGURO SOCIAL"], fontSize: "32px"}}>{statsData.seguroSocial + statsData.jubilados}</h2></div>
+                      {kpiCards.map((card) => (
+                        <div key={card.key} style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: `4px solid ${card.color}`}}>
+                          <p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>{card.label}</p>
+                          <h2 style={{margin: "5px 0 0 0", color: card.color, fontSize: "32px"}}>{card.value}</h2>
+                        </div>
+                      ))}
                     </div>
 
                     <div style={{display: "flex", gap: "20px", width: "100%"}}>
