@@ -134,10 +134,10 @@ const DonutChart = ({ data, title }) => {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "15px", flex: 1, backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", border: "1px dashed var(--border-color)", position: "relative" }}>
-      <h4 style={{ margin: 0, color: "var(--text-main)", fontSize: "15px" }}>{title}</h4>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "18px", flex: "1 1 440px", backgroundColor: "var(--bg-app)", padding: "28px 24px", borderRadius: "12px", border: "1px dashed var(--border-color)", position: "relative" }}>
+      <h4 style={{ margin: 0, color: "var(--text-main)", fontSize: "17px" }}>{title}</h4>
       
-      <div style={{ position: "relative", width: "170px", height: "180px" }}>
+      <div style={{ position: "relative", width: "min(100%, 340px)", aspectRatio: "1 / 1" }}>
         <svg viewBox="0 0 42 42" width="100%" height="100%" style={{ transform: "rotate(-90deg)", filter: "drop-shadow(0px 6px 8px rgba(0,0,0,0.5))" }}>
           <circle cx="21" cy="21" r={radius} fill="transparent" stroke="var(--bg-card)" strokeWidth="5" />
           {data.map(slice => {
@@ -161,10 +161,10 @@ const DonutChart = ({ data, title }) => {
           })}
         </svg>
         <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", textAlign: "center", pointerEvents: "none" }}>
-          <span style={{ fontSize: "24px", fontWeight: "bold", color: "var(--text-main)" }}>
+          <span style={{ fontSize: "38px", fontWeight: "bold", color: "var(--text-main)" }}>
             {hoveredSlice ? hoveredSlice.value : total}
           </span>
-          <span style={{ fontSize: "11px", color: "var(--text-sub)", display: "block" }}>
+          <span style={{ fontSize: "13px", color: "var(--text-sub)", display: "block" }}>
             {hoveredSlice ? "Selección" : "Total"}
           </span>
         </div>
@@ -176,10 +176,10 @@ const DonutChart = ({ data, title }) => {
         </div>
       )}
 
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "10px", marginTop: "5px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "14px", marginTop: "5px" }}>
         {data.map(slice => (
-          <div key={slice.label} style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "12px", color: "#cbd5e1" }}>
-            <div style={{ width: "10px", height: "10px", backgroundColor: slice.color, borderRadius: "50%" }}></div>
+          <div key={slice.label} style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", color: "#cbd5e1" }}>
+            <div style={{ width: "12px", height: "12px", backgroundColor: slice.color, borderRadius: "50%" }}></div>
             {slice.label}
           </div>
         ))}
@@ -1209,18 +1209,6 @@ function App() {
     criticos: documentalCounts.CRITICO,
   };
 
-  const kpiStatuses = [...WORK_STATUS_ORDER, ...Object.keys(laboralCounts).filter((status) => !WORK_STATUS_ORDER.includes(status)).sort()];
-
-  const kpiCards = [
-    { key: "total", label: "Total Expedientes", value: statsData.total, color: "#0d9488" },
-    ...kpiStatuses.map((status) => ({
-      key: status,
-      label: WORK_STATUS_LABELS[status] || status,
-      value: laboralCounts[status] || 0,
-      color: WORK_STATUS_COLORS[status] || "#475569",
-    })),
-  ];
-
   const donutLaboral = Object.keys(laboralCounts)
     .sort((a, b) => {
       const indexA = WORK_STATUS_ORDER.indexOf(a);
@@ -1965,16 +1953,7 @@ function App() {
                   <div style={styles.placeholderBox}><PieChart size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>No hay expedientes registrados</p></div>
                 ) : (
                   <>
-                    <div style={{display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "15px"}}>
-                      {kpiCards.map((card) => (
-                        <div key={card.key} style={{backgroundColor: "var(--bg-app)", padding: "20px", borderRadius: "12px", borderTop: `4px solid ${card.color}`}}>
-                          <p style={{margin: 0, color: "var(--text-sub)", fontSize: "13px", fontWeight: "bold"}}>{card.label}</p>
-                          <h2 style={{margin: "5px 0 0 0", color: card.color, fontSize: "32px"}}>{card.value}</h2>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div style={{display: "flex", gap: "20px", width: "100%"}}>
+                    <div style={{display: "flex", flexWrap: "wrap", gap: "20px", width: "100%"}}>
                       <DonutChart data={donutLaboral} title="Demografía Laboral" />
                       <DonutChart data={donutDocumental} title="Estado Físico del Archivo" />
                     </div>

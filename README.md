@@ -126,7 +126,7 @@ La interfaz se organiza en **pestañas** visibles en la barra superior tras inic
 | --- | --- | --- | --- |
 | **Digitalización** | `archive` | Alta y edición de expedientes + *Bóveda Digital* con búsqueda y exportaciones | ADMIN y GUEST |
 | **Visor de Documentos** | `pdf_scans` | Vista maestro–detallada de **todos** los documentos del sistema | ADMIN y GUEST |
-| **Estadísticas** | `stats` | 8 indicadores y 2 gráficos circulares (demografía laboral y estado documental) | ADMIN y GUEST |
+| **Estadísticas** | `stats` | 2 gráficos circulares ampliados (demografía laboral y estado documental) | ADMIN y GUEST |
 | **Configuración** | `settings` | Administración de usuarios, roles y permisos | Solo ADMIN |
 | Asistente IA | `ai` | Chat de consulta normativa (la pestaña está oculta; su lógica permanece intacta) | Oculta |
 
@@ -335,7 +335,8 @@ Desde el botón **Auditar con IA** de la Bóveda Digital (solo visible para **AD
 
 ### 9.6 Pestaña *Estadísticas*
 
-- Ocho tarjetas: **total de expedientes** + un indicador por cada estatus laboral (`Activos`, `Vacaciones`, `Egresados`, `Jubilados`, `Seguro Social`, `Fallecidos`, `Sin estado`), cada una con su color propio. Al estar generadas desde la misma fuente que el gráfico, **la suma de los siete indicadores siempre coincide con el total** (antes *Seguro Social* y *Jubilados* iban fusionados en una sola tarjeta y *Vacaciones* no aparecía, por lo que los conteos no cuadraban).
+- La pestaña se compone **solo por los dos gráficos circulares**: ya no hay tarjetas de indicadores (KPI) arriba; los conteos por estatus se leen sobre el propio gráfico (pasa el cursor por cada porción para ver *etiqueta, valor y porcentaje*, y el centro muestra siempre el total).
+- Los donuts son **grandes** (hasta 340 px de diámetro, antes 170 px), con el total en el centro a mayor tamaño y leyenda ampliada; si la ventana es estrecha los dos gráficos se apilan en columna en lugar de comprimirse.
 - **Demografía Laboral**: gráfico circular con **todos** los estatus presentes en la base (`ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, `SEGURO SOCIAL`, `FALLECIDO`), cada uno con su color, de modo que la suma coincide siempre con el total de expedientes.
 - **Estado Físico del Archivo**: `Completos` (verde), `Pendientes` (ámbar) y `Críticos` (rojo), usando los mismos colores que las tarjetas de la Bóveda Digital.
 - Los datos se recargan desde D1 automáticamente al entrar en la pestaña; si aún no hay registros se muestra un indicador de carga.
