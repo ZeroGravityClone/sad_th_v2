@@ -41,8 +41,8 @@ const globalCss = `
   .btn-danger:hover { color: #fff !important; background-color: #ef4444 !important; }
   .btn-warning:hover { color: #fff !important; background-color: #f59e0b !important; }
   .btn-info:hover { color: #fff !important; background-color: #3b82f6 !important; }
-  .btn-attach { background-color: #003d99; color: #ffffff; }
-  .btn-attach:hover { background-color: #0052cc; }
+  .btn-deep-blue:hover { background-color: #0052cc !important; filter: none; box-shadow: 0 6px 16px rgba(0, 61, 153, 0.45); }
+  .btn-attach:hover { background-color: rgba(0, 61, 153, 0.6) !important; }
   .glass-select-menu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40; max-height: 176px; overflow-y: auto; padding: 4px; border-radius: 8px; background-color: rgba(15, 23, 42, 0.97); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.75); animation: fadeInScale 0.15s ease-out forwards; }
   .glass-select-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 10px; border: none; border-radius: 6px; background-color: transparent; color: #e2e8f0; font-family: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
   .glass-select-item:hover { background-color: rgba(0, 82, 204, 0.3); color: #ffffff; }
@@ -103,7 +103,6 @@ const globalCss = `
 
   .panel-expand { animation: fadeInScale 0.18s ease-out forwards; }
 
-  /* Botones azul eléctrico institucional (Login "Ingresar" y "Guardar Expediente") */
   .btn-electric-blue:hover { background-color: #1d68e0 !important; filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 82, 204, 0.5); }
 
   .visor-panel:focus { outline: none; }
@@ -1673,7 +1672,7 @@ function App() {
                   <textarea placeholder="Faltan copias de cédula..." value={archiveNotes} onChange={(e) => setArchiveNotes(e.target.value)} style={{...styles.formInput, height: "70px", paddingLeft: "35px", paddingTop: "10px", resize: "none"}} className="input-interactive" required />
                 </div>
                 <div style={{display: "flex", gap: "10px"}}>
-                  <button type="submit" style={{...styles.btnPrimary, backgroundColor: editingWorkerId ? "#003d99" : "#0052cc"}} className="btn-interactive btn-electric-blue">{editingWorkerId ? "Guardar Cambios" : "Guardar Expediente"}</button>
+                  <button type="submit" style={{...styles.btnPrimary, backgroundColor: "#003d99"}} className="btn-interactive btn-deep-blue">{editingWorkerId ? "Guardar Cambios" : "Guardar Expediente"}</button>
                   <button type="button" onClick={() => { handleCancelEdit(); setShowWorkerModal(false); }} style={{...styles.btnPrimary, backgroundColor: "#334155", color: "#fff"}} className="btn-interactive">Cancelar</button>
                 </div>
               </form>
@@ -1726,7 +1725,7 @@ function App() {
                 </div>
                 <div style={{display: "flex", gap: "10px", marginTop: "5px"}}>
                   <button type="button" onClick={handleCloseEditDoc} style={{...styles.btnPrimary, backgroundColor: "#334155", color: "#fff"}} className="btn-interactive">Cancelar</button>
-                  <button type="submit" style={styles.btnPrimary} className="btn-interactive">Guardar Cambios</button>
+                  <button type="submit" style={{...styles.btnPrimary, backgroundColor: "#003d99"}} className="btn-interactive btn-deep-blue">Guardar Cambios</button>
                 </div>
               </form>
             </div>
@@ -2027,8 +2026,8 @@ function App() {
                   )}
                   {user?.role === "ADMIN" && (
                     <div style={{display: "flex", gap: "8px", flexShrink: 0}}>
-                      <button type="button" onClick={handleOpenNewWorker} style={{...styles.btnPrimary, width: "auto", backgroundColor: "#0052cc", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive btn-electric-blue"><Plus size={16} /> Nuevo Expediente</button>
-                      <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, width: "auto", display: "flex", alignItems: "center", justifyContent: "center"}} className="btn-interactive btn-attach" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado">{isAutoRegistering ? <Loader2 size={17} style={{animation: "spin 1s linear infinite"}} /> : <Paperclip size={17} />}</button>
+                      <button type="button" onClick={handleOpenNewWorker} style={{...styles.btnPrimary, width: "auto", backgroundColor: "#003d99", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive btn-deep-blue"><Plus size={16} /> Nuevo Expediente</button>
+                      <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, width: "auto", backgroundColor: "rgba(0, 61, 153, 0.35)", display: "flex", alignItems: "center", justifyContent: "center"}} className="btn-interactive btn-attach" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado">{isAutoRegistering ? <Loader2 size={17} style={{animation: "spin 1s linear infinite"}} /> : <Paperclip size={17} />}</button>
                       <input type="file" ref={autoRegisterInputRef} onChange={handleAutoRegisterWorker} accept=".pdf,image/*" style={{display: "none"}} />
                     </div>
                   )}
@@ -2484,7 +2483,7 @@ function App() {
                                   )}
                                   <div style={{display: "flex", gap: "10px"}}>
                                     <button type="button" onClick={handleCloseEditUser} className="btn-interactive btn-glass" style={{flex: 1, justifyContent: "center"}}>Cancelar</button>
-                                    <button type="submit" style={{...styles.btnPrimary, flex: 2, backgroundColor: "#0d9488", fontSize: "14px"}} className="btn-interactive">Guardar Cambios</button>
+                                    <button type="submit" style={{...styles.btnPrimary, flex: 2, backgroundColor: "#003d99", fontSize: "14px"}} className="btn-interactive btn-deep-blue">Guardar Cambios</button>
                                   </div>
                                 </form>
                               )}
