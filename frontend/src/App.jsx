@@ -5,7 +5,7 @@ import {
   Phone, Mail, FileText, Edit, RefreshCw, X, Search, 
   MapPin, CreditCard, Bot, Send, ShieldAlert,
   Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
-  PieChart, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
+  ChartColumn, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2,
   Database, HardDrive, UserPlus, MoreVertical
 } from "lucide-react";
@@ -55,10 +55,6 @@ const globalCss = `
   .modal-animate { animation: fadeInScale 0.2s ease-out forwards; }
 
   @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-  /* Animación del Pie Chart SVG */
-  .pie-slice { transition: stroke-width 0.2s ease, opacity 0.2s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; transform-origin: center; }
-  .pie-slice:hover { stroke-width: 7; opacity: 0.95; filter: drop-shadow(0px 0px 6px rgba(255,255,255,0.3)); }
 
   /* Escáner & Láser QR Animación */
   @keyframes laserScan { 
@@ -132,94 +128,41 @@ const globalCss = `
   .preview-stage::-webkit-scrollbar { width: 10px; height: 10px; }
 `;
 
-// --- COMPONENTE: GRÁFICO CIRCULAR INTERACTIVO (SVG Puro, 0 librerías extra) ---
-const DonutChart = ({ data, title }) => {
-  const [hoveredSlice, setHoveredSlice] = useState(null);
-  const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
-  const [animated, setAnimated] = useState(false);
-
-  useEffect(() => { setTimeout(() => setAnimated(true), 100); }, []);
-
-  const radius = 15.915494309189533; 
-  let cumulativePercent = 0;
-  const total = data.reduce((acc, curr) => acc + curr.value, 0);
-  const safeTotal = total === 0 ? 1 : total; 
-
-  const handleMouseMove = (e, slice) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-    setHoveredSlice(slice);
-  };
+const BarChartTable = ({ title, rows }) => {
+  const total = rows.reduce((acc, row) => acc + row.value, 0);
+  const max = Math.max(1, ...rows.map((row) => row.value));
+  const headerCell = { fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--text-sub)", borderBottom: "1px solid var(--border-color)", paddingBottom: "8px" };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "18px", flex: "1 1 440px", backgroundColor: "var(--bg-app)", padding: "28px 24px", borderRadius: "12px", border: "1px dashed var(--border-color)", position: "relative" }}>
-      <h4 style={{ margin: 0, color: "var(--text-main)", fontSize: "17px" }}>{title}</h4>
-      
-      <div style={{ position: "relative", width: "min(100%, 340px)", aspectRatio: "1 / 1" }}>
-        <svg viewBox="0 0 42 42" width="100%" height="100%" style={{ transform: "rotate(-90deg)", filter: "drop-shadow(0px 6px 8px rgba(0,0,0,0.5))" }}>
-          <circle cx="21" cy="21" r={radius} fill="transparent" stroke="var(--bg-card)" strokeWidth="5" />
-          {data.map(slice => {
-            const percent = (slice.value / safeTotal) * 100;
-            const dashArray = animated ? `${percent} ${100 - percent}` : `0 100`;
-            const dashOffset = -cumulativePercent;
-            cumulativePercent += percent;
-            
-            const isHovered = hoveredSlice?.label === slice.label;
-            const expansion = isHovered ? 1.08 : 1;
-
-            return (
-              <circle 
-                key={slice.label} cx="21" cy="21" r={radius} fill="transparent" stroke={slice.color} 
-                strokeWidth={isHovered ? "7" : "5"} strokeDasharray={dashArray} strokeDashoffset={dashOffset} 
-                className="pie-slice" style={{ transform: `scale(${expansion})` }}
-                onMouseMove={(e) => handleMouseMove(e, slice)}
-                onMouseLeave={() => setHoveredSlice(null)}
-              />
-            );
-          })}
-        </svg>
-        <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", textAlign: "center", pointerEvents: "none" }}>
-          <span style={{ fontSize: "38px", fontWeight: "bold", color: "var(--text-main)" }}>
-            {hoveredSlice ? hoveredSlice.value : total}
-          </span>
-          <span style={{ fontSize: "13px", color: "var(--text-sub)", display: "block" }}>
-            {hoveredSlice ? "Selección" : "Total"}
-          </span>
-        </div>
-      </div>
-
-      {hoveredSlice && (
-        <div style={{ position: "absolute", top: tooltipPos.y - 35, left: tooltipPos.x + 20, backgroundColor: "rgba(15, 23, 42, 0.95)", border: `1px solid ${hoveredSlice.color}`, padding: "6px 10px", borderRadius: "6px", pointerEvents: "none", zIndex: 100, color: "#fff", fontSize: "12px", boxShadow: "0 4px 6px rgba(0,0,0,0.5)" }}>
-          <strong>{hoveredSlice.label}</strong>: {hoveredSlice.value} ({Math.round((hoveredSlice.value/safeTotal)*100)}%)
-        </div>
-      )}
-
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "14px", marginTop: "5px" }}>
-        {data.map(slice => (
-          <div key={slice.label} style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", color: "#cbd5e1" }}>
-            <div style={{ width: "12px", height: "12px", backgroundColor: slice.color, borderRadius: "50%" }}></div>
-            {slice.label}
-          </div>
-        ))}
-      </div>
+    <div style={{ flex: "1 1 440px", minWidth: 0, backgroundColor: "var(--bg-app)", padding: "24px 22px", borderRadius: "12px", border: "1px dashed var(--border-color)" }}>
+      <h4 style={{ margin: "0 0 14px", color: "var(--text-main)", fontSize: "17px" }}>{title}</h4>
+      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <thead>
+          <tr>
+            <th style={{ ...headerCell, textAlign: "left", paddingRight: "10px" }}>Categoría</th>
+            <th style={{ ...headerCell, textAlign: "left" }}>Distribución</th>
+            <th style={{ ...headerCell, textAlign: "right", paddingLeft: "10px" }}>Expedientes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label}>
+              <td style={{ padding: "10px 10px 10px 0", fontSize: "13px", color: "var(--text-main)", whiteSpace: "nowrap", borderBottom: "1px solid var(--border-color)" }}>{row.label}</td>
+              <td style={{ padding: "10px 0", borderBottom: "1px solid var(--border-color)" }}>
+                <div style={{ height: "14px", borderRadius: "7px", backgroundColor: "rgba(148, 163, 184, 0.2)", overflow: "hidden", minWidth: "70px" }}>
+                  <div style={{ height: "100%", width: `${row.value === 0 ? 0 : Math.max(4, (row.value / max) * 100)}%`, borderRadius: "7px", background: "linear-gradient(90deg, #0052cc 0%, #0d9488 100%)", transition: "width 0.6s ease" }} />
+                </div>
+              </td>
+              <td style={{ padding: "10px 0 10px 10px", textAlign: "right", fontSize: "13px", fontWeight: "700", color: "var(--text-main)", whiteSpace: "nowrap", borderBottom: "1px solid var(--border-color)" }}>
+                {row.value}
+                <span style={{ display: "block", fontSize: "11px", fontWeight: "400", color: "var(--text-sub)" }}>{total > 0 ? Math.round((row.value / total) * 100) : 0} %</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
-};
-
-const WORK_STATUS_COLORS = {
-  ACTIVO: "#0ea5e9",
-  VACACIONES: "#0d9488",
-  EGRESADO: "#6366f1",
-  JUBILADO: "#64748b",
-  "SEGURO SOCIAL": "#0369a1",
-  FALLECIDO: "#94a3b8",
-  "SIN ESTADO": "#475569",
-};
-
-const DOC_STATUS_COLORS = {
-  COMPLETO: "#10b981",
-  PENDIENTE: "#f59e0b",
-  CRITICO: "#ef4444",
 };
 
 const WORK_STATUS_LABELS = {
@@ -1438,30 +1381,24 @@ function App() {
     documentalCounts[getDocBucket(w.medical_history)] += 1;
   });
 
-  const statsData = {
-    total: workers.length,
-    completos: documentalCounts.COMPLETO,
-    pendientes: documentalCounts.PENDIENTE,
-    criticos: documentalCounts.CRITICO,
-  };
+  const statsData = { total: workers.length };
 
-  const donutLaboral = Object.keys(laboralCounts)
-    .sort((a, b) => {
-      const indexA = WORK_STATUS_ORDER.indexOf(a);
-      const indexB = WORK_STATUS_ORDER.indexOf(b);
-      return (indexA === -1 ? 99 : indexA) - (indexB === -1 ? 99 : indexB);
-    })
-    .map((status) => ({
+  const barLaboral = [
+    ...WORK_STATUS_ORDER.map((status) => ({
       label: WORK_STATUS_LABELS[status] || status,
-      value: laboralCounts[status],
-      color: WORK_STATUS_COLORS[status] || "#475569",
-    }));
+      value: laboralCounts[status] || 0,
+    })),
+    ...Object.keys(laboralCounts)
+      .filter((status) => !WORK_STATUS_ORDER.includes(status))
+      .sort()
+      .map((status) => ({ label: WORK_STATUS_LABELS[status] || status, value: laboralCounts[status] })),
+  ];
 
-  const donutDocumental = [
-    { label: "Completos", value: documentalCounts.COMPLETO, color: DOC_STATUS_COLORS.COMPLETO },
-    { label: "Pendientes", value: documentalCounts.PENDIENTE, color: DOC_STATUS_COLORS.PENDIENTE },
-    { label: "Críticos", value: documentalCounts.CRITICO, color: DOC_STATUS_COLORS.CRITICO },
-  ].filter((d) => d.value > 0);
+  const barDocumental = [
+    { label: "Completos", value: documentalCounts.COMPLETO },
+    { label: "Pendientes", value: documentalCounts.PENDIENTE },
+    { label: "Críticos", value: documentalCounts.CRITICO },
+  ];
 
   return (
     <>
@@ -1809,7 +1746,7 @@ function App() {
               {[
                 { id: "archive", icon: <FolderArchive size={16} />, label: "Digitalización" },
                 { id: "pdf_scans", icon: <FileText size={16} />, label: "Visor de Documentos" }, 
-                { id: "stats", icon: <PieChart size={16} />, label: "Estadísticas" },
+                { id: "stats", icon: <ChartColumn size={16} />, label: "Estadísticas" },
                 ...(user?.role === "ADMIN" ? [{ id: "settings", icon: <Settings size={16} />, label: "Configuración" }] : [])
                 // Omitimos "ai" visualmente, toda su lógica y estados permanecen intactos abajo
               ].filter((tab) => {
@@ -1862,7 +1799,7 @@ function App() {
               <div style={{display: "flex", flexDirection: "column", gap: "14px", width: "100%"}}>
                 <div style={styles.vaultToolbar}>
                   <div style={{display: "flex", alignItems: "center", flexShrink: 0}}>
-                    <h3 style={{margin: 0, fontSize: "18px", fontWeight: 700, color: "#ffffff", whiteSpace: "nowrap"}}>Bóveda Digital{recordsLoaded ? ` (${filteredWorkersList.length} Registros)` : ""}</h3>
+                    <h3 style={{margin: 0, fontSize: "18px", fontWeight: 700, color: "#ffffff", whiteSpace: "nowrap"}}>Bóveda Digital</h3>
                   </div>
                   {recordsLoaded && (
                     <div style={{flex: 1, display: "flex", justifyContent: "center", minWidth: "220px"}}>
@@ -1888,7 +1825,7 @@ function App() {
                             <span>Trabajador</span>
                             <span>Cargo &amp; Contacto</span>
                             <span>Estatus Laboral</span>
-                            <span>Auditoría Documental IA</span>
+                            <span>Auditoría</span>
                             <span style={{textAlign: "right"}}>Acciones</span>
                           </div>
                           {filteredWorkersList.length === 0 ? (
@@ -2134,18 +2071,22 @@ function App() {
                 {!recordsLoaded ? (
                   <div style={styles.placeholderBox}><Loader2 size={32} color="#38bdf8" style={{animation: "spin 1s linear infinite"}} /><p style={{margin: "14px 0 0", color: "var(--text-sub)", fontWeight: "bold"}}>Cargando estadísticas desde la base de datos...</p></div>
                 ) : statsData.total === 0 ? (
-                  <div style={styles.placeholderBox}><PieChart size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>No hay expedientes registrados</p></div>
+                  <div style={styles.placeholderBox}><ChartColumn size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>No hay expedientes registrados</p></div>
                 ) : (
                   <>
-                    <div style={{display: "flex", flexWrap: "wrap", gap: "20px", width: "100%"}}>
-                      <DonutChart data={donutLaboral} title="Demografía Laboral" />
-                      <DonutChart data={donutDocumental} title="Estado Físico del Archivo" />
+                    <div style={{display: "flex", justifyContent: "center"}}>
+                      <div style={{display: "flex", alignItems: "center", gap: "16px", backgroundColor: "var(--bg-app)", border: "1px dashed var(--border-color)", borderRadius: "12px", padding: "16px 30px"}}>
+                        <Database size={30} color="#0d9488" />
+                        <div style={{textAlign: "left"}}>
+                          <span style={{display: "block", fontSize: "30px", fontWeight: 800, lineHeight: 1.1, color: "var(--text-main)"}}>{statsData.total}</span>
+                          <span style={{fontSize: "11px", fontWeight: "bold", letterSpacing: "0.6px", textTransform: "uppercase", color: "var(--text-sub)"}}>Expedientes almacenados en la base de datos</span>
+                        </div>
+                      </div>
                     </div>
 
-                    <div style={{display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center"}}>
-                      <span style={{fontSize: "12px", color: "var(--text-sub)"}}>Completos: <strong style={{color: DOC_STATUS_COLORS.COMPLETO}}>{statsData.completos}</strong></span>
-                      <span style={{fontSize: "12px", color: "var(--text-sub)"}}>Pendientes: <strong style={{color: DOC_STATUS_COLORS.PENDIENTE}}>{statsData.pendientes}</strong></span>
-                      <span style={{fontSize: "12px", color: "var(--text-sub)"}}>Críticos: <strong style={{color: DOC_STATUS_COLORS.CRITICO}}>{statsData.criticos}</strong></span>
+                    <div style={{display: "flex", flexWrap: "wrap", gap: "20px", width: "100%"}}>
+                      <BarChartTable title="Demografía Laboral" rows={barLaboral} />
+                      <BarChartTable title="Estado Físico del Archivo" rows={barDocumental} />
                     </div>
                   </>
                 )}

@@ -127,7 +127,7 @@ La interfaz se organiza en **pestañas** visibles en la barra superior tras inic
 | --- | --- | --- | --- |
 | **Digitalización** | `archive` | *Bóveda Digital* a 100 % de ancho: barra unificada (búsqueda, **+ Nuevo Expediente**, **Subir Carpeta Escaneada**), tabla de alta densidad y modal de expediente (nuevo/modificar) | ADMIN y GUEST |
 | **Visor de Documentos** | `pdf_scans` | Selector de expedientes con sus documentos, visor con zoom y descarga de carpeta .ZIP | ADMIN y GUEST |
-| **Estadísticas** | `stats` | 2 gráficos circulares ampliados (demografía laboral y estado documental) | ADMIN y GUEST |
+| **Estadísticas** | `stats` | Conteo total de expedientes + 2 tablas de gráficos de barras (demografía laboral con Fallecidos y estado documental) | ADMIN y GUEST |
 | **Configuración** | `settings` | Centro de Administración: respaldo SQL/JSON, healthcheck D1/B2 y directorio de usuarios con permisos en línea | Solo ADMIN |
 | Asistente IA | `ai` | Chat de consulta normativa (la pestaña está oculta; su lógica permanece intacta) | Oculta |
 
@@ -268,7 +268,7 @@ La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción supe
 
 | Posición | Contenido |
 | --- | --- |
-| **Izquierda** | Título **Bóveda Digital (N Registros)** en una sola línea tipográfica sobria: blanco `#ffffff`, 18 px, bold, con el contador en vivo entre paréntesis |
+| **Izquierda** | Título **Bóveda Digital** en una sola línea tipográfica sobria: blanco `#ffffff`, 18 px, bold (sin contador en vivo: el total de registros se consulta en la pestaña *Estadísticas*) |
 | **Centro** | Búsqueda en tiempo real **Buscar por Cédula o Nombre...** (ancho máximo 440 px) |
 | **Derecha (solo ADMIN)** | **+ Nuevo Expediente** en azul institucional `#0052cc` (abre el modal de ingreso con los campos en blanco) y **Subir Carpeta Escaneada** en morado `#6366f1` (auto-registro con IA) |
 
@@ -286,14 +286,14 @@ La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción supe
 
 > Los usuarios **GUEST** ven solo la barra (sin los botones de creación) y la tabla: modo consulta, sin modificar registros.
 
-**Tabla institucional de alta densidad (100 % de ancho).** La tabla vive en un contenedor Glassmorphism (`rgba(15, 23, 42, 0.75)`, `backdrop-filter: blur(12px)`, radio 12 px, borde `rgba(255, 255, 255, 0.1)`) con altura máxima de **560 px**, scroll vertical suave y **cabecera pegajosa** (`position: sticky`, `top: 0`). El encabezado de columnas (Trabajador, Cargo & Contacto, Estatus Laboral, Auditoría Documental IA, Acciones) usa un **fondo más oscuro** `rgba(2, 6, 23, 0.98)` que lo separa claramente de las filas, con filete `rgba(255, 255, 255, 0.12)` debajo; cada fila de datos lleva a su vez su **línea divisoria leve** `borderBottom: 1px solid rgba(255, 255, 255, 0.1)` para diferenciar una tarjeta de la siguiente (sin bandas alternas: fondo uniforme y traslúcido, y realce suave al pasar el cursor). Al ocupar todo el ancho, **ningún texto se trunca con puntos suspensivos**: nombre, cargo y correo se muestran completos (solo envuelven si la ventana es muy estrecha).
+**Tabla institucional de alta densidad (100 % de ancho).** La tabla vive en un contenedor Glassmorphism (`rgba(15, 23, 42, 0.75)`, `backdrop-filter: blur(12px)`, radio 12 px, borde `rgba(255, 255, 255, 0.1)`) con altura máxima de **560 px**, scroll vertical suave y **cabecera pegajosa** (`position: sticky`, `top: 0`). El encabezado de columnas (Trabajador, Cargo & Contacto, Estatus Laboral, Auditoría, Acciones) usa un **fondo más oscuro** `rgba(2, 6, 23, 0.98)` que lo separa claramente de las filas, con filete `rgba(255, 255, 255, 0.12)` debajo; cada fila de datos lleva a su vez su **línea divisoria leve** `borderBottom: 1px solid rgba(255, 255, 255, 0.1)` para diferenciar una tarjeta de la siguiente (sin bandas alternas: fondo uniforme y traslúcido, y realce suave al pasar el cursor). Al ocupar todo el ancho, **ningún texto se trunca con puntos suspensivos**: nombre, cargo y correo se muestran completos (solo envuelven si la ventana es muy estrecha).
 
 | Columna | Contenido |
 | --- | --- |
 | **Trabajador** | Nombre completo en blanco `#ffffff` (14 px, bold) y, debajo, la cédula en cian institucional `#38bdf8` (12 px) |
 | **Cargo & Contacto** | Cargo en `#cbd5e1` (13 px) y correo en `#94a3b8` (12 px) |
 | **Estatus Laboral** | Píldora con punto indicador `• ESTADO` y tono por estatus: `ACTIVO`, `VACACIONES` y `EGRESADO` en cian (fondo `rgba(14, 165, 233, 0.12)`, borde `rgba(14, 165, 233, 0.3)`, texto `#38bdf8`); `JUBILADO` en ámbar (fondo `rgba(245, 158, 11, 0.12)`, borde `rgba(245, 158, 11, 0.3)`, texto `#fbbf24`); el resto de estatus hereda el tono cian |
-| **Auditoría Documental IA** | Píldora de contorno 1 px estandarizado: **✓ COMPLETO** verde (borde `rgba(16, 185, 129, 0.4)`, fondo `rgba(16, 185, 129, 0.1)`, texto `#34d399`), **◷ PENDIENTE** ámbar (`rgba(245, 158, 11, 0.4)` / `0.1`, `#fbbf24`) y **! CRÍTICO** rojo (`rgba(239, 68, 68, 0.4)` / `0.1`, `#f87171`). Junto a ella, el chip **Nota** abre al pasar el cursor un recuadro flotante con el texto completo de la observación del expediente (se cierra al salir, con `Esc` o al desplazar la tabla) |
+| **Auditoría** | Píldora de contorno 1 px estandarizado: **✓ COMPLETO** verde (borde `rgba(16, 185, 129, 0.4)`, fondo `rgba(16, 185, 129, 0.1)`, texto `#34d399`), **◷ PENDIENTE** ámbar (`rgba(245, 158, 11, 0.4)` / `0.1`, `#fbbf24`) y **! CRÍTICO** rojo (`rgba(239, 68, 68, 0.4)` / `0.1`, `#f87171`). Junto a ella, el chip **Nota** abre al pasar el cursor un recuadro flotante con el texto completo de la observación del expediente (se cierra al salir, con `Esc` o al desplazar la tabla) |
 | **Acciones** | Columna estrecha (80 px) con **un único botón desplegable ⋮** que agrupa todas las acciones (ver tabla siguiente) |
 
 **Acciones de cada fila.** Todas las acciones se agrupan en **un único botón desplegable** ⋮ (icono `MoreVertical`, patrón Glassmorphism `btn-glass-icon`: fondo blanco al 5 %, borde al 10 %, texto `#cbd5e1`, hover teal) alineado a la derecha, de modo que la columna queda en 80 px y el resto de columnas ganan espacio horizontal. El menú se ancla bajo el botón y se cierra con `Esc`, al pulsar fuera o al desplazar la tabla; agrupa tres bloques separados por filetes: consulta/análisis, descargas y edición/eliminación.
@@ -308,7 +308,7 @@ La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción supe
 | **✎ Editar** | Abre el modal **Modificar Expediente: [Nombre]** con los datos del trabajador precargados (solo ADMIN) |
 | **🗑 Eliminar** | Elimina el expediente tras el diálogo de confirmación (hover rojo; solo ADMIN) |
 
-Usa el campo de búsqueda central para filtrar por nombre o cédula en tiempo real; el contador **Registros** del título y el estado vacío (*Sin expedientes en la bóveda*) siguen al resultado.
+Usa el campo de búsqueda central para filtrar por nombre o cédula en tiempo real; el estado vacío (*Sin expedientes en la bóveda*) sigue al resultado.
 
 **Carpeta Completa (.ZIP) — Dossier Digital.** La opción **Carpeta Completa (.ZIP)** del menú **Acciones** (y el botón **Descargar Carpeta Completa (.ZIP)** del Visor, ver 9.5) empaqueta en un solo archivo comprimido:
 
@@ -373,10 +373,12 @@ Desde **Acciones (⋮) → Análisis** (🧠) de cada fila de la Bóveda Digital
 
 ### 9.6 Pestaña *Estadísticas*
 
-- La pestaña se compone **solo por los dos gráficos circulares**: ya no hay tarjetas de indicadores (KPI) arriba; los conteos por estatus se leen sobre el propio gráfico (pasa el cursor por cada porción para ver *etiqueta, valor y porcentaje*, y el centro muestra siempre el total).
-- Los donuts son **grandes** (hasta 340 px de diámetro, antes 170 px), con el total en el centro a mayor tamaño y leyenda ampliada; si la ventana es estrecha los dos gráficos se apilan en columna en lugar de comprimirse.
-- **Demografía Laboral**: paleta institucional armonizada — Activos `#0ea5e9` (cian), Vacaciones `#0d9488` (teal), Egresados `#6366f1` (índigo), Jubilados `#64748b` (pizarra), Seguro Social `#0369a1` (azul profundo), Fallecidos `#94a3b8` y Sin estado `#475569`. El gráfico muestra **todos** los estatus presentes en la base (`ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, `SEGURO SOCIAL`, `FALLECIDO`, `SIN ESTADO`) y el total en el centro., `SEGURO SOCIAL`, `FALLECIDO`), cada uno con su color, de modo que la suma coincide siempre con el total de expedientes.
-- **Estado Físico del Archivo**: `Completos` (verde), `Pendientes` (ámbar) y `Críticos` (rojo), usando los mismos colores que la columna *Auditoría Documental IA* de la Bóveda Digital.
+- La pestaña se compone de **un contador total y dos tablas de gráficos de barras**; se eliminaron las ruedas gráficas (donuts) y la leyenda de conteos suelta.
+- **Conteo total**: tarjeta centrada con el icono de base de datos y la cifra grande de **expedientes almacenados en la base de datos**.
+- Las dos tablas comparten tres columnas: **Categoría**, **Distribución** (barra horizontal proporcional al estatus más numeroso, con mínimo visible) y **Expedientes** (conteo absoluto y porcentaje sobre el total).
+- Las barras usan el **degradado global del sistema**, del azul institucional `#0052cc` al verde teal `#0d9488`, en ambas tablas.
+- **Demografía Laboral**: lista **todos** los estatus (`ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, `SEGURO SOCIAL`, **`FALLECIDO`**, `SIN ESTADO`) con su traducción (Activos, Vacaciones, Egresados, Jubilados, Seguro Social, Fallecidos, Sin estado); **Fallecidos aparece siempre como fila**, aunque su conteo sea 0, y cualquier estatus no catalogado se añade al final.
+- **Estado Físico del Archivo**: `Completos`, `Pendientes` y `Críticos`, siempre visibles con la misma paleta azul-verde global.
 - Los datos se recargan desde D1 automáticamente al entrar en la pestaña; si aún no hay registros se muestra un indicador de carga.
 
 ### 9.7 Pestaña *Configuración* (solo ADMIN)
