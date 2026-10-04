@@ -1532,7 +1532,7 @@ function App() {
                   {editingWorkerId ? <Edit size={20} color="#38bdf8" /> : <Plus size={20} color="#38bdf8" />}
                   <h3 style={styles.modalTitle}>{editingWorkerId ? `Modificar Expediente: ${firstName} ${lastName}` : "Nuevo Expediente"}</h3>
                 </div>
-                <button type="button" onClick={() => { handleCancelEdit(); setShowWorkerModal(false); }} style={styles.btnCancelEdit} className="btn-interactive"><X size={18} /></button>
+                <button type="button" onClick={() => { handleCancelEdit(); setShowWorkerModal(false); }} className="modal-close-btn btn-interactive" title="Cerrar"><X size={16} /></button>
               </div>
               <form onSubmit={handleDigitalize} onKeyDown={handleIngresoArrowNav} style={{display: "flex", flexDirection: "column", gap: "12px"}}>
                 <div style={styles.grid2Col}>
@@ -1583,7 +1583,7 @@ function App() {
                   <ShieldAlert size={22} color="#f59e0b" />
                   <h3 style={styles.modalTitle}>{confirm.title}</h3>
                 </div>
-                <button onClick={handleCloseConfirm} style={styles.btnCancelEdit} className="btn-interactive"><X size={18} /></button>
+                <button onClick={handleCloseConfirm} className="modal-close-btn btn-interactive" title="Cerrar"><X size={16} /></button>
               </div>
               <p style={{color: "var(--text-sub)", fontSize: "14px", margin: "10px 0", lineHeight: "1.5"}}>{confirm.message}</p>
               <div style={{display: "flex", gap: "10px", marginTop: "10px"}}>
@@ -1602,7 +1602,7 @@ function App() {
                   <Edit size={20} color="#3b82f6" />
                   <h3 style={styles.modalTitle}>Modificar Documento</h3>
                 </div>
-                <button onClick={handleCloseEditDoc} style={styles.btnCancelEdit} className="btn-interactive"><X size={18} /></button>
+                <button onClick={handleCloseEditDoc} className="modal-close-btn btn-interactive" title="Cerrar"><X size={16} /></button>
               </div>
               <form onSubmit={handleUpdateDocument} style={{display: "flex", flexDirection: "column", gap: "12px", marginTop: "10px"}}>
                 <div style={styles.inputGroup}>
@@ -1734,7 +1734,7 @@ function App() {
                     <button type="button" onClick={() => setPreviewZoom(1)} style={styles.previewZoomBtn} className="btn-interactive preview-zoom-btn" title="Restablecer al 100% (0)"><Scan size={15} /></button>
                   </div>
                   <button type="button" onClick={handleToggleFullscreen} style={{...styles.previewZoomBtn, padding: "5px 8px"}} className="btn-interactive preview-zoom-btn" title={isPreviewFullscreen ? "Salir de pantalla completa (F)" : "Pantalla completa (F)"}>{isPreviewFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>
-                  <button type="button" onClick={handleClosePreview} style={styles.btnCancelEdit} className="btn-interactive" title="Cerrar (Esc)"><X size={20} /></button>
+                  <button type="button" onClick={handleClosePreview} className="modal-close-btn btn-interactive" title="Cerrar (Esc)"><X size={16} /></button>
                 </div>
               </div>
 
@@ -2477,7 +2477,6 @@ const styles = {
   grid2Col: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" },
   inputWithIcon: { position: "relative", width: "100%" },
   innerIcon: { position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#64748b" },
-  btnCancelEdit: { padding: "4px 8px", backgroundColor: "transparent", border: "1px solid #f43f5e", color: "#f43f5e", borderRadius: "6px", cursor: "pointer" },
   guestAlert: { backgroundColor: "#1e1b4b", padding: "20px", borderRadius: "12px", textAlign: "center", color: "#e0e7ff", border: "1px solid #312e81" },
 
   recordBadge: { fontSize: "12px", backgroundColor: "#0d9488", color: "#fff", padding: "2px 8px", borderRadius: "12px", fontWeight: "normal" },

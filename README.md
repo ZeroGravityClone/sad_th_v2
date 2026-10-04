@@ -250,6 +250,8 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
 ## 9. Guía de uso
 
+> **Cierre de modales:** todos los modales (nuevo/modificar expediente, diálogo de confirmación, editar documento, visor de archivos y *Expediente Laboral*) usan ahora el mismo botón **X circular de vidrio traslúcido** (fondo `rgba(255, 255, 255, 0.06)`, borde tenue y hover iluminado con halo cian), en lugar del antiguo cuadro rojo.
+
 ### 9.1 Iniciar sesión
 
 1. Abre la aplicación y introduce usuario y contraseña.
