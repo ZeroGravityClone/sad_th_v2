@@ -136,8 +136,8 @@ const globalCss = `
   .stats-row { transition: background-color 0.2s ease; }
   .stats-row:hover { background-color: rgba(0, 82, 204, 0.16); }
   .stats-row:hover .stats-bar { filter: brightness(1.35) saturate(1.25); box-shadow: 0 0 10px rgba(56, 189, 248, 0.55); }
-  .stats-tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 20; padding: 5px 9px; border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 6px; background-color: rgba(2, 6, 23, 0.96); color: #ffffff; font-size: 11.5px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translateY(4px); transition: opacity 0.18s ease, transform 0.18s ease; pointer-events: none; }
-  .stats-row:hover .stats-tip { opacity: 1; transform: translateY(0); }
+  .stats-tip { position: absolute; left: 0; top: 50%; z-index: 20; padding: 5px 9px; border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 6px; background-color: rgba(2, 6, 23, 0.96); color: #ffffff; font-size: 11.5px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translateY(calc(-50% + 4px)); transition: opacity 0.18s ease, transform 0.18s ease; pointer-events: none; }
+  .stats-row:hover .stats-tip { opacity: 1; transform: translateY(-50%); }
 
   @keyframes selectPop { from { opacity: 0.4; transform: scale(0.97); } to { opacity: 1; transform: none; } }
   .visor-item[data-selected="true"] { animation: selectPop 0.3s ease both; }
@@ -2126,12 +2126,11 @@ function App() {
                 ) : (
                   <>
                     <div style={{display: "flex", justifyContent: "center"}}>
-                      <div className="tab-enter" style={{display: "flex", alignItems: "center", gap: "16px", backgroundColor: "var(--bg-app)", border: "1px dashed var(--border-color)", borderRadius: "12px", padding: "16px 30px"}}>
+                      <div className="tab-enter" style={{display: "flex", alignItems: "center", gap: "18px", backgroundColor: "var(--bg-app)", border: "1px dashed var(--border-color)", borderRadius: "12px", padding: "16px 30px"}}>
                         <Database size={30} color="#0d9488" />
-                        <div style={{textAlign: "left"}}>
-                          <span style={{display: "block", fontSize: "30px", fontWeight: 800, lineHeight: 1.1, color: "var(--text-main)"}}>{statsData.total}</span>
-                          <span style={{fontSize: "11px", fontWeight: "bold", letterSpacing: "0.6px", textTransform: "uppercase", color: "var(--text-sub)"}}>Expedientes almacenados en la base de datos</span>
-                        </div>
+                        <span style={{fontSize: "34px", fontWeight: 800, lineHeight: 1, color: "var(--text-main)"}}>{statsData.total}</span>
+                        <span style={{width: "1px", height: "36px", backgroundColor: "var(--border-color)"}} />
+                        <span style={{fontSize: "11px", fontWeight: "bold", letterSpacing: "0.6px", textTransform: "uppercase", color: "var(--text-sub)", lineHeight: 1.6, maxWidth: "260px"}}>Expedientes almacenados en la base de datos</span>
                       </div>
                     </div>
 

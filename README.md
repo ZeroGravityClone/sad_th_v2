@@ -377,13 +377,13 @@ Desde **Acciones (⋮) → Análisis** (🧠) de cada fila de la Bóveda Digital
 ### 9.6 Pestaña *Estadísticas*
 
 - La pestaña se compone de **un contador total y dos tablas de gráficos de barras**; se eliminaron las ruedas gráficas (donuts) y la leyenda de conteos suelta.
-- **Conteo total**: tarjeta centrada con el icono de base de datos y la cifra grande de **expedientes almacenados en la base de datos**.
+- **Conteo total**: tarjeta centrada en disposición **horizontal compacta**: icono de base de datos, cifra grande, **filete vertical** y a su lado la etiqueta en mayúsculas (el valor ya no se apila encima del texto).
 - Las dos tablas comparten tres columnas: **Categoría**, **Distribución** (barra horizontal proporcional al estatus más numeroso, con mínimo visible) y **Expedientes** (conteo absoluto y porcentaje sobre el total).
 - Las barras usan el **degradado global del sistema**, del azul institucional `#0052cc` al verde teal `#0d9488`, en ambas tablas.
 - **Demografía Laboral**: lista **todos** los estatus (`ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, `SEGURO SOCIAL`, **`FALLECIDO`**, `SIN ESTADO`) con su traducción (Activos, Vacaciones, Egresados, Jubilados, Seguro Social, Fallecidos, Sin estado); **Fallecidos aparece siempre como fila**, aunque su conteo sea 0, y cualquier estatus no catalogado se añade al final.
 - **Estado Físico del Archivo**: `Completos`, `Pendientes` y `Críticos`, siempre visibles con la misma paleta azul-verde global.
 - **Animaciones de entrada**: al entrar en la pestaña, la tarjeta del contador y las dos tablas aparecen con un desplazamiento ascendente escalonado (0 / 120 / 240 ms) y cada barra crece desde la izquierda (`scaleX`) con un retardo de 70 ms por fila, en cascada.
-- **Hover**: al pasar el ratón sobre una fila se resalta el fondo en azul institucional, la barra se ilumina con brillo y resplandor cian, y aparece una etiqueta flotante sobre la barra con *categoría, valor y porcentaje* (la misma información que mostraban los antiguos donuts al pasar el cursor).
+- **Hover**: al pasar el ratón sobre una fila se resalta el fondo en azul institucional, la barra se ilumina con brillo y resplandor cian, y aparece una etiqueta flotante con *categoría, valor y porcentaje* (la misma información que mostraban los antiguos donuts al pasar el cursor); la etiqueta se centra **dentro de la propia fila**, de modo que nunca tapa la fila de arriba.
 - Los datos se recargan desde D1 automáticamente al entrar en la pestaña; si aún no hay registros se muestra un indicador de carga.
 
 ### 9.7 Pestaña *Configuración* (solo ADMIN)
