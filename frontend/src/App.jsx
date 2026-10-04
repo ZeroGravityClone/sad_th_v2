@@ -1928,7 +1928,7 @@ function App() {
                                     )}
                                   </div>
                                   <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end"}}>
-                                    <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-icon" title="Descargas del expediente: Ficha, PDF y Carpeta .ZIP" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
+                                    <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-icon" style={{display: "none"}} title="Descargas del expediente: Ficha, PDF y Carpeta .ZIP" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
                                       <FileDown size={14} color="#f87171" />
                                     </button>
                                     {user?.role === "ADMIN" && (

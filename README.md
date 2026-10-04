@@ -294,21 +294,21 @@ La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción supe
 | **Cargo & Contacto** | Cargo en `#cbd5e1` (13 px) y correo en `#94a3b8` (12 px) |
 | **Estatus Laboral** | Píldora con punto indicador `• ESTADO` y tono por estatus: `ACTIVO`, `VACACIONES` y `EGRESADO` en cian (fondo `rgba(14, 165, 233, 0.12)`, borde `rgba(14, 165, 233, 0.3)`, texto `#38bdf8`); `JUBILADO` en ámbar (fondo `rgba(245, 158, 11, 0.12)`, borde `rgba(245, 158, 11, 0.3)`, texto `#fbbf24`); el resto de estatus hereda el tono cian |
 | **Auditoría Documental IA** | Píldora de contorno 1 px estandarizado: **✓ COMPLETO** verde (borde `rgba(16, 185, 129, 0.4)`, fondo `rgba(16, 185, 129, 0.1)`, texto `#34d399`), **◷ PENDIENTE** ámbar (`rgba(245, 158, 11, 0.4)` / `0.1`, `#fbbf24`) y **! CRÍTICO** rojo (`rgba(239, 68, 68, 0.4)` / `0.1`, `#f87171`). Junto a ella, el chip **Nota** abre al pasar el cursor un recuadro flotante con el texto completo de la observación del expediente (se cierra al salir, con `Esc` o al desplazar la tabla) |
-| **Acciones** | Columna estrecha (110 px) con los cinco accesos como **botones de solo icono** en dos filas compactas (ver tabla siguiente) |
+| **Acciones** | Columna estrecha (110 px) con los accesos como **botones de solo icono** en dos filas compactas (ver tabla siguiente) |
 
-**Acciones de cada fila.** Los cinco accesos son **botones de solo icono** (patrón Glassmorphism `btn-glass-icon`: padding 6 px, fondo blanco al 5 %, borde translúcido al 10 %, texto `#cbd5e1`, hover teal `rgba(13, 148, 136, 0.2)` con borde `rgba(13, 148, 136, 0.5)` y texto blanco), de modo que la columna de acciones queda estrecha y el resto de columnas ganan espacio horizontal. Se agrupan en **dos filas compactas** alineadas a la derecha: la superior con 📎 **Archivos** e 🧠 **Análisis**; la inferior con ⬇ **Descargas**, ✎ **Editar** y 🗑 **Eliminar**. Cada botón conserva su `title` (tooltip) y solo el icono lleva tinte: Archivos cielo `#38bdf8`, Análisis índigo `#818cf8`, Descargas rojo `#f87171`, Ficha menta `#34d399`, Carpeta .ZIP turquesa `#2dd4bf`, editar `#38bdf8` y eliminar `#f87171`. Mientras dura una auditoría, el icono de **Análisis** se sustituye por un indicador giratorio.
+**Acciones de cada fila.** Los accesos son **botones de solo icono** (patrón Glassmorphism `btn-glass-icon`: padding 6 px, fondo blanco al 5 %, borde translúcido al 10 %, texto `#cbd5e1`, hover teal `rgba(13, 148, 136, 0.2)` con borde `rgba(13, 148, 136, 0.5)` y texto blanco), de modo que la columna de acciones queda estrecha y el resto de columnas ganan espacio horizontal. Se agrupan en **dos filas compactas** alineadas a la derecha: la superior con 📎 **Archivos** e 🧠 **Análisis**; la inferior con ✎ **Editar** y 🗑 **Eliminar**. Cada botón conserva su `title` (tooltip) y solo el icono lleva tinte: Archivos cielo `#38bdf8`, Análisis índigo `#818cf8`, Descargas rojo `#f87171`, Ficha menta `#34d399`, Carpeta .ZIP turquesa `#2dd4bf`, editar `#38bdf8` y eliminar `#f87171`. Mientras dura una auditoría, el icono de **Análisis** se sustituye por un indicador giratorio.
 
 | Botón | Función |
 | --- | --- |
 | **📎 Archivos** | Abre el modal de documentos escaneados (ver 9.3) |
 | **🧠 Análisis** | Ejecuta la auditoría documental con IA (ver 9.4); muestra el spinner únicamente en la fila en curso (solo ADMIN) |
-| **⬇ Descargas** | Menú desplegable que agrupa **Ficha**, **PDF** y **Carpeta Completa (.ZIP)** con sus funciones intactas; se cierra con `Esc`, al pulsar fuera o al desplazar |
+| **⬇ Descargas** | **Oculto temporalmente** en la tabla (no se elimina su función: el estado, `toggleDownloadMenu`, el menú flotante y sus handlers siguen intactos en el código y se reactiva quitando el `display: none` del botón). Su menú agrupa **Ficha**, **PDF** y **Carpeta Completa (.ZIP)**; se cierra con `Esc`, al pulsar fuera o al desplazar |
 | **✎ Lápiz** | Abre el modal **Modificar Expediente: [Nombre]** con los datos del trabajador precargados (solo ADMIN) |
 | **🗑 Papelera** | Elimina el expediente tras el diálogo de confirmación (solo ADMIN) |
 
 Usa el campo de búsqueda central para filtrar por nombre o cédula en tiempo real; el contador **Registros** del título y el estado vacío (*Sin expedientes en la bóveda*) siguen al resultado.
 
-**Carpeta Completa (.ZIP) — Dossier Digital.** La opción **Carpeta Completa (.ZIP)** del menú **Descargas** (y el botón **Descargar Carpeta Completa (.ZIP)** del Visor, ver 9.5) empaqueta en un solo archivo comprimido:
+**Carpeta Completa (.ZIP) — Dossier Digital.** La opción **Carpeta Completa (.ZIP)** del menú **Descargas** (botón de la tabla oculto temporalmente; su implementación permanece íntegra y mientras tanto la descarga está disponible desde el botón **Descargar Carpeta Completa (.ZIP)** del Visor, ver 9.5) empaqueta en un solo archivo comprimido:
 
 ```
 Expediente_V-12456789.zip
