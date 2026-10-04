@@ -125,7 +125,7 @@ La interfaz se organiza en **pestañas** visibles en la barra superior tras inic
 
 | Pestaña | `id` | Descripción | Visibilidad |
 | --- | --- | --- | --- |
-| **Digitalización** | `archive` | Alta y edición de expedientes + *Bóveda Digital* con búsqueda, filtros rápidos por estatus documental, descarga de carpeta .ZIP y exportaciones | ADMIN y GUEST |
+| **Digitalización** | `archive` | Alta y edición de expedientes + *Bóveda Digital* en tabla de alta densidad (búsqueda, filtros rápidos por estatus documental, menú **Descargas** con Ficha / PDF / .ZIP) | ADMIN y GUEST |
 | **Visor de Documentos** | `pdf_scans` | Selector de expedientes con sus documentos, visor con zoom y descarga de carpeta .ZIP | ADMIN y GUEST |
 | **Estadísticas** | `stats` | 2 gráficos circulares ampliados (demografía laboral y estado documental) | ADMIN y GUEST |
 | **Configuración** | `settings` | Centro de Administración: respaldo SQL/JSON, healthcheck D1/B2 y directorio de usuarios con permisos en línea | Solo ADMIN |
@@ -288,23 +288,32 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 | **Expedientes Pendientes** | ámbar 12 % / 30 % / `#fbbf24` | `[DOCS: PENDIENTE]` — faltan documentos por digitalizar |
 | **Expedientes Completos** | verde 12 % / 30 % / `#34d399` | `[DOCS: COMPLETO]` — dossier completo |
 
-La píldora activa se muestra a opacidad completa con una sombra sutil y las inactivas al 72 %; los tonos coinciden con los de las tarjetas y con el donut de *Estado Físico del Archivo*. El contador de **Registros** del encabezado y el estado vacío (*Sin expedientes en este filtro*) siguen al filtro activo.
+La píldora activa se muestra a opacidad completa con una sombra sutil y las inactivas al 72 %; los tonos coinciden con los de la columna *Auditoría Documental IA* y con el donut de *Estado Físico del Archivo*. El contador de **Registros** del encabezado y el estado vacío (*Sin expedientes en este filtro*) siguen al filtro activo.
+
+**Tabla institucional de alta densidad.** El antiguo feed de tarjetas verticales se reemplazó por una tabla dentro de un contenedor Glassmorphism (`rgba(15, 23, 42, 0.75)`, `backdrop-filter: blur(12px)`, radio 12 px, borde `rgba(255, 255, 255, 0.1)`) con altura máxima de **560 px**, scroll vertical suave y **cabecera pegajosa** (`position: sticky`, `top: 0`) que mantiene los títulos visibles al desplazarse. Las filas se resaltan suavemente al pasar el cursor.
+
+| Columna | Contenido |
+| --- | --- |
+| **Trabajador** | Nombre completo en blanco `#ffffff` (14 px, bold) y, debajo, la cédula en cian institucional `#38bdf8` (12 px) |
+| **Cargo & Contacto** | Cargo en `#cbd5e1` (13 px) y correo en `#94a3b8` (12 px) |
+| **Estatus Laboral** | Badge compacto en píldora con el color institucional del estatus (`ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, …) sobre fondo traslúcido al 15 % |
+| **Auditoría Documental IA** | Semáforo en píldora: `COMPLETO` verde suave (`rgba(16, 185, 129, 0.15)` / `#34d399`), `PENDIENTE` amarillo (`rgba(245, 158, 11, 0.15)` / `#fbbf24`), `CRÍTICO` rojo (`rgba(239, 68, 68, 0.15)` / `#f87171`); debajo, la observación en línea corta con `text-overflow: ellipsis` y ancho máximo de 180 px (el texto completo se ve al pasar el cursor) |
+| **Acciones** | Botones de la fila (ver tabla siguiente) |
+
+**Acciones de cada fila.** Todos los botones comparten el patrón Glassmorphism unificado (fondo blanco al 5 %, borde translúcido al 10 %, texto `#cbd5e1`, hover teal `rgba(13, 148, 136, 0.2)` con borde `rgba(13, 148, 136, 0.5)` y texto blanco); solo el icono conserva su tinte: Archivos cielo `#38bdf8`, IA índigo `#818cf8`, Descargas rojo `#f87171`, Ficha menta `#34d399`, Carpeta .ZIP turquesa `#2dd4bf`, editar `#38bdf8` y eliminar `#f87171`.
 
 | Botón | Función |
 | --- | --- |
-| **⟳ (icono)** | **Sincronizar**: recarga la lista desde el servidor; ahora es un cuadro pequeño con el símbolo de refresco |
-| **Carpeta .ZIP** | Descarga la **Carpeta Completa** del expediente (ver más abajo) |
-| **Ficha** | Imprime la ficha del trabajador con formato institucional |
-| **PDF** | Descarga la misma ficha en formato PDF |
-| **Auditar con IA** | Ejecuta la auditoría IA (ver 9.4) |
+| **⟳ (icono)** | **Sincronizar** (cabecera de la Bóveda): recarga la lista desde el servidor; cuadro pequeño con el símbolo de refresco |
 | **Archivos** | Abre el modal de documentos escaneados (ver 9.3) |
-| **Lápiz / Papelera** | Edita o elimina el expediente |
-
-**Estilo unificado.** Todos los botones de la tarjeta comparten el mismo patrón Glassmorphism (fondo blanco al 5 %, borde translúcido al 10 %, texto `#cbd5e1`) y solo su icono conserva un tinte suave para distinguirlos: Archivos cielo `#38bdf8`, Ficha menta `#34d399`, PDF rojo `#f87171`, Carpeta .ZIP turquesa `#2dd4bf`, IA índigo `#818cf8`. Al pasar el cursor el botón se tiñe de teal institucional (`rgba(13, 148, 136, 0.2)`). El cuadro **⟳ Sincronizar**, los iconos de **Lápiz / Papelera** y el botón **Descargar Carpeta Completa (.ZIP)** del Visor usan exactamente el mismo patrón.
+| **Auditar con IA** | Ejecuta la auditoría IA (ver 9.4); muestra *Auditando…* únicamente en la fila en curso (solo ADMIN) |
+| **Descargas ⌄** | Menú desplegable que agrupa **Ficha**, **PDF** y **Carpeta Completa (.ZIP)** con sus funciones intactas; se cierra con `Esc`, al pulsar fuera o al desplazar |
+| **✎ Lápiz** | Carga el expediente en el formulario *Ingreso de Carpeta* de la izquierda para editarlo (solo ADMIN) |
+| **🗑 Papelera** | Elimina el expediente tras el diálogo de confirmación (solo ADMIN) |
 
 Usa el campo de búsqueda para filtrar por nombre, cédula o cargo. La búsqueda y los píldoras se combinan (primero busca, luego filtra por estatus documental).
 
-**Carpeta Completa (.ZIP) — Dossier Digital.** El botón **Carpeta .ZIP** de la tarjeta (y el botón **Descargar Carpeta Completa (.ZIP)** del Visor, ver 9.5) empaqueta en un solo archivo comprimido:
+**Carpeta Completa (.ZIP) — Dossier Digital.** La opción **Carpeta Completa (.ZIP)** del menú **Descargas** (y el botón **Descargar Carpeta Completa (.ZIP)** del Visor, ver 9.5) empaqueta en un solo archivo comprimido:
 
 ```
 Expediente_V-12456789.zip
@@ -369,7 +378,7 @@ Desde el botón **Auditar con IA** de la Bóveda Digital (solo visible para **AD
 - La pestaña se compone **solo por los dos gráficos circulares**: ya no hay tarjetas de indicadores (KPI) arriba; los conteos por estatus se leen sobre el propio gráfico (pasa el cursor por cada porción para ver *etiqueta, valor y porcentaje*, y el centro muestra siempre el total).
 - Los donuts son **grandes** (hasta 340 px de diámetro, antes 170 px), con el total en el centro a mayor tamaño y leyenda ampliada; si la ventana es estrecha los dos gráficos se apilan en columna en lugar de comprimirse.
 - **Demografía Laboral**: paleta institucional armonizada — Activos `#0ea5e9` (cian), Vacaciones `#0d9488` (teal), Egresados `#6366f1` (índigo), Jubilados `#64748b` (pizarra), Seguro Social `#0369a1` (azul profundo), Fallecidos `#94a3b8` y Sin estado `#475569`. El gráfico muestra **todos** los estatus presentes en la base (`ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, `SEGURO SOCIAL`, `FALLECIDO`, `SIN ESTADO`) y el total en el centro., `SEGURO SOCIAL`, `FALLECIDO`), cada uno con su color, de modo que la suma coincide siempre con el total de expedientes.
-- **Estado Físico del Archivo**: `Completos` (verde), `Pendientes` (ámbar) y `Críticos` (rojo), usando los mismos colores que las tarjetas de la Bóveda Digital.
+- **Estado Físico del Archivo**: `Completos` (verde), `Pendientes` (ámbar) y `Críticos` (rojo), usando los mismos colores que la columna *Auditoría Documental IA* de la Bóveda Digital.
 - Los datos se recargan desde D1 automáticamente al entrar en la pestaña; si aún no hay registros se muestra un indicador de carga.
 
 ### 9.7 Pestaña *Configuración* (solo ADMIN)
