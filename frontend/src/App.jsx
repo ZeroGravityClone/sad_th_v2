@@ -126,15 +126,27 @@ const globalCss = `
   }
   .preview-zoom-btn:hover { background-color: rgba(147, 197, 253, 0.2); color: #fff; }
   .preview-stage::-webkit-scrollbar { width: 10px; height: 10px; }
+
+  @keyframes statsFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes statsBarGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  .stats-fade { animation: statsFadeUp 0.5s ease both; }
+  .stats-bar-cell { position: relative; }
+  .stats-bar { transform-origin: left center; animation: statsBarGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; transition: filter 0.2s ease, box-shadow 0.2s ease; cursor: pointer; }
+  .stats-row { transition: background-color 0.2s ease; }
+  .stats-row:hover { background-color: rgba(0, 82, 204, 0.16); }
+  .stats-row:hover .stats-bar { filter: brightness(1.35) saturate(1.25); box-shadow: 0 0 10px rgba(56, 189, 248, 0.55); }
+  .stats-tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 20; padding: 5px 9px; border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 6px; background-color: rgba(2, 6, 23, 0.96); color: #ffffff; font-size: 11.5px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translateY(4px); transition: opacity 0.18s ease, transform 0.18s ease; pointer-events: none; }
+  .stats-row:hover .stats-tip { opacity: 1; transform: translateY(0); }
 `;
 
-const BarChartTable = ({ title, rows }) => {
+const BarChartTable = ({ title, rows, delay }) => {
   const total = rows.reduce((acc, row) => acc + row.value, 0);
   const max = Math.max(1, ...rows.map((row) => row.value));
   const headerCell = { fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--text-sub)", borderBottom: "1px solid var(--border-color)", paddingBottom: "8px" };
 
   return (
-    <div style={{ flex: "1 1 440px", minWidth: 0, backgroundColor: "var(--bg-app)", padding: "24px 22px", borderRadius: "12px", border: "1px dashed var(--border-color)" }}>
+    <div className="stats-fade" style={{ flex: "1 1 440px", minWidth: 0, backgroundColor: "var(--bg-app)", padding: "24px 22px", borderRadius: "12px", border: "1px dashed var(--border-color)", animationDelay: `${delay || 0}ms` }}>
       <h4 style={{ margin: "0 0 14px", color: "var(--text-main)", fontSize: "17px" }}>{title}</h4>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
@@ -145,20 +157,24 @@ const BarChartTable = ({ title, rows }) => {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.label}>
-              <td style={{ padding: "10px 10px 10px 0", fontSize: "13px", color: "var(--text-main)", whiteSpace: "nowrap", borderBottom: "1px solid var(--border-color)" }}>{row.label}</td>
-              <td style={{ padding: "10px 0", borderBottom: "1px solid var(--border-color)" }}>
-                <div style={{ height: "14px", borderRadius: "7px", backgroundColor: "rgba(148, 163, 184, 0.2)", overflow: "hidden", minWidth: "70px" }}>
-                  <div style={{ height: "100%", width: `${row.value === 0 ? 0 : Math.max(4, (row.value / max) * 100)}%`, borderRadius: "7px", background: "linear-gradient(90deg, #0052cc 0%, #0d9488 100%)", transition: "width 0.6s ease" }} />
-                </div>
-              </td>
-              <td style={{ padding: "10px 0 10px 10px", textAlign: "right", fontSize: "13px", fontWeight: "700", color: "var(--text-main)", whiteSpace: "nowrap", borderBottom: "1px solid var(--border-color)" }}>
-                {row.value}
-                <span style={{ display: "block", fontSize: "11px", fontWeight: "400", color: "var(--text-sub)" }}>{total > 0 ? Math.round((row.value / total) * 100) : 0} %</span>
-              </td>
-            </tr>
-          ))}
+          {rows.map((row, index) => {
+            const pct = total > 0 ? Math.round((row.value / total) * 100) : 0;
+            return (
+              <tr key={row.label} className="stats-row">
+                <td style={{ padding: "10px 10px 10px 0", fontSize: "13px", color: "var(--text-main)", whiteSpace: "nowrap", borderBottom: "1px solid var(--border-color)" }}>{row.label}</td>
+                <td className="stats-bar-cell" style={{ padding: "10px 0", borderBottom: "1px solid var(--border-color)" }}>
+                  <div style={{ height: "14px", borderRadius: "7px", backgroundColor: "rgba(148, 163, 184, 0.2)", minWidth: "70px" }}>
+                    <div className="stats-bar" style={{ height: "100%", width: `${row.value === 0 ? 0 : Math.max(4, (row.value / max) * 100)}%`, borderRadius: "7px", background: "linear-gradient(90deg, #0052cc 0%, #0d9488 100%)", animationDelay: `${index * 70}ms` }} />
+                  </div>
+                  <span className="stats-tip">{row.label}: {row.value} ({pct}%)</span>
+                </td>
+                <td style={{ padding: "10px 0 10px 10px", textAlign: "right", fontSize: "13px", fontWeight: "700", color: "var(--text-main)", whiteSpace: "nowrap", borderBottom: "1px solid var(--border-color)" }}>
+                  {row.value}
+                  <span style={{ display: "block", fontSize: "11px", fontWeight: "400", color: "var(--text-sub)" }}>{pct} %</span>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -1852,11 +1868,11 @@ function App() {
                                   <div style={{fontSize: "12px", color: "#94a3b8"}}>{w.email || "Sin correo registrado"}</div>
                                 </div>
                                 <div style={{minWidth: 0}}>
-                                  <span title={`Estatus: ${status}`} style={{display: "inline-flex", alignItems: "center", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: statusTone.color, backgroundColor: statusTone.bg, border: `1px solid ${statusTone.border}`, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>• {status}</span>
+                                  <span title={`Estatus: ${status}`} style={{display: "inline-flex", alignItems: "center", boxSizing: "border-box", height: "22px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: statusTone.color, backgroundColor: statusTone.bg, border: `1px solid ${statusTone.border}`, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>• {status}</span>
                                 </div>
                                 <div style={{minWidth: 0, display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap"}}>
-                                  <span title={`Auditoría: ${badge.label}`} style={{display: "inline-flex", alignItems: "center", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: badge.color, backgroundColor: badge.bg, border: `1px solid ${badge.border}`}}>{badge.mark} {badge.label}</span>
-                                  <button type="button" className="vault-note" title="Ver nota del expediente" onMouseEnter={(e) => openNoteTip(w, notes, e)} onMouseLeave={scheduleNoteClose} style={{display: "inline-flex", alignItems: "center", gap: "5px", padding: "3px 8px", fontSize: "11px", fontWeight: "600", color: "#94a3b8", backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "6px", cursor: "pointer"}}>
+                                  <span title={`Auditoría: ${badge.label}`} style={{display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: "22px", minWidth: "104px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: badge.color, backgroundColor: badge.bg, border: `1px solid ${badge.border}`}}>{badge.mark} {badge.label}</span>
+                                  <button type="button" className="vault-note" title="Ver nota del expediente" onMouseEnter={(e) => openNoteTip(w, notes, e)} onMouseLeave={scheduleNoteClose} style={{display: "inline-flex", alignItems: "center", boxSizing: "border-box", height: "22px", gap: "5px", padding: "0 9px", lineHeight: "1", fontSize: "11px", fontWeight: "600", color: "#94a3b8", backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "999px", cursor: "pointer"}}>
                                     <FileText size={11} color="#64748b" /> Nota
                                   </button>
                                 </div>
@@ -2075,7 +2091,7 @@ function App() {
                 ) : (
                   <>
                     <div style={{display: "flex", justifyContent: "center"}}>
-                      <div style={{display: "flex", alignItems: "center", gap: "16px", backgroundColor: "var(--bg-app)", border: "1px dashed var(--border-color)", borderRadius: "12px", padding: "16px 30px"}}>
+                      <div className="stats-fade" style={{display: "flex", alignItems: "center", gap: "16px", backgroundColor: "var(--bg-app)", border: "1px dashed var(--border-color)", borderRadius: "12px", padding: "16px 30px"}}>
                         <Database size={30} color="#0d9488" />
                         <div style={{textAlign: "left"}}>
                           <span style={{display: "block", fontSize: "30px", fontWeight: 800, lineHeight: 1.1, color: "var(--text-main)"}}>{statsData.total}</span>
@@ -2085,8 +2101,8 @@ function App() {
                     </div>
 
                     <div style={{display: "flex", flexWrap: "wrap", gap: "20px", width: "100%"}}>
-                      <BarChartTable title="Demografía Laboral" rows={barLaboral} />
-                      <BarChartTable title="Estado Físico del Archivo" rows={barDocumental} />
+                      <BarChartTable title="Demografía Laboral" rows={barLaboral} delay={120} />
+                      <BarChartTable title="Estado Físico del Archivo" rows={barDocumental} delay={240} />
                     </div>
                   </>
                 )}
