@@ -7,7 +7,7 @@ import {
   Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
   PieChart, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2,
-  Database, HardDrive, UserPlus, ChevronDown
+  Database, HardDrive, UserPlus, ChevronDown, Home, HelpCircle
 } from "lucide-react";
 import jsPDF from "jspdf";
 import { zipSync } from "fflate";
@@ -99,6 +99,9 @@ const globalCss = `
 
   .vault-note { transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; }
   .vault-note:hover { color: #e2e8f0; border-color: rgba(255, 255, 255, 0.25); background-color: rgba(255, 255, 255, 0.08); }
+
+  .rail-item { transition: all 0.2s ease; }
+  .rail-item:hover { background-color: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.16); color: #e2e8f0; }
 
   .panel-expand { animation: fadeInScale 0.18s ease-out forwards; }
 
@@ -282,12 +285,24 @@ const getDocBucket = (medicalHistory) => {
 const VAULT_COLUMNS = "minmax(0, 1.7fr) minmax(0, 1.9fr) minmax(0, 1.05fr) minmax(0, 1.5fr) minmax(0, 250px)";
 
 const DOC_BADGE = {
-  COMPLETO: { label: "COMPLETO", dot: "#34d399", Icon: CheckCircle },
-  PENDIENTE: { label: "PENDIENTE", dot: "#fbbf24", Icon: Clock },
-  CRITICO: { label: "CRÍTICO", dot: "#f87171", Icon: ShieldAlert },
+  COMPLETO: { label: "COMPLETO", mark: "✓", color: "#34d399", bg: "rgba(16, 185, 129, 0.1)", border: "rgba(16, 185, 129, 0.4)" },
+  PENDIENTE: { label: "PENDIENTE", mark: "◷", color: "#fbbf24", bg: "rgba(245, 158, 11, 0.1)", border: "rgba(245, 158, 11, 0.4)" },
+  CRITICO: { label: "CRÍTICO", mark: "!", color: "#f87171", bg: "rgba(239, 68, 68, 0.1)", border: "rgba(239, 68, 68, 0.4)" },
 };
 
 const getDocBadge = (docStatus) => DOC_BADGE[docStatus] || DOC_BADGE.PENDIENTE;
+
+const STATUS_SKY = { color: "#38bdf8", bg: "rgba(14, 165, 233, 0.12)", border: "rgba(14, 165, 233, 0.3)" };
+const STATUS_AMBER = { color: "#fbbf24", bg: "rgba(245, 158, 11, 0.12)", border: "rgba(245, 158, 11, 0.3)" };
+
+const STATUS_TONE = {
+  ACTIVO: STATUS_SKY,
+  VACACIONES: STATUS_SKY,
+  EGRESADO: STATUS_SKY,
+  JUBILADO: STATUS_AMBER,
+};
+
+const getStatusTone = (status) => STATUS_TONE[status] || STATUS_SKY;
 
 const SYS_STATUS_META = {
   on: { label: "Conectado", color: "#34d399", bg: "rgba(16, 185, 129, 0.12)", border: "rgba(16, 185, 129, 0.3)" },
@@ -1459,7 +1474,7 @@ function App() {
         zIndex: -1, pointerEvents: "none"
       }} />
 
-      <div style={styles.appContainer} className={theme === "light" ? "theme-light" : ""}>
+      <div style={{...styles.appContainer, paddingLeft: user ? "78px" : "20px"}} className={theme === "light" ? "theme-light" : ""}>
         
         {/* === SATEFUL TOAST NOTIFICATION === */}
         {toast.isOpen && (
@@ -1706,6 +1721,28 @@ function App() {
           </div>
         )}
 
+        {user && (() => {
+          const railItems = [
+            { key: "home", label: "Inicio", icon: <Home size={17} />, action: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
+            { key: "archive", label: "Archivo", icon: <FolderArchive size={17} />, action: () => setActiveTab("archive") },
+            { key: "upload", label: "Subir", icon: <Upload size={17} />, action: () => { setActiveTab("archive"); if (user?.role === "ADMIN" && !isAutoRegistering) { setTimeout(() => { if (autoRegisterInputRef.current) autoRegisterInputRef.current.click(); }, 80); } } },
+            { key: "edit", label: "Editar", icon: <Edit size={17} />, action: () => setActiveTab("archive") },
+            { key: "users", label: "Usuarios", icon: <Users size={17} />, action: () => { if (user?.role === "ADMIN") setActiveTab("settings"); else showToast("Acceso restringido: solo administradores pueden gestionar usuarios.", "info"); } },
+            { key: "help", label: "Ayuda", icon: <HelpCircle size={17} />, action: () => showToast("Ayuda: consulte el manual de usuario de SAD-TH v2 o contacte al administrador del sistema.", "info") },
+            { key: "logout", label: "Salir", icon: <LogOut size={17} />, action: handleLogout },
+          ];
+          return (
+            <aside style={styles.sideRail} aria-label="Accesos rápidos">
+              {railItems.map((item) => (
+                <button key={item.key} type="button" onClick={item.action} className="rail-item" style={styles.railItem} title={item.label}>
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </aside>
+          );
+        })()}
+
         {!user ? (
           // === LOGIN ===
           <div style={{
@@ -1845,10 +1882,8 @@ function App() {
             {activeTab === "archive" && (
               <div style={{display: "flex", flexDirection: "column", gap: "14px", width: "100%"}}>
                 <div style={styles.vaultToolbar}>
-                  <div style={{display: "flex", alignItems: "center", gap: "10px", flexShrink: 0}}>
-                    <h3 style={{margin: 0, fontSize: "16px"}}>Bóveda Digital</h3>
-                    {recordsLoaded && <span style={styles.recordBadge}>{filteredWorkersList.length} Registros</span>}
-                    <button onClick={fetchWorkers} style={{width: "36px", height: "36px", flexShrink: 0, padding: 0, borderRadius: "6px"}} className="btn-interactive btn-glass btn-glass-icon" title="Sincronizar expedientes" aria-label="Sincronizar expedientes"><RefreshCw size={16} color="#38bdf8" /></button>
+                  <div style={{display: "flex", alignItems: "center", flexShrink: 0}}>
+                    <h3 style={{margin: 0, fontSize: "18px", fontWeight: 700, color: "#ffffff", whiteSpace: "nowrap"}}>Bóveda Digital{recordsLoaded ? ` (${filteredWorkersList.length} Registros)` : ""}</h3>
                   </div>
                   {recordsLoaded && (
                     <div style={{flex: 1, display: "flex", justifyContent: "center", minWidth: "220px"}}>
@@ -1888,7 +1923,7 @@ function App() {
                             else if (partialMatch) { status = partialMatch[1]; docSt = "PENDIENTE"; notes = partialMatch[2]; }
 
                             const badge = getDocBadge(docSt);
-                            const BadgeIcon = badge.Icon;
+                            const statusTone = getStatusTone(status);
 
                             return (
                               <div key={w.id} className="vault-row" style={styles.vaultRow}>
@@ -1901,34 +1936,34 @@ function App() {
                                   <div style={{fontSize: "12px", color: "#94a3b8"}}>{w.email || "Sin correo registrado"}</div>
                                 </div>
                                 <div style={{minWidth: 0}}>
-                                  <span title={`Estatus: ${status}`} style={{display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: "#cbd5e1", backgroundColor: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.14)", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
-                                    <span style={{width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "#38bdf8", flexShrink: 0}} /> {status}
-                                  </span>
+                                  <span title={`Estatus: ${status}`} style={{display: "inline-flex", alignItems: "center", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: statusTone.color, backgroundColor: statusTone.bg, border: `1px solid ${statusTone.border}`, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>• {status}</span>
                                 </div>
                                 <div style={{minWidth: 0, display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap"}}>
-                                  <span title={`Auditoría: ${badge.label}`} style={{display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: "#cbd5e1", backgroundColor: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.14)"}}>
-                                    <BadgeIcon size={12} color={badge.dot} /> {badge.label}
-                                  </span>
+                                  <span title={`Auditoría: ${badge.label}`} style={{display: "inline-flex", alignItems: "center", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: badge.color, backgroundColor: badge.bg, border: `1px solid ${badge.border}`}}>{badge.mark} {badge.label}</span>
                                   <button type="button" className="vault-note" title="Ver nota del expediente" onMouseEnter={(e) => openNoteTip(w, notes, e)} onMouseLeave={scheduleNoteClose} style={{display: "inline-flex", alignItems: "center", gap: "5px", padding: "3px 8px", fontSize: "11px", fontWeight: "600", color: "#94a3b8", backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "6px", cursor: "pointer"}}>
                                     <FileText size={11} color="#64748b" /> Nota
                                   </button>
                                 </div>
-                                <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end", flexWrap: "wrap"}}>
-                                  <button type="button" onClick={() => handleOpenDocs(w)} className="btn-interactive btn-glass btn-glass-sm" title="Ver Archivos Físicos"><Paperclip size={14} color="#38bdf8" /> Archivos</button>
-                                  {user?.role === "ADMIN" && (
-                                    <button type="button" onClick={() => handleAuditWorker(w.id)} className="btn-interactive btn-glass btn-glass-sm" title="Análisis documental con IA" disabled={auditingWorkerId === w.id}>
-                                      <Brain size={14} color="#818cf8" /> {auditingWorkerId === w.id ? "Analizando..." : "Análisis"}
+                                <div style={{display: "flex", flexDirection: "column", gap: "6px", alignItems: "flex-end"}}>
+                                  <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end"}}>
+                                    <button type="button" onClick={() => handleOpenDocs(w)} className="btn-interactive btn-glass btn-glass-sm" title="Ver Archivos Físicos"><Paperclip size={14} color="#38bdf8" /> Archivos</button>
+                                    {user?.role === "ADMIN" && (
+                                      <button type="button" onClick={() => handleAuditWorker(w.id)} className="btn-interactive btn-glass btn-glass-sm" title="Análisis documental con IA" disabled={auditingWorkerId === w.id}>
+                                        <Brain size={14} color="#818cf8" /> {auditingWorkerId === w.id ? "Analizando..." : "Análisis"}
+                                      </button>
+                                    )}
+                                  </div>
+                                  <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end"}}>
+                                    <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-sm" title="Descargas del expediente: Ficha, PDF y Carpeta .ZIP" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
+                                      <FileDown size={14} color="#f87171" /> Descargas <ChevronDown size={13} color="#94a3b8" />
                                     </button>
-                                  )}
-                                  <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-sm" title="Descargas del expediente: Ficha, PDF y Carpeta .ZIP" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
-                                    <FileDown size={14} color="#f87171" /> Descargas <ChevronDown size={13} color="#94a3b8" />
-                                  </button>
-                                  {user?.role === "ADMIN" && (
-                                    <>
-                                      <button type="button" onClick={() => handleSelectEdit(w)} className="btn-interactive btn-glass btn-glass-icon" title="Modificar expediente"><Edit size={14} color="#38bdf8" /></button>
-                                      <button type="button" onClick={() => handleDeleteWorker(w.id)} className="btn-interactive btn-glass btn-glass-icon" title="Eliminar expediente"><Trash2 size={14} color="#f87171" /></button>
-                                    </>
-                                  )}
+                                    {user?.role === "ADMIN" && (
+                                      <>
+                                        <button type="button" onClick={() => handleSelectEdit(w)} className="btn-interactive btn-glass btn-glass-icon" title="Modificar expediente"><Edit size={14} color="#38bdf8" /></button>
+                                        <button type="button" onClick={() => handleDeleteWorker(w.id)} className="btn-interactive btn-glass btn-glass-icon" title="Eliminar expediente"><Trash2 size={14} color="#f87171" /></button>
+                                      </>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
                             );
@@ -2350,6 +2385,8 @@ function App() {
 // === ESTILOS CSS IN-JS ===
 const styles = {
   appContainer: { fontFamily: "'Inter', sans-serif", backgroundColor: "transparent", color: "var(--text-main)", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "20px", boxSizing: "border-box" },
+  sideRail: { position: "fixed", left: 0, top: 0, bottom: 0, width: "58px", display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", paddingTop: "14px", paddingBottom: "14px", backgroundColor: "rgba(15, 23, 42, 0.85)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderRight: "1px solid rgba(255, 255, 255, 0.08)", zIndex: 900, overflowY: "auto" },
+  railItem: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "3px", width: "46px", padding: "7px 0", borderRadius: "10px", backgroundColor: "transparent", border: "1px solid transparent", color: "#64748b", cursor: "pointer", fontSize: "8.5px", fontWeight: 600, letterSpacing: "0.2px", lineHeight: 1.1, textAlign: "center", flexShrink: 0 },
   loginWrapper: { display: "flex", alignItems: "center", justifyContent: "center", flex: 1, width: "100%", maxWidth: "400px" },
   loginCard: { backgroundColor: "var(--bg-card)", padding: "40px 30px", borderRadius: "16px", width: "100%", display: "flex", flexDirection: "column", gap: "20px" },
   loginHeader: { textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" },
@@ -2403,7 +2440,7 @@ const styles = {
   vaultCard: { width: "100%", boxSizing: "border-box", backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", borderRadius: "12px", border: "1px solid rgba(255, 255, 255, 0.1)", overflow: "hidden" },
   vaultScroll: { maxHeight: "560px", overflowY: "auto", overflowX: "auto" },
   vaultTable: { width: "100%" },
-  vaultHead: { position: "sticky", top: 0, zIndex: 3, display: "grid", gridTemplateColumns: VAULT_COLUMNS, gap: "12px", padding: "12px 16px", backgroundColor: "rgba(15, 23, 42, 0.97)", borderBottom: "1px solid rgba(255, 255, 255, 0.1)", color: "var(--text-sub)", fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.6px" },
+  vaultHead: { position: "sticky", top: 0, zIndex: 3, display: "grid", gridTemplateColumns: VAULT_COLUMNS, gap: "12px", padding: "12px 16px", backgroundColor: "rgba(15, 23, 42, 0.97)", borderBottom: "1px solid rgba(255, 255, 255, 0.06)", color: "var(--text-sub)", fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.6px" },
   vaultRow: { display: "grid", gridTemplateColumns: VAULT_COLUMNS, gap: "12px", alignItems: "center", padding: "12px 16px", borderBottom: "1px solid rgba(255, 255, 255, 0.06)" },
   vaultMenu: { position: "absolute", zIndex: 9999, minWidth: "230px", padding: "6px", display: "flex", flexDirection: "column", gap: "4px", backgroundColor: "rgba(15, 23, 42, 0.97)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "10px", boxShadow: "0 18px 40px rgba(0, 0, 0, 0.45)" },
   vaultNoteTip: { position: "absolute", zIndex: 9998, maxWidth: "280px", minWidth: "180px", padding: "10px 12px", backgroundColor: "rgba(15, 23, 42, 0.98)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "10px", boxShadow: "0 18px 40px rgba(0, 0, 0, 0.45)", fontSize: "12.5px", lineHeight: "1.5", color: "#cbd5e1", cursor: "default" },

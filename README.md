@@ -121,7 +121,7 @@ Librerías internas:
 
 ### 4.2 Frontend (`frontend/src/App.jsx`)
 
-La interfaz se organiza en **pestañas** visibles en la barra superior tras iniciar sesión:
+La interfaz se organiza en **pestañas** visibles en la barra superior tras iniciar sesión y, en el borde izquierdo del dashboard, una **barra vertical de iconos** de acceso rápido (Inicio, Archivo, Subir, Editar, Usuarios, Ayuda, Salir) en gris `#64748b` con hover interactivo:
 
 | Pestaña | `id` | Descripción | Visibilidad |
 | --- | --- | --- | --- |
@@ -260,6 +260,18 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
    La respuesta indica la clave inicial con la que queda creada. **Cámbiala de inmediato** desde *Configuración → Administrar Usuarios*.
 
+**Barra lateral de accesos rápidos.** Tras iniciar sesión aparece a la izquierda del dashboard una barra delgada fija (58 px, glass `rgba(15, 23, 42, 0.85)` con `blur(14px)`) con iconos en gris suave `#64748b` que se iluminan al pasar el cursor:
+
+| Icono | Acción |
+| --- | --- |
+| **Inicio** | Desplaza la vista al inicio |
+| **Archivo** | Abre la pestaña *Digitalización* |
+| **Subir** | Abre *Digitalización* y lanza el selector de archivos del auto-registro (solo ADMIN) |
+| **Editar** | Abre *Digitalización* para editar expedientes |
+| **Usuarios** | Abre *Configuración* (solo ADMIN; en caso contrario muestra un aviso de acceso restringido) |
+| **Ayuda** | Muestra un aviso con el canal de ayuda del sistema |
+| **Salir** | Cierra la sesión |
+
 ### 9.2 Pestaña *Digitalización*
 
 La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción superior y, debajo, la tabla institucional de alta densidad. El formulario de ingreso pasó a ser un modal bajo demanda.
@@ -268,7 +280,7 @@ La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción supe
 
 | Posición | Contenido |
 | --- | --- |
-| **Izquierda** | Título **Bóveda Digital** con su badge de **Registros** (contador en vivo) y el cuadro **⟳ Sincronizar** (glass) que recarga la lista desde el servidor |
+| **Izquierda** | Título **Bóveda Digital (N Registros)** en una sola línea tipográfica sobria: blanco `#ffffff`, 18 px, bold, con el contador en vivo entre paréntesis |
 | **Centro** | Búsqueda en tiempo real **Buscar por Cédula o Nombre...** (ancho máximo 440 px) |
 | **Derecha (solo ADMIN)** | **+ Nuevo Expediente** en azul institucional `#0052cc` (abre el modal de ingreso con los campos en blanco) y **Subir Carpeta Escaneada** en morado `#6366f1` (auto-registro con IA) |
 
@@ -286,28 +298,27 @@ La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción supe
 
 > Los usuarios **GUEST** ven solo la barra (sin los botones de creación) y la tabla: modo consulta, sin modificar registros.
 
-**Tabla institucional de alta densidad (100 % de ancho).** La tabla vive en un contenedor Glassmorphism (`rgba(15, 23, 42, 0.75)`, `backdrop-filter: blur(12px)`, radio 12 px, borde `rgba(255, 255, 255, 0.1)`) con altura máxima de **560 px**, scroll vertical suave y **cabecera pegajosa** (`position: sticky`, `top: 0`). Al ocupar todo el ancho, **ningún texto se trunca con puntos suspensivos**: nombre, cargo y correo se muestran completos (solo envuelven si la ventana es muy estrecha). Las filas se resaltan suavemente al pasar el cursor.
+**Tabla institucional de alta densidad (100 % de ancho).** La tabla vive en un contenedor Glassmorphism (`rgba(15, 23, 42, 0.75)`, `backdrop-filter: blur(12px)`, radio 12 px, borde `rgba(255, 255, 255, 0.1)`) con altura máxima de **560 px**, scroll vertical suave y **cabecera pegajosa** (`position: sticky`, `top: 0`). El fondo es **uniforme y traslúcido** (sin bandas alternas): la cabecera y cada fila de datos se separan con un filete sutil `borderBottom: 1px solid rgba(255, 255, 255, 0.06)` y las filas solo se realzan levemente al pasar el cursor. Al ocupar todo el ancho, **ningún texto se trunca con puntos suspensivos**: nombre, cargo y correo se muestran completos (solo envuelven si la ventana es muy estrecha).
 
 | Columna | Contenido |
 | --- | --- |
 | **Trabajador** | Nombre completo en blanco `#ffffff` (14 px, bold) y, debajo, la cédula en cian institucional `#38bdf8` (12 px) |
 | **Cargo & Contacto** | Cargo en `#cbd5e1` (13 px) y correo en `#94a3b8` (12 px) |
-| **Estatus Laboral** | Badge compacto sobrio: texto `#cbd5e1` sobre fondo blanco al 6 % con borde al 14 % y punto cian institucional `#38bdf8` (mismo patrón para `ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, …) |
-| **Auditoría Documental IA** | Píldora sobria (`#cbd5e1` sobre blanco 6 % / borde 14 %) cuyo único acento es el icono del semáforo: `COMPLETO` verde `#34d399`, `PENDIENTE` ámbar `#fbbf24`, `CRÍTICO` rojo `#f87171`. Junto a ella, el chip **Nota** abre al pasar el cursor un recuadro flotante con el texto completo de la observación del expediente (se cierra al salir, con `Esc` o al desplazar la tabla) |
+| **Estatus Laboral** | Píldora con punto indicador `• ESTADO` y tono por estatus: `ACTIVO`, `VACACIONES` y `EGRESADO` en cian (fondo `rgba(14, 165, 233, 0.12)`, borde `rgba(14, 165, 233, 0.3)`, texto `#38bdf8`); `JUBILADO` en ámbar (fondo `rgba(245, 158, 11, 0.12)`, borde `rgba(245, 158, 11, 0.3)`, texto `#fbbf24`); el resto de estatus hereda el tono cian |
+| **Auditoría Documental IA** | Píldora de contorno 1 px estandarizado: **✓ COMPLETO** verde (borde `rgba(16, 185, 129, 0.4)`, fondo `rgba(16, 185, 129, 0.1)`, texto `#34d399`), **◷ PENDIENTE** ámbar (`rgba(245, 158, 11, 0.4)` / `0.1`, `#fbbf24`) y **! CRÍTICO** rojo (`rgba(239, 68, 68, 0.4)` / `0.1`, `#f87171`). Junto a ella, el chip **Nota** abre al pasar el cursor un recuadro flotante con el texto completo de la observación del expediente (se cierra al salir, con `Esc` o al desplazar la tabla) |
 | **Acciones** | Botones de la fila (ver tabla siguiente) |
 
-**Acciones de cada fila.** Todos los botones comparten el patrón Glassmorphism unificado en su variante compacta de la tabla (`btn-glass-sm`: 5 px × 8 px, 11.5 px; fondo blanco al 5 %, borde translúcido al 10 %, texto `#cbd5e1`, hover teal `rgba(13, 148, 136, 0.2)` con borde `rgba(13, 148, 136, 0.5)` y texto blanco); solo el icono conserva su tinte: Archivos cielo `#38bdf8`, Análisis índigo `#818cf8`, Descargas rojo `#f87171`, Ficha menta `#34d399`, Carpeta .ZIP turquesa `#2dd4bf`, editar `#38bdf8` y eliminar `#f87171`.
+**Acciones de cada fila.** Los botones se organizan en **dos filas compactas** bien alineadas a la derecha: la superior con **Archivos** y **Análisis**; la inferior con **Descargas ⌄** seguido de los iconos discretos **✎ Editar** y **🗑 Eliminar**. Todos comparten el patrón Glassmorphism unificado en su variante compacta de la tabla (`btn-glass-sm`: 5 px × 8 px, 11.5 px; fondo blanco al 5 %, borde translúcido al 10 %, texto `#cbd5e1`, hover teal `rgba(13, 148, 136, 0.2)` con borde `rgba(13, 148, 136, 0.5)` y texto blanco); solo el icono conserva su tinte: Archivos cielo `#38bdf8`, Análisis índigo `#818cf8`, Descargas rojo `#f87171`, Ficha menta `#34d399`, Carpeta .ZIP turquesa `#2dd4bf`, editar `#38bdf8` y eliminar `#f87171`.
 
 | Botón | Función |
 | --- | --- |
-| **⟳ (icono)** | **Sincronizar** (cabecera de la Bóveda): recarga la lista desde el servidor; cuadro pequeño con el símbolo de refresco |
 | **Archivos** | Abre el modal de documentos escaneados (ver 9.3) |
 | **Análisis** | Ejecuta la auditoría documental con IA (ver 9.4); muestra *Analizando…* únicamente en la fila en curso (solo ADMIN) |
 | **Descargas ⌄** | Menú desplegable que agrupa **Ficha**, **PDF** y **Carpeta Completa (.ZIP)** con sus funciones intactas; se cierra con `Esc`, al pulsar fuera o al desplazar |
 | **✎ Lápiz** | Abre el modal **Modificar Expediente: [Nombre]** con los datos del trabajador precargados (solo ADMIN) |
 | **🗑 Papelera** | Elimina el expediente tras el diálogo de confirmación (solo ADMIN) |
 
-Usa el campo de búsqueda central para filtrar por nombre o cédula en tiempo real; el badge **Registros** de la barra y el estado vacío (*Sin expedientes en la bóveda*) siguen al resultado.
+Usa el campo de búsqueda central para filtrar por nombre o cédula en tiempo real; el contador **Registros** del título y el estado vacío (*Sin expedientes en la bóveda*) siguen al resultado.
 
 **Carpeta Completa (.ZIP) — Dossier Digital.** La opción **Carpeta Completa (.ZIP)** del menú **Descargas** (y el botón **Descargar Carpeta Completa (.ZIP)** del Visor, ver 9.5) empaqueta en un solo archivo comprimido:
 
