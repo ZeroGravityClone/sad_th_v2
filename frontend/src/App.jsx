@@ -7,7 +7,7 @@ import {
   Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
   PieChart, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2,
-  Database, HardDrive, UserPlus, ChevronDown, Home, HelpCircle
+  Database, HardDrive, UserPlus
 } from "lucide-react";
 import jsPDF from "jspdf";
 import { zipSync } from "fflate";
@@ -88,7 +88,6 @@ const globalCss = `
   .btn-glass:disabled { opacity: 0.55; cursor: not-allowed; }
   .btn-glass:disabled:hover { transform: none; filter: none; box-shadow: none; background-color: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1); color: #cbd5e1; }
   .btn-glass-icon { padding: 6px; }
-  .btn-glass-sm { padding: 5px 8px; font-size: 11.5px; }
 
   .btn-pill-filter { opacity: 0.72; }
   .btn-pill-filter:hover { opacity: 1; }
@@ -99,9 +98,6 @@ const globalCss = `
 
   .vault-note { transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; }
   .vault-note:hover { color: #e2e8f0; border-color: rgba(255, 255, 255, 0.25); background-color: rgba(255, 255, 255, 0.08); }
-
-  .rail-item { transition: all 0.2s ease; }
-  .rail-item:hover { background-color: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.16); color: #e2e8f0; }
 
   .panel-expand { animation: fadeInScale 0.18s ease-out forwards; }
 
@@ -282,7 +278,7 @@ const getDocBucket = (medicalHistory) => {
   return status === "COMPLETO" ? "COMPLETO" : status === "CRITICO" ? "CRITICO" : "PENDIENTE";
 };
 
-const VAULT_COLUMNS = "minmax(0, 1.7fr) minmax(0, 1.9fr) minmax(0, 1.05fr) minmax(0, 1.5fr) minmax(0, 250px)";
+const VAULT_COLUMNS = "minmax(0, 1.8fr) minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 110px)";
 
 const DOC_BADGE = {
   COMPLETO: { label: "COMPLETO", mark: "✓", color: "#34d399", bg: "rgba(16, 185, 129, 0.1)", border: "rgba(16, 185, 129, 0.4)" },
@@ -1474,7 +1470,7 @@ function App() {
         zIndex: -1, pointerEvents: "none"
       }} />
 
-      <div style={{...styles.appContainer, paddingLeft: user ? "78px" : "20px"}} className={theme === "light" ? "theme-light" : ""}>
+      <div style={styles.appContainer} className={theme === "light" ? "theme-light" : ""}>
         
         {/* === SATEFUL TOAST NOTIFICATION === */}
         {toast.isOpen && (
@@ -1721,28 +1717,6 @@ function App() {
           </div>
         )}
 
-        {user && (() => {
-          const railItems = [
-            { key: "home", label: "Inicio", icon: <Home size={17} />, action: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
-            { key: "archive", label: "Archivo", icon: <FolderArchive size={17} />, action: () => setActiveTab("archive") },
-            { key: "upload", label: "Subir", icon: <Upload size={17} />, action: () => { setActiveTab("archive"); if (user?.role === "ADMIN" && !isAutoRegistering) { setTimeout(() => { if (autoRegisterInputRef.current) autoRegisterInputRef.current.click(); }, 80); } } },
-            { key: "edit", label: "Editar", icon: <Edit size={17} />, action: () => setActiveTab("archive") },
-            { key: "users", label: "Usuarios", icon: <Users size={17} />, action: () => { if (user?.role === "ADMIN") setActiveTab("settings"); else showToast("Acceso restringido: solo administradores pueden gestionar usuarios.", "info"); } },
-            { key: "help", label: "Ayuda", icon: <HelpCircle size={17} />, action: () => showToast("Ayuda: consulte el manual de usuario de SAD-TH v2 o contacte al administrador del sistema.", "info") },
-            { key: "logout", label: "Salir", icon: <LogOut size={17} />, action: handleLogout },
-          ];
-          return (
-            <aside style={styles.sideRail} aria-label="Accesos rápidos">
-              {railItems.map((item) => (
-                <button key={item.key} type="button" onClick={item.action} className="rail-item" style={styles.railItem} title={item.label}>
-                  {item.icon}
-                  <span>{item.label}</span>
-                </button>
-              ))}
-            </aside>
-          );
-        })()}
-
         {!user ? (
           // === LOGIN ===
           <div style={{
@@ -1946,16 +1920,16 @@ function App() {
                                 </div>
                                 <div style={{display: "flex", flexDirection: "column", gap: "6px", alignItems: "flex-end"}}>
                                   <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end"}}>
-                                    <button type="button" onClick={() => handleOpenDocs(w)} className="btn-interactive btn-glass btn-glass-sm" title="Ver Archivos Físicos"><Paperclip size={14} color="#38bdf8" /> Archivos</button>
+                                    <button type="button" onClick={() => handleOpenDocs(w)} className="btn-interactive btn-glass btn-glass-icon" title="Ver Archivos Físicos"><Paperclip size={14} color="#38bdf8" /></button>
                                     {user?.role === "ADMIN" && (
-                                      <button type="button" onClick={() => handleAuditWorker(w.id)} className="btn-interactive btn-glass btn-glass-sm" title="Análisis documental con IA" disabled={auditingWorkerId === w.id}>
-                                        <Brain size={14} color="#818cf8" /> {auditingWorkerId === w.id ? "Analizando..." : "Análisis"}
+                                      <button type="button" onClick={() => handleAuditWorker(w.id)} className="btn-interactive btn-glass btn-glass-icon" title={auditingWorkerId === w.id ? "Analizando..." : "Análisis documental con IA"} disabled={auditingWorkerId === w.id}>
+                                        {auditingWorkerId === w.id ? <Loader2 size={14} color="#818cf8" style={{animation: "spin 1s linear infinite"}} /> : <Brain size={14} color="#818cf8" />}
                                       </button>
                                     )}
                                   </div>
                                   <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end"}}>
-                                    <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-sm" title="Descargas del expediente: Ficha, PDF y Carpeta .ZIP" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
-                                      <FileDown size={14} color="#f87171" /> Descargas <ChevronDown size={13} color="#94a3b8" />
+                                    <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-icon" title="Descargas del expediente: Ficha, PDF y Carpeta .ZIP" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
+                                      <FileDown size={14} color="#f87171" />
                                     </button>
                                     {user?.role === "ADMIN" && (
                                       <>
@@ -2385,8 +2359,6 @@ function App() {
 // === ESTILOS CSS IN-JS ===
 const styles = {
   appContainer: { fontFamily: "'Inter', sans-serif", backgroundColor: "transparent", color: "var(--text-main)", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "20px", boxSizing: "border-box" },
-  sideRail: { position: "fixed", left: 0, top: 0, bottom: 0, width: "58px", display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", paddingTop: "14px", paddingBottom: "14px", backgroundColor: "rgba(15, 23, 42, 0.85)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderRight: "1px solid rgba(255, 255, 255, 0.08)", zIndex: 900, overflowY: "auto" },
-  railItem: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "3px", width: "46px", padding: "7px 0", borderRadius: "10px", backgroundColor: "transparent", border: "1px solid transparent", color: "#64748b", cursor: "pointer", fontSize: "8.5px", fontWeight: 600, letterSpacing: "0.2px", lineHeight: 1.1, textAlign: "center", flexShrink: 0 },
   loginWrapper: { display: "flex", alignItems: "center", justifyContent: "center", flex: 1, width: "100%", maxWidth: "400px" },
   loginCard: { backgroundColor: "var(--bg-card)", padding: "40px 30px", borderRadius: "16px", width: "100%", display: "flex", flexDirection: "column", gap: "20px" },
   loginHeader: { textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" },
