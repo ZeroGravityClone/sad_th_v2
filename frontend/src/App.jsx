@@ -157,13 +157,18 @@ const globalCss = `
   .upload-submit:hover:not(:disabled) { background-color: #0066ff; box-shadow: 0 0 16px rgba(0, 82, 204, 0.5); }
   .upload-submit:disabled { opacity: 0.7; cursor: wait; }
   .doc-scroll { display: flex; flex-direction: column; max-height: 240px; overflow-y: auto; padding-right: 6px; }
-  .doc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background-color 0.2s ease; }
+  .doc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); transition: background-color 0.2s ease; }
   .doc-row:hover { background-color: rgba(0, 82, 204, 0.1); }
   .doc-meta-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
   .doc-view-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 6px; background-color: rgba(2, 6, 23, 0.6); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
   .doc-view-btn:hover { background-color: rgba(2, 6, 23, 0.9); border-color: rgba(56, 189, 248, 0.5); color: #ffffff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
   .doc-del-btn { display: inline-flex; align-items: center; justify-content: center; padding: 6px; border-radius: 6px; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); color: #94a3b8; cursor: pointer; transition: all 0.2s ease; }
   .doc-del-btn:hover { background-color: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #f87171; }
+  .docs-modal-grid { display: flex; align-items: stretch; }
+  .docs-modal-left { flex: 1 1 42%; min-width: 0; padding-right: 18px; border-right: 1px solid rgba(255, 255, 255, 0.08); }
+  .docs-modal-right { flex: 1 1 58%; min-width: 0; padding-left: 18px; display: flex; flex-direction: column; }
+  .docs-side-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+  .docs-guest-note { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 18px; border-radius: 12px; background-color: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.08); color: var(--text-sub); text-align: center; font-size: 12.5px; line-height: 1.5; }
 `;
 
 const BarChartTable = ({ title, rows, delay }) => {
@@ -1638,7 +1643,7 @@ function App() {
 
         {showDocModal && selectedWorker && (
           <div style={styles.modalOverlay}>
-            <div style={{...styles.modalContent, maxWidth: "600px"}} className="modal-animate">
+            <div style={{...styles.modalContent, maxWidth: "880px"}} className="modal-animate">
               <div style={styles.modalHeader}>
                 <div style={{minWidth: 0}}>
                   <h3 style={{margin: 0, color: "#ffffff", fontSize: "18px", fontWeight: "bold"}}>Expediente Laboral</h3>
@@ -1646,30 +1651,39 @@ function App() {
                 </div>
                 <button type="button" onClick={handleCloseDocs} className="modal-close-btn btn-interactive" title="Cerrar"><X size={16} /></button>
               </div>
-              {user?.role === "ADMIN" && (
-                <form onSubmit={handleUploadDoc} className="upload-panel">
-                  <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
-                    <input type="file" ref={docFileInputRef} onChange={(e) => setFileUpload(e.target.files[0] || null)} style={{display: "none"}} />
-                    <button type="button" onClick={() => docFileInputRef.current && docFileInputRef.current.click()} className="file-pick-btn btn-interactive">📎 Seleccionar Archivo (PDF, JPG, PNG)</button>
-                    {fileUpload && (
-                      <span className="file-name-pill">
-                        <span style={{minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "230px"}}>{fileUpload.name}</span>
-                        <button type="button" onClick={() => { setFileUpload(null); if (docFileInputRef.current) docFileInputRef.current.value = ""; }} className="file-drop-x" title="Quitar archivo seleccionado"><X size={11} /></button>
-                      </span>
-                    )}
-                  </div>
-                  <input type="text" placeholder="Descripción o título del documento (Opcional)" value={fileDesc} onChange={(e) => setFileDesc(e.target.value)} style={styles.formInput} className="input-interactive" />
-                  <div style={{display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--text-sub)"}}>
-                    <Bot size={14} color="#0d9488" /> <span>Modo de Análisis:</span>
-                    <button type="button" onClick={() => setScanAnalysisMode("fast")} className="mode-pill" data-active={scanAnalysisMode === "fast"}>Rápido</button>
-                    <button type="button" onClick={() => setScanAnalysisMode("full")} className="mode-pill" data-active={scanAnalysisMode === "full"}>Completo</button>
-                  </div>
-                  <button type="submit" className="upload-submit" disabled={isUploading}>{isUploading ? "Analizando..." : "↑ Subir e Indexar Documento"}</button>
-                </form>
-              )}
+              <div className="docs-modal-grid">
+                <div className="docs-modal-left">
+                  {user?.role === "ADMIN" ? (
+                    <form onSubmit={handleUploadDoc} className="upload-panel">
+                      <div style={{display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap"}}>
+                        <input type="file" ref={docFileInputRef} onChange={(e) => setFileUpload(e.target.files[0] || null)} style={{display: "none"}} />
+                        <button type="button" onClick={() => docFileInputRef.current && docFileInputRef.current.click()} className="file-pick-btn btn-interactive">📎 Seleccionar Archivo (PDF, JPG, PNG)</button>
+                        {fileUpload && (
+                          <span className="file-name-pill">
+                            <span style={{minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "230px"}}>{fileUpload.name}</span>
+                            <button type="button" onClick={() => { setFileUpload(null); if (docFileInputRef.current) docFileInputRef.current.value = ""; }} className="file-drop-x" title="Quitar archivo seleccionado"><X size={11} /></button>
+                          </span>
+                        )}
+                      </div>
+                      <input type="text" placeholder="Descripción o título del documento (Opcional)" value={fileDesc} onChange={(e) => setFileDesc(e.target.value)} style={styles.formInput} className="input-interactive" />
+                      <div style={{display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--text-sub)", flexWrap: "wrap"}}>
+                        <Bot size={14} color="#0d9488" /> <span>Modo de Análisis:</span>
+                        <button type="button" onClick={() => setScanAnalysisMode("fast")} className="mode-pill" data-active={scanAnalysisMode === "fast"}>Rápido</button>
+                        <button type="button" onClick={() => setScanAnalysisMode("full")} className="mode-pill" data-active={scanAnalysisMode === "full"}>Completo</button>
+                      </div>
+                      <button type="submit" className="upload-submit" disabled={isUploading}>{isUploading ? "Analizando..." : "↑ Subir e Indexar Documento"}</button>
+                    </form>
+                  ) : (
+                    <div className="docs-guest-note">
+                      <ShieldAlert size={20} color="#38bdf8" />
+                      <span>Solo los administradores pueden digitalizar documentos en la bóveda del expediente.</span>
+                    </div>
+                  )}
+                </div>
+                <div className="docs-modal-right">
               
               <div>
-                <div style={{display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px"}}>
+                <div className="docs-side-head">
                   <FolderArchive size={15} color="#38bdf8" />
                   <span style={{fontSize: "13px", fontWeight: "bold", color: "var(--text-main)", textTransform: "uppercase", letterSpacing: "0.5px"}}>Documentos en Bóveda</span>
                   <span style={{...styles.recordBadge, backgroundColor: "#0052cc"}}>{workerDocs.length}</span>
@@ -1710,6 +1724,8 @@ function App() {
                     })}
                   </div>
                 )}
+                </div>
+                </div>
               </div>
             </div>
           </div>
