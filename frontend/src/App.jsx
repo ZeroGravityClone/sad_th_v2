@@ -1674,7 +1674,7 @@ function App() {
                         <button type="button" onClick={() => setScanAnalysisMode("fast")} className="mode-pill" data-active={scanAnalysisMode === "fast"}>Rápido</button>
                         <button type="button" onClick={() => setScanAnalysisMode("full")} className="mode-pill" data-active={scanAnalysisMode === "full"}>Completo</button>
                       </div>
-                      <button type="submit" className="upload-submit" disabled={isUploading}>{isUploading ? "Analizando..." : "↑ Subir e Indexar Documento"}</button>
+                      <button type="submit" className="upload-submit" disabled={isUploading}>{isUploading ? "Analizando..." : "Subir"}</button>
                     </form>
                   ) : (
                     <div className="docs-guest-note">
