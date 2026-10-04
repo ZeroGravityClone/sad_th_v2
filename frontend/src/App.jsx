@@ -141,6 +141,29 @@ const globalCss = `
 
   .searchBarWrapper .searchIcon { transition: opacity 0.2s ease; }
   .searchBarWrapper:has(.input-interactive:focus) .searchIcon { opacity: 0.4; }
+
+  .modal-close-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; cursor: pointer; transition: all 0.2s ease; }
+  .modal-close-btn:hover { background-color: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.32); color: #ffffff; box-shadow: 0 0 14px rgba(56, 189, 248, 0.35); }
+  .upload-panel { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 12px; background-color: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.08); }
+  .file-pick-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 8px; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+  .file-pick-btn:hover { background-color: rgba(0, 82, 204, 0.16); border-color: rgba(0, 82, 204, 0.55); color: #ffffff; }
+  .file-name-pill { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 5px 6px 5px 11px; border-radius: 999px; background-color: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; font-size: 12px; font-weight: 600; }
+  .file-drop-x { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border-radius: 50%; background-color: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #94a3b8; cursor: pointer; flex-shrink: 0; transition: all 0.2s ease; }
+  .file-drop-x:hover { background-color: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); color: #f87171; }
+  .mode-pill { padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14); background-color: rgba(255, 255, 255, 0.05); color: var(--text-sub); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+  .mode-pill:hover { border-color: rgba(0, 82, 204, 0.55); color: #ffffff; }
+  .mode-pill[data-active="true"] { background-color: #0052cc; border-color: #0052cc; color: #ffffff; box-shadow: 0 0 12px rgba(0, 82, 204, 0.45); }
+  .upload-submit { width: 100%; padding: 11px; border: none; border-radius: 8px; background-color: #0052cc; color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease; }
+  .upload-submit:hover:not(:disabled) { background-color: #0066ff; box-shadow: 0 0 16px rgba(0, 82, 204, 0.5); }
+  .upload-submit:disabled { opacity: 0.7; cursor: wait; }
+  .doc-scroll { display: flex; flex-direction: column; max-height: 240px; overflow-y: auto; padding-right: 6px; }
+  .doc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background-color 0.2s ease; }
+  .doc-row:hover { background-color: rgba(0, 82, 204, 0.1); }
+  .doc-meta-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+  .doc-view-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 6px; background-color: rgba(2, 6, 23, 0.6); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+  .doc-view-btn:hover { background-color: rgba(2, 6, 23, 0.9); border-color: rgba(56, 189, 248, 0.5); color: #ffffff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+  .doc-del-btn { display: inline-flex; align-items: center; justify-content: center; padding: 6px; border-radius: 6px; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); color: #94a3b8; cursor: pointer; transition: all 0.2s ease; }
+  .doc-del-btn:hover { background-color: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #f87171; }
 `;
 
 const BarChartTable = ({ title, rows, delay }) => {
@@ -325,6 +348,7 @@ function App() {
   const [loginDateTime, setLoginDateTime] = useState(new Date());
   const [showWorkerModal, setShowWorkerModal] = useState(false);
   const autoRegisterInputRef = useRef(null);
+  const docFileInputRef = useRef(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [cedula, setCedula] = useState(""); 
@@ -1612,61 +1636,80 @@ function App() {
           </div>
         )}
 
-        {/* === MODAL DE ARCHIVOS ESCANEADOS === */}
         {showDocModal && selectedWorker && (
           <div style={styles.modalOverlay}>
-            <div style={styles.modalContent} className="modal-animate">
+            <div style={{...styles.modalContent, maxWidth: "600px"}} className="modal-animate">
               <div style={styles.modalHeader}>
-                <div><h3 style={styles.modalTitle}>Archivos Escaneados</h3><p style={{margin: "3px 0 0 0", color: "var(--text-sub)", fontSize: "13px"}}>{selectedWorker.first_name} {selectedWorker.last_name}</p></div>
-                <button onClick={handleCloseDocs} style={styles.btnCancelEdit} className="btn-interactive"><X size={20} /></button>
+                <div style={{minWidth: 0}}>
+                  <h3 style={{margin: 0, color: "#ffffff", fontSize: "18px", fontWeight: "bold"}}>Expediente Laboral</h3>
+                  <p style={{margin: "4px 0 0 0", color: "#38bdf8", fontSize: "13px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{selectedWorker.first_name} {selectedWorker.last_name} · C.I. {selectedWorker.cedula}</p>
+                </div>
+                <button type="button" onClick={handleCloseDocs} className="modal-close-btn btn-interactive" title="Cerrar"><X size={16} /></button>
               </div>
               {user?.role === "ADMIN" && (
-                <form onSubmit={handleUploadDoc} style={styles.uploadBox}>
-                  <div style={{display: "flex", gap: "10px", alignItems: "center"}}>
-                    <input type="text" placeholder="Descripción (opcional)" value={fileDesc} onChange={(e) => setFileDesc(e.target.value)} style={styles.formInput} className="input-interactive" />
-                    <input type="file" onChange={(e) => setFileUpload(e.target.files[0])} style={{color: "var(--text-sub)", fontSize: "13px", width: "180px"}} required />
+                <form onSubmit={handleUploadDoc} className="upload-panel">
+                  <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
+                    <input type="file" ref={docFileInputRef} onChange={(e) => setFileUpload(e.target.files[0] || null)} style={{display: "none"}} />
+                    <button type="button" onClick={() => docFileInputRef.current && docFileInputRef.current.click()} className="file-pick-btn btn-interactive">📎 Seleccionar Archivo (PDF, JPG, PNG)</button>
+                    {fileUpload && (
+                      <span className="file-name-pill">
+                        <span style={{minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "230px"}}>{fileUpload.name}</span>
+                        <button type="button" onClick={() => { setFileUpload(null); if (docFileInputRef.current) docFileInputRef.current.value = ""; }} className="file-drop-x" title="Quitar archivo seleccionado"><X size={11} /></button>
+                      </span>
+                    )}
                   </div>
-                  {/* Toggle de Modo de Análisis IA */}
+                  <input type="text" placeholder="Descripción o título del documento (Opcional)" value={fileDesc} onChange={(e) => setFileDesc(e.target.value)} style={styles.formInput} className="input-interactive" />
                   <div style={{display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--text-sub)"}}>
                     <Bot size={14} color="#0d9488" /> <span>Modo de Análisis:</span>
-                    <button type="button" onClick={() => setScanAnalysisMode("fast")} style={{padding: "4px 10px", borderRadius: "6px", border: "1px solid var(--border-color)", cursor: "pointer", fontSize: "12px", backgroundColor: scanAnalysisMode === "fast" ? "#0d9488" : "var(--bg-card)", color: scanAnalysisMode === "fast" ? "#fff" : "var(--text-main)"}} className="btn-interactive">Rápido</button>
-                    <button type="button" onClick={() => setScanAnalysisMode("full")} style={{padding: "4px 10px", borderRadius: "6px", border: "1px solid var(--border-color)", cursor: "pointer", fontSize: "12px", backgroundColor: scanAnalysisMode === "full" ? "#0d9488" : "var(--bg-card)", color: scanAnalysisMode === "full" ? "#fff" : "var(--text-main)"}} className="btn-interactive">Completo</button>
+                    <button type="button" onClick={() => setScanAnalysisMode("fast")} className="mode-pill" data-active={scanAnalysisMode === "fast"}>Rápido</button>
+                    <button type="button" onClick={() => setScanAnalysisMode("full")} className="mode-pill" data-active={scanAnalysisMode === "full"}>Completo</button>
                   </div>
-                  <button type="submit" style={{...styles.btnPrimary, display: "flex", justifyContent: "center", gap: "8px"}} className="btn-interactive" disabled={isUploading}><Upload size={16} /> {isUploading ? "Analizando con IA..." : "Subir Escaneo"}</button>
+                  <button type="submit" className="upload-submit" disabled={isUploading}>{isUploading ? "Analizando..." : "↑ Subir e Indexar Documento"}</button>
                 </form>
               )}
               
-              {/* --- DETALLE DOCUMENTAL CON METADATA ENRIQUECIDA --- */}
-              <div style={styles.docList}>
-                {workerDocs.length === 0 ? <p style={{color: "#64748b", textAlign: "center", fontStyle: "italic", fontSize: "13px"}}>Sin archivos.</p> : 
-                  workerDocs.map(doc => {
-                    const uploader = systemUsers.find(u => u.id === doc.uploaded_by);
-                    const uploaderName = uploader ? uploader.username : `ID: ${doc.uploaded_by}`;
-                    return (
-                      <div key={doc.id} style={{...styles.docItem, flexDirection: "column", alignItems: "stretch", gap: "6px"}}>
-                        <div style={{display: "flex", justifyContent: "space-between", alignItems: "center"}}>
-                          <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
-                            <File size={16} color="#38bdf8" />
-                            <span style={{fontSize: "14px", color: "var(--text-main)", fontWeight: "bold"}}>{doc.file_name}</span>
+              <div>
+                <div style={{display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px"}}>
+                  <FolderArchive size={15} color="#38bdf8" />
+                  <span style={{fontSize: "13px", fontWeight: "bold", color: "var(--text-main)", textTransform: "uppercase", letterSpacing: "0.5px"}}>Documentos en Bóveda</span>
+                  <span style={{...styles.recordBadge, backgroundColor: "#0052cc"}}>{workerDocs.length}</span>
+                </div>
+                {workerDocs.length === 0 ? (
+                  <p style={{color: "#64748b", textAlign: "center", fontStyle: "italic", fontSize: "13px", margin: "8px 0"}}>Sin archivos.</p>
+                ) : (
+                  <div className="doc-scroll">
+                    {workerDocs.map(doc => {
+                      const uploader = systemUsers.find(u => u.id === doc.uploaded_by);
+                      const uploaderName = uploader ? uploader.username : `ID: ${doc.uploaded_by}`;
+                      const isPdf = /\.pdf$/i.test(String(doc.file_name || ""));
+                      const isApproved = doc.document_status === "validado" || doc.document_status === "COMPLETO";
+                      const statusLabel = isApproved ? "validado" : "digitalizado";
+                      const statusColor = isApproved ? "#10b981" : "#38bdf8";
+                      return (
+                        <div key={doc.id} className="doc-row">
+                          <div style={{display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: 1}}>
+                            <FileText size={16} color={isPdf ? "#f87171" : "#38bdf8"} style={{flexShrink: 0}} />
+                            <div style={{minWidth: 0}}>
+                              <div style={{fontSize: "13px", color: "#ffffff", fontWeight: "bold", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{doc.file_name}</div>
+                              <div style={{display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px", marginTop: "4px", fontSize: "11px", color: "var(--text-sub)"}}>
+                                <span className="doc-meta-badge" style={{backgroundColor: "rgba(0, 82, 204, 0.22)", border: "1px solid rgba(0, 82, 204, 0.5)", color: "#93c5fd"}}>{doc.category}</span>
+                                <span className="doc-meta-badge" title={`Estado documental: ${doc.document_status}`} style={{backgroundColor: `${statusColor}1a`, border: `1px solid ${statusColor}59`, color: statusColor}}>• {statusLabel}</span>
+                                <span>📁 Carpeta {doc.folder_number || "S/N"}</span>
+                                <span style={{overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>Transcriptor: {uploaderName}</span>
+                              </div>
+                            </div>
                           </div>
-                          <div style={{display: "flex", gap: "6px", alignItems: "center"}}>
-                            <button type="button" onClick={() => handleOpenPreview(doc)} style={{...styles.btnDocLink, border: "none", fontFamily: "inherit"}} className="btn-interactive"><Eye size={14} /> Ver</button>
+                          <div style={{display: "flex", gap: "6px", alignItems: "center", flexShrink: 0}}>
+                            <button type="button" onClick={() => handleOpenPreview(doc)} className="doc-view-btn btn-interactive" title="Ver documento"><ExternalLink size={13} /> Ver</button>
                             {user?.role === "ADMIN" && (
-                              <button type="button" onClick={() => handleDeleteDocument(doc.id)} style={styles.btnActionIcon} className="btn-interactive btn-danger" title="Eliminar Documento"><Trash2 size={14} /></button>
+                              <button type="button" onClick={() => handleDeleteDocument(doc.id)} className="doc-del-btn btn-interactive" title="Eliminar Documento"><Trash2 size={14} /></button>
                             )}
                           </div>
                         </div>
-                        {/* Fila de metadata debajo del título */}
-                        <div style={{display: "flex", flexWrap: "wrap", gap: "12px", fontSize: "11px", color: "var(--text-sub)", paddingLeft: "26px", borderTop: "1px dashed var(--border-color)", paddingTop: "6px"}}>
-                          <span>📁 <strong>Cat:</strong> {doc.category}</span>
-                          <span>📦 <strong>Carpeta:</strong> {doc.folder_number || "S/N"}</span>
-                          <span>Estatus: <strong style={{color: doc.document_status === "COMPLETO" || doc.document_status === "digitalizado" ? "#10b981" : "#f59e0b"}}>{doc.document_status}</strong></span>
-                          <span>👤 <strong>Por:</strong> {uploaderName}</span>
-                        </div>
-                      </div>
-                    );
-                  })
-                }
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -2473,9 +2516,6 @@ const styles = {
   modalContent: { backgroundColor: "rgba(15, 23, 42, 0.9)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", padding: "25px", borderRadius: "16px", width: "90%", maxWidth: "550px", border: "1px solid rgba(255, 255, 255, 0.15)", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.8)", display: "flex", flexDirection: "column", gap: "15px" },
   modalHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border-color)", paddingBottom: "15px" },
   modalTitle: { margin: 0, color: "var(--text-main)", fontSize: "18px", fontWeight: "bold" },
-  uploadBox: { display: "flex", flexDirection: "column", gap: "12px", backgroundColor: "var(--bg-app)", padding: "18px", borderRadius: "12px", border: "1px dashed #3b82f6" },
-  docList: { display: "flex", flexDirection: "column", gap: "10px", maxHeight: "220px", overflowY: "auto", paddingRight: "5px" },
-  docItem: { display: "flex", justifyContent: "space-between", alignItems: "center", backgroundColor: "var(--bg-app)", padding: "12px", borderRadius: "8px", borderLeft: "4px solid #3b82f6" },
   btnDocLink: { display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", backgroundColor: "#0ea5e9", color: "#fff", textDecoration: "none", borderRadius: "6px", fontSize: "12px", fontWeight: "bold" },
   previewZoomBtn: { display: "flex", alignItems: "center", justifyContent: "center", padding: "5px", backgroundColor: "transparent", border: "none", borderRadius: "6px", color: "#93c5fd", cursor: "pointer" },
 

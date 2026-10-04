@@ -327,14 +327,18 @@ Expediente_V-12456789.zip
 - El paquete se arma **en el navegador** con `fflate` (almacenado, sin recomprimir) y los bytes viajan por el nuevo endpoint autenticado `GET /documents/:id/file`, de modo que no depende de la configuración CORS de B2.
 - Mientras dura el empaquetado el botón muestra un icono de carga girando junto al texto *Empaquetando…* y queda bloqueado para evitar dobles descargas.
 
-### 9.3 Modal *Archivos Escaneados*
+### 9.3 Modal *Expediente Laboral* (archivos del trabajador)
 
-1. Se abre desde **Acciones (⋮) → Archivos** de un trabajador y lista sus documentos con categoría, carpeta, estatus y autor.
-2. Como **ADMIN**, rellena una descripción opcional, selecciona el archivo y elige el **Modo de Análisis**:
-   - **Rápido** — analiza con IA y, si el servicio falla, registra el documento con metadatos de respaldo.
-   - **Completo** — exige el análisis de IA; si falla, devuelve un error explicativo.
-3. Pulsa **Subir Escaneo**. La IA decide la **categoría** y un **título sugerido**, y si detecta firmas o sellos el documento queda como `validado`, si no como `digitalizado`.
-4. El documento aparece **inmediatamente** en la lista con su botón **Ver** (URL firmada), sin recargar la ventana.
+1. Se abre desde **Acciones (⋮) → Archivos** de un trabajador. La cabecera muestra el título **Expediente Laboral** en blanco, debajo el nombre completo y la cédula en cian (`#38bdf8`, 13 px), y a la derecha un botón **X circular de vidrio traslúcido** con hover iluminado (sustituye al antiguo cuadro rojo).
+2. La zona de carga es un **panel limpio** con fondo `rgba(15, 23, 42, 0.6)`, `backdrop-filter: blur(8px)` y borde fino `rgba(255, 255, 255, 0.08)` (reemplaza al antiguo recuadro punteado y al input nativo sin estilizar):
+   - Botón **📎 Seleccionar Archivo (PDF, JPG, PNG)** con el `<input type="file">` oculto; al elegir un archivo aparece a su derecha una **píldora cian** con el nombre del archivo y un **✕ pequeño** para deseleccionarlo si te equivocaste.
+   - Campo **Descripción o título del documento (Opcional)** a ancho completo.
+   - **Modo de Análisis** con botones-píldora **Rápido** / **Completo** (borde sutil, activo resaltado en azul institucional `#0052cc`):
+     - **Rápido** — analiza con IA y, si el servicio falla, registra el documento con metadatos de respaldo.
+     - **Completo** — exige el análisis de IA; si falla, devuelve un error explicativo.
+   - Botón **↑ Subir e Indexar Documento** a ancho completo (`#0052cc`, texto blanco en negrita, padding 11 px, radio 8 px) que cambia a **Analizando...** mientras `isUploading`.
+3. Pulsa **↑ Subir e Indexar Documento**. La IA decide la **categoría** y un **título sugerido**, y si detecta firmas o sellos el documento queda como `validado`, si no como `digitalizado`.
+4. El listado **Documentos en Bóveda** lleva su contador en una **píldora** y scroll vertical interno suave (`max-height: 240px`); cada documento es una **fila compacta** con separador inferior `rgba(255, 255, 255, 0.05)` e hover azul: icono de documento **rojo sutil si es PDF y cian si es imagen**, título en blanco (13 px, negrita) y, en una sola línea sutil, el badge de **Categoría**, el badge de **Estado Documental** (`• validado` en verde o `• digitalizado` en cian, con el estado real en el tooltip), la **carpeta física** y el **transcriptor**; a la derecha, el botón **Ver** en vidrio oscuro con icono `ExternalLink` y la **papelera** con hover rojo sutil (solo ADMIN). El documento aparece **inmediatamente** en la lista con su botón **Ver** (URL firmada), sin recargar la ventana.
 5. **Ver** abre el documento en un **visor emergente en la misma pestaña** (sin ventanas nuevas del navegador), con animación de entrada y estas herramientas internas:
 
 | Herramienta | Cómo |
@@ -349,7 +353,7 @@ Expediente_V-12456789.zip
 | Cerrar | Botón `X`, **Esc**, o pulsando fuera del visor |
 | Tipos admitidos | PDF (lector integrado) e imágenes `jpg/png/webp/gif/bmp/avif/svg`; el resto muestra un aviso con enlace para abrir el archivo |
 
-- El visor se superpone al modal de *Archivos Escaneados*: al cerrarlo sigues en la lista del trabajador.
+- El visor se superpone al modal de *Expediente Laboral*: al cerrarlo sigues en la lista del trabajador.
 - Un enlace secundario **Pestaña nueva** queda disponible en el pie por si prefieres la vista nativa del navegador.
 
 ### 9.4 Auditoría IA
