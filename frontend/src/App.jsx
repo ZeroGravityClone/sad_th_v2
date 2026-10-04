@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import axios from "axios";
 import { 
   FolderArchive, User, LogOut, Plus, Calendar, 
@@ -138,6 +138,12 @@ const globalCss = `
   .stats-row:hover .stats-bar { filter: brightness(1.35) saturate(1.25); box-shadow: 0 0 10px rgba(56, 189, 248, 0.55); }
   .stats-tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 20; padding: 5px 9px; border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 6px; background-color: rgba(2, 6, 23, 0.96); color: #ffffff; font-size: 11.5px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translateY(4px); transition: opacity 0.18s ease, transform 0.18s ease; pointer-events: none; }
   .stats-row:hover .stats-tip { opacity: 1; transform: translateY(0); }
+
+  @keyframes selectPop { from { opacity: 0.4; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+  .visor-item[data-selected="true"] { animation: selectPop 0.3s ease both; }
+
+  .searchBarWrapper .searchIcon { transition: opacity 0.2s ease; }
+  .searchBarWrapper:has(.input-interactive:focus) .searchIcon { opacity: 0.4; }
 `;
 
 const BarChartTable = ({ title, rows, delay }) => {
@@ -675,37 +681,66 @@ function App() {
   const handleOpenDocs = (worker) => { setSelectedWorker(worker); setShowDocModal(true); fetchWorkerDocs(worker.id); };
   const handleCloseDocs = () => { setShowDocModal(false); setSelectedWorker(null); setWorkerDocs([]); setFileUpload(null); setFileDesc(""); };
 
+  const getDownloadMenuAnchor = () => document.querySelector('button[data-download-menu][aria-expanded="true"]');
+
+  const computeDownloadMenuPos = (anchor) => {
+    const root = anchor.closest("[data-vault-root]");
+    if (!root) return null;
+    const anchorRect = anchor.getBoundingClientRect();
+    const rootRect = root.getBoundingClientRect();
+    const itemCount = user?.role === "ADMIN" ? 7 : 4;
+    const sepCount = user?.role === "ADMIN" ? 2 : 1;
+    const estimatedHeight = 36 + itemCount * 33 + sepCount * 8;
+    const panel = document.querySelector("div[data-download-menu]");
+    const menuHeight = panel ? panel.getBoundingClientRect().height : estimatedHeight;
+    const spaceBelow = window.innerHeight - anchorRect.bottom;
+    const spaceAbove = anchorRect.top;
+    const upward = spaceBelow < menuHeight + 12 && spaceAbove > spaceBelow;
+    const top = upward ? anchorRect.top - rootRect.top - 6 - menuHeight : anchorRect.bottom - rootRect.top + 6;
+    const right = Math.max(8, rootRect.right - anchorRect.right);
+    return { top, right, upward };
+  };
+
   const toggleDownloadMenu = (worker, event) => {
     if (downloadMenu && downloadMenu.id === worker.id) {
       setDownloadMenu(null);
       return;
     }
-    const anchor = event.currentTarget;
-    const root = anchor.closest("[data-vault-root]");
-    const anchorRect = anchor.getBoundingClientRect();
-    const rootRect = root ? root.getBoundingClientRect() : null;
-    setDownloadMenu({
-      id: worker.id,
-      top: anchorRect.bottom - (rootRect ? rootRect.top : 0) + 6,
-      right: Math.max(8, (rootRect ? rootRect.right : window.innerWidth) - anchorRect.right),
-    });
+    const pos = computeDownloadMenuPos(event.currentTarget);
+    if (pos) setDownloadMenu({ id: worker.id, ...pos });
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!downloadMenu) return;
     const closeOnOutside = (event) => {
       if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-download-menu]")) return;
       setDownloadMenu(null);
     };
     const closeOnEscape = (event) => { if (event.key === "Escape") setDownloadMenu(null); };
-    const closeOnScroll = () => setDownloadMenu(null);
+    const repositionOnScroll = () => {
+      setDownloadMenu((prev) => {
+        if (!prev) return prev;
+        const anchor = getDownloadMenuAnchor();
+        if (!anchor) return prev;
+        const root = anchor.closest("[data-vault-root]");
+        if (!root) return prev;
+        const anchorRect = anchor.getBoundingClientRect();
+        const rootRect = root.getBoundingClientRect();
+        if (anchorRect.bottom < rootRect.top + 2 || anchorRect.top > rootRect.bottom - 2) return null;
+        const next = computeDownloadMenuPos(anchor);
+        if (!next) return prev;
+        if (next.top === prev.top && next.right === prev.right && next.upward === prev.upward) return prev;
+        return { ...prev, ...next };
+      });
+    };
     document.addEventListener("click", closeOnOutside);
     document.addEventListener("keydown", closeOnEscape);
-    window.addEventListener("scroll", closeOnScroll, true);
+    window.addEventListener("scroll", repositionOnScroll, true);
+    repositionOnScroll();
     return () => {
       document.removeEventListener("click", closeOnOutside);
       document.removeEventListener("keydown", closeOnEscape);
-      window.removeEventListener("scroll", closeOnScroll, true);
+      window.removeEventListener("scroll", repositionOnScroll, true);
     };
   }, [downloadMenu]);
 
@@ -1819,7 +1854,7 @@ function App() {
                   </div>
                   {recordsLoaded && (
                     <div style={{flex: 1, display: "flex", justifyContent: "center", minWidth: "220px"}}>
-                      <div style={{...styles.searchBarWrapper, maxWidth: "440px", width: "100%"}}><Search size={16} style={styles.searchIcon} /><input type="text" placeholder="Buscar por Cédula o Nombre..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInputField} className="input-interactive" /></div>
+                      <div className="searchBarWrapper" style={{...styles.searchBarWrapper, maxWidth: "440px", width: "100%"}}><Search size={16} className="searchIcon" style={styles.searchIcon} /><input type="text" placeholder="Buscar por Cédula o Nombre..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInputField} className="input-interactive" /></div>
                     </div>
                   )}
                   {user?.role === "ADMIN" && (
@@ -1868,7 +1903,7 @@ function App() {
                                   <div style={{fontSize: "12px", color: "#94a3b8"}}>{w.email || "Sin correo registrado"}</div>
                                 </div>
                                 <div style={{minWidth: 0}}>
-                                  <span title={`Estatus: ${status}`} style={{display: "inline-flex", alignItems: "center", boxSizing: "border-box", height: "22px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: statusTone.color, backgroundColor: statusTone.bg, border: `1px solid ${statusTone.border}`, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>• {status}</span>
+                                  <span title={`Estatus: ${status}`} style={{display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: "22px", minWidth: "130px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: statusTone.color, backgroundColor: statusTone.bg, border: `1px solid ${statusTone.border}`, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>• {status}</span>
                                 </div>
                                 <div style={{minWidth: 0, display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap"}}>
                                   <span title={`Auditoría: ${badge.label}`} style={{display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: "22px", minWidth: "104px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: badge.color, backgroundColor: badge.bg, border: `1px solid ${badge.border}`}}>{badge.mark} {badge.label}</span>
@@ -1937,8 +1972,8 @@ function App() {
                     <h4 style={{...styles.sectionTitle, margin: 0, fontSize: "15px"}}>
                       <FolderArchive size={18} color="#38bdf8" style={{marginRight: "8px"}} /> Selector de Expedientes
                     </h4>
-                    <div style={styles.searchBarWrapper}>
-                      <Search size={16} style={styles.searchIcon} />
+                    <div className="searchBarWrapper" style={styles.searchBarWrapper}>
+                      <Search size={16} className="searchIcon" style={styles.searchIcon} />
                       <input type="text" placeholder="Buscar por nombre o cédula..." value={visorSearch} onChange={(e) => setVisorSearch(e.target.value)} style={styles.searchInputField} className="input-interactive" />
                     </div>
                     <p style={{margin: "0", color: "#64748b", fontSize: "11px", fontStyle: "italic"}}>Recorre la lista con las teclas ↑ y ↓</p>
@@ -1948,7 +1983,7 @@ function App() {
                       ) : visorFilteredWorkers.map((w) => {
                         const isSelected = visorSelectedId === w.id;
                         return (
-                          <button key={w.id} type="button" ref={(el) => { visorItemRefs.current[w.id] = el; }} className="visor-item" onClick={() => handleSelectVisorWorker(w)} style={{...styles.medicalCard, cursor: "pointer", textAlign: "left", padding: "14px", display: "flex", flexDirection: "column", gap: "6px", border: isSelected ? "2px solid #0052cc" : "1px solid rgba(255, 255, 255, 0.08)", backgroundColor: isSelected ? "rgba(0, 82, 204, 0.25)" : "rgba(30, 41, 59, 0.65)"}}>
+                          <button key={w.id} type="button" ref={(el) => { visorItemRefs.current[w.id] = el; }} className="visor-item" data-selected={isSelected ? "true" : "false"} onClick={() => handleSelectVisorWorker(w)} style={{...styles.medicalCard, cursor: "pointer", textAlign: "left", padding: "14px", display: "flex", flexDirection: "column", gap: "6px", border: isSelected ? "2px solid #0052cc" : "1px solid rgba(255, 255, 255, 0.08)", backgroundColor: isSelected ? "rgba(0, 82, 204, 0.25)" : "rgba(30, 41, 59, 0.65)"}}>
                             <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px"}}>
                               <span style={{fontSize: "14px", fontWeight: "bold", color: "var(--text-main)"}}>{w.last_name}, {w.first_name}</span>
                               {isSelected && <span style={{...styles.patientIdBadge, backgroundColor: "#0052cc"}}>Seleccionado</span>}
@@ -1961,7 +1996,7 @@ function App() {
                     </div>
                   </div>
                 </div>
-                <div className="tab-enter" style={{...styles.rightCol, animationDelay: "90ms"}}>
+                <div key={visorSelectedId || "none"} className="tab-enter" style={{...styles.rightCol, animationDelay: "90ms"}}>
                   {!visorSelectedWorker ? (
                     <div style={{...styles.placeholderBox, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px dashed rgba(255, 255, 255, 0.15)", minHeight: "420px"}}>
                       <FolderArchive size={48} color="#475569" style={{marginBottom: "10px"}} />
@@ -2377,7 +2412,7 @@ const styles = {
   recordBadge: { fontSize: "12px", backgroundColor: "#0d9488", color: "#fff", padding: "2px 8px", borderRadius: "12px", fontWeight: "normal" },
   btnLoadRecords: { display: "flex", alignItems: "center", justifyContent: "center", padding: "8px 26px", minWidth: "175px", backgroundColor: "#1e40af", color: "#fff", border: "1px solid #2563eb", borderRadius: "6px", fontSize: "13px", fontWeight: "bold", cursor: "pointer", boxShadow: "0 2px 6px rgba(30, 64, 175, 0.45)" },
   searchBarWrapper: { position: "relative", width: "100%" },
-  searchIcon: { position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#64748b" },
+  searchIcon: { position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#64748b", zIndex: 2, pointerEvents: "none" },
   searchInputField: { width: "100%", padding: "10px 10px 10px 35px", borderRadius: "8px", border: "1px solid var(--border-color)", backgroundColor: "var(--bg-input)", color: "var(--text-main)", fontSize: "13.5px", boxSizing: "border-box" },
 
   vaultToolbar: { display: "flex", alignItems: "center", gap: "14px", width: "100%", flexWrap: "wrap" },
