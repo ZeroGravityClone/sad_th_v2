@@ -131,6 +131,8 @@ La interfaz se organiza en **pestañas** visibles en la barra superior tras inic
 | **Configuración** | `settings` | Centro de Administración: respaldo SQL/JSON, healthcheck D1/B2 y directorio de usuarios con permisos en línea | Solo ADMIN |
 | Asistente IA | `ai` | Chat de consulta normativa (la pestaña está oculta; su lógica permanece intacta) | Oculta |
 
+**Animaciones de entrada:** las cuatro pestañas visibles (Digitalización, Visor de Documentos, Estadísticas y Configuración) comparten una animación de *fade* + desplazamiento ascendente de 0,5 s que se repite cada vez que se cambia de pestaña, escalonada por bloques: primero la cabecera, barra de herramientas o panel/lista izquierdo y **90 ms después** la tabla, el panel derecho o la rejilla de tarjetas (en Estadísticas el escalonado propio de tarjeta y tablas está descrito en §9.6).
+
 ### 4.3 Inteligencia artificial
 
 | Función | Endpoint | Qué hace |

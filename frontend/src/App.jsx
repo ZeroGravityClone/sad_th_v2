@@ -127,10 +127,10 @@ const globalCss = `
   .preview-zoom-btn:hover { background-color: rgba(147, 197, 253, 0.2); color: #fff; }
   .preview-stage::-webkit-scrollbar { width: 10px; height: 10px; }
 
-  @keyframes statsFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes enterFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
   @keyframes statsBarGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-  .stats-fade { animation: statsFadeUp 0.5s ease both; }
+  .tab-enter { animation: enterFadeUp 0.5s ease both; }
   .stats-bar-cell { position: relative; }
   .stats-bar { transform-origin: left center; animation: statsBarGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; transition: filter 0.2s ease, box-shadow 0.2s ease; cursor: pointer; }
   .stats-row { transition: background-color 0.2s ease; }
@@ -146,7 +146,7 @@ const BarChartTable = ({ title, rows, delay }) => {
   const headerCell = { fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--text-sub)", borderBottom: "1px solid var(--border-color)", paddingBottom: "8px" };
 
   return (
-    <div className="stats-fade" style={{ flex: "1 1 440px", minWidth: 0, backgroundColor: "var(--bg-app)", padding: "24px 22px", borderRadius: "12px", border: "1px dashed var(--border-color)", animationDelay: `${delay || 0}ms` }}>
+    <div className="tab-enter" style={{ flex: "1 1 440px", minWidth: 0, backgroundColor: "var(--bg-app)", padding: "24px 22px", borderRadius: "12px", border: "1px dashed var(--border-color)", animationDelay: `${delay || 0}ms` }}>
       <h4 style={{ margin: "0 0 14px", color: "var(--text-main)", fontSize: "17px" }}>{title}</h4>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
@@ -1813,7 +1813,7 @@ function App() {
 
             {activeTab === "archive" && (
               <div style={{display: "flex", flexDirection: "column", gap: "14px", width: "100%"}}>
-                <div style={styles.vaultToolbar}>
+                <div className="tab-enter" style={styles.vaultToolbar}>
                   <div style={{display: "flex", alignItems: "center", flexShrink: 0}}>
                     <h3 style={{margin: 0, fontSize: "18px", fontWeight: 700, color: "#ffffff", whiteSpace: "nowrap"}}>Bóveda Digital</h3>
                   </div>
@@ -1830,7 +1830,7 @@ function App() {
                     </div>
                   )}
                 </div>
-                <div data-vault-root style={{position: "relative", display: "flex", flexDirection: "column", width: "100%"}}>
+                <div data-vault-root className="tab-enter" style={{position: "relative", display: "flex", flexDirection: "column", width: "100%", animationDelay: "90ms"}}>
                   <div style={styles.vaultCard}>
                     {!recordsLoaded ? (
                       <div style={styles.placeholderBox}><FolderArchive size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>Bóveda Cerrada</p></div>
@@ -1932,7 +1932,7 @@ function App() {
 
             {activeTab === "pdf_scans" && (
               <div style={styles.splitLayout}>
-                <div style={styles.leftCol}>
+                <div className="tab-enter" style={styles.leftCol}>
                   <div tabIndex={-1} onKeyDown={handleVisorKeyDown} className="visor-panel" style={{...styles.medicalForm, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)"}}>
                     <h4 style={{...styles.sectionTitle, margin: 0, fontSize: "15px"}}>
                       <FolderArchive size={18} color="#38bdf8" style={{marginRight: "8px"}} /> Selector de Expedientes
@@ -1961,7 +1961,7 @@ function App() {
                     </div>
                   </div>
                 </div>
-                <div style={styles.rightCol}>
+                <div className="tab-enter" style={{...styles.rightCol, animationDelay: "90ms"}}>
                   {!visorSelectedWorker ? (
                     <div style={{...styles.placeholderBox, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px dashed rgba(255, 255, 255, 0.15)", minHeight: "420px"}}>
                       <FolderArchive size={48} color="#475569" style={{marginBottom: "10px"}} />
@@ -2091,7 +2091,7 @@ function App() {
                 ) : (
                   <>
                     <div style={{display: "flex", justifyContent: "center"}}>
-                      <div className="stats-fade" style={{display: "flex", alignItems: "center", gap: "16px", backgroundColor: "var(--bg-app)", border: "1px dashed var(--border-color)", borderRadius: "12px", padding: "16px 30px"}}>
+                      <div className="tab-enter" style={{display: "flex", alignItems: "center", gap: "16px", backgroundColor: "var(--bg-app)", border: "1px dashed var(--border-color)", borderRadius: "12px", padding: "16px 30px"}}>
                         <Database size={30} color="#0d9488" />
                         <div style={{textAlign: "left"}}>
                           <span style={{display: "block", fontSize: "30px", fontWeight: 800, lineHeight: 1.1, color: "var(--text-main)"}}>{statsData.total}</span>
@@ -2111,7 +2111,7 @@ function App() {
 
             {activeTab === "settings" && user?.role === "ADMIN" && (
               <div style={{display: "flex", flexDirection: "column", gap: "18px", width: "100%"}}>
-                <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px"}}>
+                <div className="tab-enter" style={{display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px"}}>
                   <div>
                     <h2 style={{color: "var(--text-main)", margin: 0, fontSize: "20px", display: "flex", alignItems: "center", gap: "10px"}}><Settings size={22} color="#0d9488" /> Centro de Administración</h2>
                     <p style={{color: "var(--text-sub)", margin: "6px 0 0 0", fontSize: "13px"}}>Respaldo de continuidad, altas de usuario y control de accesos en un solo panel.</p>
@@ -2121,7 +2121,7 @@ function App() {
 
                 {userSuccessMsg && <div style={styles.alertSuccess}>{userSuccessMsg}</div>}
 
-                <div style={styles.splitLayout}>
+                <div className="tab-enter" style={{...styles.splitLayout, animationDelay: "90ms"}}>
                   <div style={styles.leftCol}>
                     <div style={{display: "flex", flexDirection: "column", gap: "18px", width: "100%"}}>
                       <div style={styles.adminCard}>
