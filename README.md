@@ -125,7 +125,7 @@ La interfaz se organiza en **pestañas** visibles en la barra superior tras inic
 
 | Pestaña | `id` | Descripción | Visibilidad |
 | --- | --- | --- | --- |
-| **Digitalización** | `archive` | *Bóveda Digital* a 100 % de ancho: barra unificada (búsqueda, **+ Nuevo Expediente**, **Subir Archivo**), tabla de alta densidad y modal de expediente (nuevo/modificar) | ADMIN y GUEST |
+| **Digitalización** | `archive` | *Bóveda Digital* a 100 % de ancho: barra unificada (búsqueda, **+ Nuevo Expediente**, **📎 Subir Archivo**), tabla de alta densidad y modal de expediente (nuevo/modificar) | ADMIN y GUEST |
 | **Visor de Documentos** | `pdf_scans` | Selector de expedientes con sus documentos, visor con zoom y descarga de carpeta .ZIP | ADMIN y GUEST |
 | **Estadísticas** | `stats` | Conteo total de expedientes + 2 tablas de gráficos de barras (demografía laboral con Fallecidos y estado documental) | ADMIN y GUEST |
 | **Configuración** | `settings` | Centro de Administración: respaldo SQL/JSON, healthcheck D1/B2 y directorio de usuarios con permisos en línea | Solo ADMIN |
@@ -252,7 +252,7 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
 > **Cierre de modales:** todos los modales (nuevo/modificar expediente, diálogo de confirmación, editar documento, visor de archivos y *Expediente Laboral*) usan ahora el mismo botón **X circular de vidrio traslúcido** (fondo `rgba(255, 255, 255, 0.06)`, borde tenue y hover iluminado con halo cian), en lugar del antiguo cuadro rojo.
 
-> **Paleta de color armonizada:** la interfaz se basa en fondos azul marino/pizarra (`#0b1329`, `#0f172a`, `rgba(15, 23, 42, 0.75)`), acentos **azul institucional `#0052cc`** y **teal `#0d9488`** (hover `#14b8a6`), textos y enlaces en **blanco `#ffffff`**, **cian `#38bdf8`** y **pizarra `#94a3b8` / `#cbd5e1`**, y badges de estado en **esmeralda `#34d399`** (COMPLETO), **ámbar `#fbbf24`** (PENDIENTE/JUBILADO) y **pizarra `#cbd5e1`** (CRÍTICO). El **morado fue eliminado** de la interfaz: el botón de auto-registro pasó a **teal `#0d9488`** (hover `#14b8a6`, ahora llamado **Subir Archivo**), la píldora *Analizando...* usa teal/cian y los avisos GUEST fueron a pizarra. El **rojo queda reservado** fuera de las fichas: el badge **CRÍTICO de la tabla de la Bóveda es pizarra neutra** (`rgba(148, 163, 184, 0.1)` con borde `0.25` y texto `#cbd5e1`, conservando el `! CRÍTICO`), mientras que **Confirmar**, **Eliminar**, los **iconos y textos PDF**, el **toast de error**, *Sin conexión* e *Inactivo* mantienen el rojo.
+> **Paleta de color armonizada:** la interfaz se basa en fondos azul marino/pizarra (`#0b1329`, `#0f172a`, `rgba(15, 23, 42, 0.75)`), acentos **azul institucional `#0052cc`** y **teal `#0d9488`** (hover `#14b8a6`), textos y enlaces en **blanco `#ffffff`**, **cian `#38bdf8`** y **pizarra `#94a3b8` / `#cbd5e1`**, y badges de estado en **esmeralda `#34d399`** (COMPLETO), **ámbar `#fbbf24`** (PENDIENTE/JUBILADO) y **pizarra `#cbd5e1`** (CRÍTICO). El **morado fue eliminado** de la interfaz: el botón de auto-registro es ahora **solo un icono 📎 de adjuntar, sin texto, en azul oscuro `#003d99`** (hover `#0052cc`), la píldora *Analizando...* usa teal/cian y los avisos GUEST fueron a pizarra. El **rojo queda reservado** fuera de las fichas: el badge **CRÍTICO de la tabla de la Bóveda es pizarra neutra** (`rgba(148, 163, 184, 0.1)` con borde `0.25` y texto `#cbd5e1`, conservando el `! CRÍTICO`), mientras que **Confirmar**, **Eliminar**, los **iconos y textos PDF**, el **toast de error**, *Sin conexión* e *Inactivo* mantienen el rojo.
 
 ### 9.1 Iniciar sesión
 
@@ -276,7 +276,7 @@ La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción supe
 | --- | --- |
 | **Izquierda** | Título **Bóveda Digital** en una sola línea tipográfica sobria: blanco `#ffffff`, 18 px, bold (sin contador en vivo: el total de registros se consulta en la pestaña *Estadísticas*) |
 | **Centro** | Búsqueda en tiempo real **Buscar por Cédula o Nombre...** (ancho máximo 440 px) |
-| **Derecha (solo ADMIN)** | **+ Nuevo Expediente** en azul institucional `#0052cc` (abre el modal de ingreso con los campos en blanco) y **Subir Archivo** en teal `#0d9488` con hover brillante `#14b8a6` (auto-registro con IA) |
+| **Derecha (solo ADMIN)** | **+ Nuevo Expediente** en azul institucional `#0052cc` (abre el modal de ingreso con los campos en blanco) y **📎 Subir Archivo** —solo icono de adjuntar, sin texto— en azul oscuro `#003d99` con hover `#0052cc` (auto-registro con IA; muestra un spinner mientras analiza) |
 
 **Modal de expediente (nuevo / modificar).** El formulario vive en un modal Glassmorphism institucional (`rgba(15, 23, 42, 0.9)`, `backdrop-filter: blur(20px)`, borde sutil, **X** en la esquina superior derecha):
 
@@ -285,10 +285,11 @@ La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción supe
 3. Escribe las observaciones de archivo.
 4. Pulsa **Guardar Expediente** para crear el registro: al guardarse, el modal se cierra y la lista se refresca.
 5. Para editar, pulsa el **✎ lápiz** de cualquier fila: el modal se abre con el título **Modificar Expediente: [Nombre]**, los campos precargados y el botón **Guardar Cambios**. La **X**, **Cancelar** o el clic fuera de la tarjeta cierran sin guardar.
+6. **Menús desplegables sin cierre por scroll:** los campos **Estatus Laboral** y **Estado Documental** (y los demás desplegables del sistema: *Categoría* y *Estado Documental* del editor de metadatos, y *Rol* en Usuarios) usan un desplegable propio estilo vidrio que **no se cierra al hacer scroll con la rueda del ratón**: la rueda desplaza la lista por dentro mientras el fondo permanece fijo. Se cierra con un clic fuera, con `Esc` o eligiendo una opción; se navega con las flechas `↑` `↓` y se confirma con `Enter`.
 
-**Navegación con el teclado:** dentro del modal las flechas **↓** y **↑** mueven el foco de un campo al siguiente o al anterior (Nombres → Apellidos → Cédula → Correo → Fecha → Teléfono → Dirección → Cargo → Estatus Laboral → Estado Documental → Observaciones → botones), y el contenido del campo queda seleccionado para sobrescribirlo. En **Observaciones** las flechas mueven el cursor dentro del texto; en la primera o última línea pasan al campo contiguo.
+**Navegación con el teclado:** dentro del modal las flechas **↓** y **↑** mueven el foco de un campo al siguiente o al anterior (Nombres → Apellidos → Cédula → Correo → Fecha → Teléfono → Dirección → Cargo → Estatus Laboral → Estado Documental → Observaciones → botones), y el contenido del campo queda seleccionado para sobrescribirlo. En **Observaciones** las flechas mueven el cursor dentro del texto; en la primera o última línea pasan al campo contiguo. Sobre un **desplegable**, las flechas abren y navegan su lista en lugar de moverse entre campos.
 
-**Subida automática con IA:** el botón **Subir Archivo** de la barra abre el selector de archivos (PDF o imagen). La API extrae los datos con visión artificial, crea el expediente **y** su primer documento. Durante el proceso se muestra el overlay *Escaneando…* y al terminar aparece un toast de confirmación.
+**Subida automática con IA:** el botón **📎 Subir Archivo** de la barra —solo icono de adjuntar, sin texto, en azul oscuro `#003d99`; mientras analiza muestra un spinner en lugar del icono— abre el selector de archivos (PDF o imagen). La API extrae los datos con visión artificial, crea el expediente **y** su primer documento. Durante el proceso se muestra el overlay *Escaneando…* y al terminar aparece un toast de confirmación.
 
 > Los usuarios **GUEST** ven solo la barra (sin los botones de creación) y la tabla: modo consulta, sin modificar registros.
 

@@ -5,7 +5,7 @@ import {
   Phone, Mail, FileText, Edit, RefreshCw, X, Search, 
   MapPin, CreditCard, Bot, Send, ShieldAlert,
   Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
-  ChartColumn, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
+  ChartColumn, Settings, Clock, ChevronDown, File, ExternalLink, CheckCircle, Users,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2,
   Database, HardDrive, UserPlus, MoreVertical
 } from "lucide-react";
@@ -41,8 +41,12 @@ const globalCss = `
   .btn-danger:hover { color: #fff !important; background-color: #ef4444 !important; }
   .btn-warning:hover { color: #fff !important; background-color: #f59e0b !important; }
   .btn-info:hover { color: #fff !important; background-color: #3b82f6 !important; }
-  .btn-teal { background-color: #0d9488; color: #ffffff; }
-  .btn-teal:hover { background-color: #14b8a6; }
+  .btn-attach { background-color: #003d99; color: #ffffff; }
+  .btn-attach:hover { background-color: #0052cc; }
+  .glass-select-menu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40; max-height: 176px; overflow-y: auto; padding: 4px; border-radius: 8px; background-color: rgba(15, 23, 42, 0.97); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.75); animation: fadeInScale 0.15s ease-out forwards; }
+  .glass-select-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 10px; border: none; border-radius: 6px; background-color: transparent; color: #e2e8f0; font-family: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+  .glass-select-item:hover { background-color: rgba(0, 82, 204, 0.3); color: #ffffff; }
+  .glass-select-item.is-active { background-color: rgba(0, 82, 204, 0.45); color: #ffffff; font-weight: 700; }
 
   .card-interactive { transition: all 0.3s ease; border-left: 4px solid #0d9488; }
   .card-interactive:hover { transform: translateX(6px); background-color: var(--bg-card) !important; box-shadow: 0 8px 20px rgba(0,0,0,0.4); border-left: 4px solid #34d399; }
@@ -209,6 +213,106 @@ const BarChartTable = ({ title, rows, delay }) => {
           })}
         </tbody>
       </table>
+    </div>
+  );
+};
+
+const GlassSelect = ({ value, onChange, options }) => {
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const rootRef = useRef(null);
+  const listRef = useRef(null);
+  const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutsideDown = (event) => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
+    };
+    const onEscape = (event) => {
+      if (event.key === "Escape") {
+        event.stopImmediatePropagation();
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutsideDown);
+    document.addEventListener("keydown", onEscape, true);
+    return () => {
+      document.removeEventListener("mousedown", onOutsideDown);
+      document.removeEventListener("keydown", onEscape, true);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const list = listRef.current;
+    if (!list) return;
+    const onWheel = (event) => {
+      event.preventDefault();
+      list.scrollTop += event.deltaY;
+    };
+    list.addEventListener("wheel", onWheel, { passive: false });
+    return () => list.removeEventListener("wheel", onWheel);
+  }, [open]);
+
+  const openMenu = () => {
+    setActiveIndex(selectedIndex);
+    setOpen(true);
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!open) {
+        openMenu();
+        return;
+      }
+      if (event.key === "ArrowDown") setActiveIndex((index) => Math.min(options.length - 1, index + 1));
+      else setActiveIndex((index) => Math.max(0, index - 1));
+    } else if ((event.key === "Enter" || event.key === " ") && open) {
+      event.preventDefault();
+      event.stopPropagation();
+      const option = options[activeIndex];
+      if (option) {
+        onChange(option.value);
+        setOpen(false);
+      }
+    } else if (event.key === "Tab") {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div ref={rootRef} style={{ position: "relative" }} onKeyDown={handleKeyDown}>
+      <button
+        type="button"
+        onClick={() => (open ? setOpen(false) : openMenu())}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        style={{ ...styles.formInput, position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", paddingRight: "30px", cursor: "pointer", textAlign: "left" }}
+        className="input-interactive"
+      >
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{options[selectedIndex] ? options[selectedIndex].label : ""}</span>
+        <ChevronDown size={15} style={{ position: "absolute", right: "10px", top: "50%", transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s ease", pointerEvents: "none", color: "#94a3b8" }} />
+      </button>
+      {open && (
+        <div ref={listRef} role="listbox" className="glass-select-menu">
+          {options.map((option, index) => (
+            <button
+              type="button"
+              key={option.value}
+              role="option"
+              aria-selected={option.value === value}
+              className={`glass-select-item${index === activeIndex ? " is-active" : ""}`}
+              onMouseEnter={() => setActiveIndex(index)}
+              onClick={() => { onChange(option.value); setOpen(false); }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
@@ -1557,15 +1661,11 @@ function App() {
                 <div style={styles.grid2Col}>
                   <div style={styles.inputGroup}>
                     <label style={{fontSize:"11px", color:"#94a3b8", marginLeft:"5px"}}>Estatus Laboral</label>
-                    <select value={workStatus} onChange={(e) => setWorkStatus(e.target.value)} style={styles.formInput} className="input-interactive">
-                      {visibleWorkStatusOptions.map(s => <option key={s} value={s}>{s}</option>)}
-                    </select>
+                    <GlassSelect value={workStatus} onChange={setWorkStatus} options={visibleWorkStatusOptions.map((s) => ({ value: s, label: s }))} />
                   </div>
                   <div style={styles.inputGroup}>
                     <label style={{fontSize:"11px", color:"#94a3b8", marginLeft:"5px"}}>Estado Documental</label>
-                    <select value={docStatus} onChange={(e) => setDocStatus(e.target.value)} style={styles.formInput} className="input-interactive">
-                      <option value="COMPLETO">Expediente Completo</option><option value="PENDIENTE">Faltan Documentos</option><option value="CRITICO">Faltan Docs. Críticos</option>
-                    </select>
+                    <GlassSelect value={docStatus} onChange={setDocStatus} options={[{ value: "COMPLETO", label: "Expediente Completo" }, { value: "PENDIENTE", label: "Faltan Documentos" }, { value: "CRITICO", label: "Faltan Docs. Críticos" }]} />
                   </div>
                 </div>
                 <div style={styles.inputWithIcon}>
@@ -1618,21 +1718,11 @@ function App() {
                 </div>
                 <div style={styles.inputGroup}>
                   <label style={{fontSize: "11px", color: "var(--text-sub)", marginLeft: "5px"}}>Categoría</label>
-                  <select value={editDocCategory} onChange={(e) => setEditDocCategory(e.target.value)} style={styles.formInput} className="input-interactive">
-                    <option value="Cédula">Cédula</option>
-                    <option value="Título">Título</option>
-                    <option value="Contrato">Contrato</option>
-                    <option value="Certificado Médico">Certificado Médico</option>
-                    <option value="Otros">Otros</option>
-                  </select>
+                  <GlassSelect value={editDocCategory} onChange={setEditDocCategory} options={[{ value: "Cédula", label: "Cédula" }, { value: "Título", label: "Título" }, { value: "Contrato", label: "Contrato" }, { value: "Certificado Médico", label: "Certificado Médico" }, { value: "Otros", label: "Otros" }]} />
                 </div>
                 <div style={styles.inputGroup}>
                   <label style={{fontSize: "11px", color: "var(--text-sub)", marginLeft: "5px"}}>Estado Documental</label>
-                  <select value={editDocStatus} onChange={(e) => setEditDocStatus(e.target.value)} style={styles.formInput} className="input-interactive">
-                    <option value="digitalizado">Digitalizado</option>
-                    <option value="COMPLETO">Completo</option>
-                    <option value="PENDIENTE">Pendiente</option>
-                  </select>
+                  <GlassSelect value={editDocStatus} onChange={setEditDocStatus} options={[{ value: "digitalizado", label: "Digitalizado" }, { value: "COMPLETO", label: "Completo" }, { value: "PENDIENTE", label: "Pendiente" }]} />
                 </div>
                 <div style={{display: "flex", gap: "10px", marginTop: "5px"}}>
                   <button type="button" onClick={handleCloseEditDoc} style={{...styles.btnPrimary, backgroundColor: "#334155", color: "#fff"}} className="btn-interactive">Cancelar</button>
@@ -1938,7 +2028,7 @@ function App() {
                   {user?.role === "ADMIN" && (
                     <div style={{display: "flex", gap: "8px", flexShrink: 0}}>
                       <button type="button" onClick={handleOpenNewWorker} style={{...styles.btnPrimary, width: "auto", backgroundColor: "#0052cc", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive btn-electric-blue"><Plus size={16} /> Nuevo Expediente</button>
-                      <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, width: "auto", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive btn-teal" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado"><Upload size={16} /> {isAutoRegistering ? "Escaneando..." : "Subir Archivo"}</button>
+                      <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, width: "auto", display: "flex", alignItems: "center", justifyContent: "center"}} className="btn-interactive btn-attach" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado">{isAutoRegistering ? <Loader2 size={17} style={{animation: "spin 1s linear infinite"}} /> : <Paperclip size={17} />}</button>
                       <input type="file" ref={autoRegisterInputRef} onChange={handleAutoRegisterWorker} accept=".pdf,image/*" style={{display: "none"}} />
                     </div>
                   )}
@@ -2298,10 +2388,7 @@ function App() {
                           </div>
                           <div style={styles.inputGroup}>
                             <label style={styles.inputLabel}>Rol</label>
-                            <select value={newUserRole} onChange={(e) => setNewUserRole(e.target.value)} style={styles.formInput} className="input-interactive">
-                              <option value="GUEST">GUEST</option>
-                              <option value="ADMIN">ADMIN</option>
-                            </select>
+                            <GlassSelect value={newUserRole} onChange={setNewUserRole} options={[{ value: "GUEST", label: "GUEST" }, { value: "ADMIN", label: "ADMIN" }]} />
                           </div>
                           <button type="submit" style={{...styles.btnPrimary, display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: "14px"}} className="btn-interactive btn-electric-blue"><Plus size={16} /> Crear Usuario</button>
                         </form>
@@ -2360,10 +2447,7 @@ function App() {
                                     </div>
                                     <div style={styles.inputGroup}>
                                       <label style={{fontSize: "11px", color: "var(--text-sub)"}}>Rol</label>
-                                      <select value={editUserRole} onChange={(e) => setEditUserRole(e.target.value)} style={styles.formInput} className="input-interactive">
-                                        <option value="GUEST">GUEST</option>
-                                        <option value="ADMIN">ADMIN</option>
-                                      </select>
+                                      <GlassSelect value={editUserRole} onChange={setEditUserRole} options={[{ value: "GUEST", label: "GUEST" }, { value: "ADMIN", label: "ADMIN" }]} />
                                     </div>
                                   </div>
                                   {editUserRole === "GUEST" && (
