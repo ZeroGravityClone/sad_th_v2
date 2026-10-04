@@ -365,6 +365,7 @@ Desde el icono **Análisis** (🧠) de cada fila de la Bóveda Digital (solo vis
 
 - Lista **maestro–detallada** de todos los documentos del sistema, con buscador global.
 - Al seleccionar un documento se muestran sus metadatos y la vista previa del archivo (URL firmada); el botón **Ver** abre el mismo **visor emergente con zoom** descrito en §9.3, sin salir de la pestaña.
+- **Ficha del expediente (diseño renovado):** cabecera con degradado azul institucional `rgba(0, 82, 204, 0.32)` → translúcido, avatar circular de 46 px con las iniciales, nombre en blanco con la **C.I.** en cian `#38bdf8` debajo y píldora de estatus con punto (`• ACTIVO`, tono cian/ámbar según estatus). Los seis datos (Nombres, Apellidos, Cédula, Cargo, Estatus Laboral, Correo Electrónico) se presentan como **fichas** con fondo `rgba(255, 255, 255, 0.04)`, borde al 8 %, radio 10 px y etiqueta en mayúsculas con icono; al pasar el cursor la ficha se realza (borde cian al 30 %). El correo es un enlace `mailto:` en cian (o *No registrado* en gris itálica) y el Estatus Laboral muestra la píldora con su tono.
 - **Descargar Carpeta Completa (.ZIP)**: botón situado bajo la ficha del expediente seleccionado; genera el mismo dossier descrito en §9.2 (todos los escaneos agrupados por categoría + la Ficha de Personal en PDF).
 - Como **ADMIN** puedes editar nombre, categoría, número de carpeta y estatus del documento, o eliminarlo (el objeto también se borra de B2).
 

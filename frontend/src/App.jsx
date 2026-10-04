@@ -106,6 +106,9 @@ const globalCss = `
 
   .visor-panel:focus { outline: none; }
   .visor-item { transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; }
+
+  .visor-field { transition: border-color 0.15s ease, background-color 0.15s ease; }
+  .visor-field:hover { border-color: rgba(56, 189, 248, 0.3); background-color: rgba(255, 255, 255, 0.06); }
   .visor-item:focus, .visor-item:focus-visible { outline: none; box-shadow: none; }
 
   .preview-panel:focus { outline: none; }
@@ -1419,6 +1422,8 @@ function App() {
     return statusMatch ? statusMatch[1] : "ACTIVO";
   })();
 
+  const visorTone = getStatusTone(visorWorkStatus);
+
   const previewKind = previewDoc ? getPreviewKind(previewDoc) : "other";
   const previewUrl = previewDoc ? getPreviewUrl(previewDoc.file_path) : "";
 
@@ -2014,42 +2019,52 @@ function App() {
                     </div>
                   ) : (
                     <div style={{display: "flex", flexDirection: "column", gap: "16px", width: "100%"}}>
-                      <div style={{backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "16px", padding: "20px", display: "flex", flexDirection: "column", gap: "14px"}}>
-                        <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255, 255, 255, 0.1)", paddingBottom: "12px"}}>
-                          <h3 style={{margin: 0, fontSize: "17px", color: "var(--text-main)"}}>{visorSelectedWorker.first_name} {visorSelectedWorker.last_name}</h3>
-                          <span style={{...styles.patientIdBadge, backgroundColor: "#0052cc"}}>{visorWorkStatus}</span>
+                      <div style={{backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "16px", overflow: "hidden", display: "flex", flexDirection: "column"}}>
+                        <div style={{display: "flex", alignItems: "center", gap: "14px", padding: "18px 20px", borderBottom: "1px solid rgba(255, 255, 255, 0.08)", background: "linear-gradient(135deg, rgba(0, 82, 204, 0.32) 0%, rgba(15, 23, 42, 0.06) 75%)"}}>
+                          <div style={{width: "46px", height: "46px", flexShrink: 0, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0, 82, 204, 0.4)", border: "1px solid rgba(147, 197, 253, 0.45)", color: "#93c5fd", fontSize: "16px", fontWeight: "bold", letterSpacing: "0.5px"}}>
+                            {visorSelectedWorker.first_name?.[0]}{visorSelectedWorker.last_name?.[0]}
+                          </div>
+                          <div style={{display: "flex", flexDirection: "column", gap: "3px", minWidth: 0}}>
+                            <h3 style={{margin: 0, fontSize: "17px", color: "#ffffff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}} title={`${visorSelectedWorker.first_name} ${visorSelectedWorker.last_name}`}>{visorSelectedWorker.first_name} {visorSelectedWorker.last_name}</h3>
+                            <span style={{display: "flex", alignItems: "center", gap: "5px", fontSize: "12px", color: "#38bdf8"}}><CreditCard size={12} /> C.I. {visorSelectedWorker.cedula}</span>
+                          </div>
+                          <span style={{marginLeft: "auto", flexShrink: 0, display: "inline-flex", alignItems: "center", fontSize: "11px", fontWeight: "bold", padding: "4px 11px", borderRadius: "999px", color: visorTone.color, backgroundColor: visorTone.bg, border: `1px solid ${visorTone.border}`}}>• {visorWorkStatus}</span>
                         </div>
-                        <div style={{display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px"}}>
-                          <div style={styles.inputGroup}>
-                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Nombres</label>
-                            <p style={{margin: "3px 0 0 0", fontSize: "14px", color: "var(--text-main)", fontWeight: "bold"}}>{visorSelectedWorker.first_name}</p>
+                        <div style={{padding: "18px 20px", display: "flex", flexDirection: "column", gap: "14px"}}>
+                          <div style={{display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px"}}>
+                            <div className="visor-field" style={styles.visorField}>
+                              <span style={styles.visorFieldLabel}><User size={12} /> Nombres</span>
+                              <span style={{...styles.visorFieldValue, color: "#ffffff", fontWeight: "700"}}>{visorSelectedWorker.first_name}</span>
+                            </div>
+                            <div className="visor-field" style={styles.visorField}>
+                              <span style={styles.visorFieldLabel}><Users size={12} /> Apellidos</span>
+                              <span style={{...styles.visorFieldValue, color: "#ffffff", fontWeight: "700"}}>{visorSelectedWorker.last_name}</span>
+                            </div>
+                            <div className="visor-field" style={styles.visorField}>
+                              <span style={styles.visorFieldLabel}><CreditCard size={12} /> Cédula</span>
+                              <span style={{...styles.visorFieldValue, color: "#38bdf8"}}>{visorSelectedWorker.cedula}</span>
+                            </div>
+                            <div className="visor-field" style={styles.visorField}>
+                              <span style={styles.visorFieldLabel}><Briefcase size={12} /> Cargo</span>
+                              <span style={styles.visorFieldValue}>{visorSelectedWorker.cargo || "Sin cargo registrado"}</span>
+                            </div>
+                            <div className="visor-field" style={styles.visorField}>
+                              <span style={styles.visorFieldLabel}><CheckCircle size={12} /> Estatus Laboral</span>
+                              <span style={{display: "inline-flex", alignItems: "center", alignSelf: "flex-start", fontSize: "11.5px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: visorTone.color, backgroundColor: visorTone.bg, border: `1px solid ${visorTone.border}`}}>• {visorWorkStatus}</span>
+                            </div>
+                            <div className="visor-field" style={styles.visorField}>
+                              <span style={styles.visorFieldLabel}><Mail size={12} /> Correo Electrónico</span>
+                              {visorSelectedWorker.email
+                                ? <a href={`mailto:${visorSelectedWorker.email}`} style={{...styles.visorFieldValue, color: "#38bdf8", textDecoration: "none"}}>{visorSelectedWorker.email}</a>
+                                : <span style={{...styles.visorFieldValue, color: "#64748b", fontStyle: "italic", fontWeight: "400"}}>No registrado</span>}
+                            </div>
                           </div>
-                          <div style={styles.inputGroup}>
-                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Apellidos</label>
-                            <p style={{margin: "3px 0 0 0", fontSize: "14px", color: "var(--text-main)", fontWeight: "bold"}}>{visorSelectedWorker.last_name}</p>
-                          </div>
-                          <div style={styles.inputGroup}>
-                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Cédula</label>
-                            <p style={{margin: "3px 0 0 0", fontSize: "14px", color: "#38bdf8", fontWeight: "bold"}}>{visorSelectedWorker.cedula}</p>
-                          </div>
-                          <div style={styles.inputGroup}>
-                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Cargo</label>
-                            <p style={{margin: "3px 0 0 0", fontSize: "13px", color: "var(--text-main)"}}>{visorSelectedWorker.cargo || "Sin cargo registrado"}</p>
-                          </div>
-                          <div style={styles.inputGroup}>
-                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Estatus Laboral</label>
-                            <p style={{margin: "3px 0 0 0", fontSize: "13px", color: "var(--text-main)", fontWeight: "bold"}}>{visorWorkStatus}</p>
-                          </div>
-                          <div style={styles.inputGroup}>
-                            <label style={{fontSize: "11px", color: "var(--text-sub)", fontWeight: "600"}}>Correo Electrónico</label>
-                            <p style={{margin: "3px 0 0 0", fontSize: "13px", color: "var(--text-main)"}}>{visorSelectedWorker.email || "No registrado"}</p>
-                          </div>
+                          <button type="button" onClick={() => handleDownloadDossier(visorSelectedWorker)} disabled={zippingWorkerId !== null}
+                            style={{width: "100%", marginTop: "2px", padding: "12px", fontSize: "14px", justifyContent: "center", gap: "8px", opacity: zippingWorkerId ? 0.7 : 1}}
+                            className="btn-interactive btn-glass" title="Descarga todos los escaneos del expediente (Cédula, Contrato, Seguro Social, etc.) junto con la Ficha de Personal en PDF">
+                            <FolderArchive size={16} color="#2dd4bf" /> {zippingWorkerId === visorSelectedWorker.id ? "Empaquetando la carpeta..." : "Descargar Carpeta Completa (.ZIP)"}
+                          </button>
                         </div>
-                        <button type="button" onClick={() => handleDownloadDossier(visorSelectedWorker)} disabled={zippingWorkerId !== null}
-                          style={{width: "100%", marginTop: "2px", padding: "12px", fontSize: "14px", justifyContent: "center", gap: "8px", opacity: zippingWorkerId ? 0.7 : 1}}
-                          className="btn-interactive btn-glass" title="Descarga todos los escaneos del expediente (Cédula, Contrato, Seguro Social, etc.) junto con la Ficha de Personal en PDF">
-                          <FolderArchive size={16} color="#2dd4bf" /> {zippingWorkerId === visorSelectedWorker.id ? "Empaquetando la carpeta..." : "Descargar Carpeta Completa (.ZIP)"}
-                        </button>
                       </div>
                       <div>
                         <h4 style={{...styles.sectionTitle, margin: "0 0 12px 0", fontSize: "15px", gap: "8px"}}>
@@ -2421,6 +2436,9 @@ const styles = {
   cardHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" },
   patientName: { margin: 0, fontSize: "16px", color: "var(--text-main)", fontWeight: "bold" },
   patientIdBadge: { fontSize: "11px", padding: "2px 8px", borderRadius: "12px", color: "#fff", fontWeight: "bold" },
+  visorField: { display: "flex", flexDirection: "column", gap: "5px", padding: "11px 12px", backgroundColor: "rgba(255, 255, 255, 0.04)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", minWidth: 0 },
+  visorFieldLabel: { display: "flex", alignItems: "center", gap: "5px", fontSize: "10px", fontWeight: 700, letterSpacing: "0.7px", textTransform: "uppercase", color: "#64748b" },
+  visorFieldValue: { fontSize: "14px", fontWeight: 600, color: "#e2e8f0", margin: 0, wordBreak: "break-word" },
   cardDetails: { display: "flex", flexDirection: "column", gap: "6px" },
   detailRow: { display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", color: "var(--text-sub)" },
   historyBox: { backgroundColor: "var(--bg-card)", padding: "10px", borderRadius: "6px", marginTop: "8px" },
