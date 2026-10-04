@@ -1949,7 +1949,7 @@ function App() {
               </div>
             </form>
 
-            <span style={{position: "absolute", bottom: "20px", left: 0, right: 0, textAlign: "center", color: "#64748b", fontSize: "12px"}}>© 2026 Hospital General del Sur | All Rights Reserved</span>
+            <span style={{position: "absolute", bottom: "20px", left: 0, right: 0, textAlign: "center", color: "#64748b", fontSize: "12px"}}>@ 2026 Desarrollado por José Ochoa | All Rights Reserved</span>
           </div>
         ) : (
           // === DASHBOARD ===
@@ -2389,7 +2389,7 @@ function App() {
                             <label style={styles.inputLabel}>Rol</label>
                             <GlassSelect value={newUserRole} onChange={setNewUserRole} options={[{ value: "GUEST", label: "GUEST" }, { value: "ADMIN", label: "ADMIN" }]} />
                           </div>
-                          <button type="submit" style={{...styles.btnPrimary, display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: "14px"}} className="btn-interactive btn-electric-blue"><Plus size={16} /> Crear Usuario</button>
+                          <button type="submit" style={{...styles.btnPrimary, backgroundColor: "#0d9488", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: "14px"}} className="btn-interactive"><Plus size={16} /> Crear Usuario</button>
                         </form>
                       </div>
                     </div>
@@ -2483,7 +2483,7 @@ function App() {
                                   )}
                                   <div style={{display: "flex", gap: "10px"}}>
                                     <button type="button" onClick={handleCloseEditUser} className="btn-interactive btn-glass" style={{flex: 1, justifyContent: "center"}}>Cancelar</button>
-                                    <button type="submit" style={{...styles.btnPrimary, flex: 2, backgroundColor: "#003d99", fontSize: "14px"}} className="btn-interactive btn-deep-blue">Guardar Cambios</button>
+                                    <button type="submit" style={{...styles.btnPrimary, flex: 2, backgroundColor: "#0d9488", fontSize: "14px"}} className="btn-interactive">Guardar Cambios</button>
                                   </div>
                                 </form>
                               )}
