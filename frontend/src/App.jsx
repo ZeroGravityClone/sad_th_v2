@@ -1902,15 +1902,29 @@ function App() {
                                   <span title={`Estatus: ${status}`} style={{display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: "22px", minWidth: "130px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: statusTone.color, backgroundColor: statusTone.bg, border: `1px solid ${statusTone.border}`, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>• {status}</span>
                                 </div>
                                 <div style={{minWidth: 0, display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap"}}>
-                                  <span title={`Auditoría: ${badge.label}`} style={{display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: "22px", minWidth: "104px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: badge.color, backgroundColor: badge.bg, border: `1px solid ${badge.border}`}}>{badge.mark} {badge.label}</span>
-                                  <button type="button" className="vault-note" title="Ver nota del expediente" onMouseEnter={(e) => openNoteTip(w, notes, e)} onMouseLeave={scheduleNoteClose} style={{display: "inline-flex", alignItems: "center", boxSizing: "border-box", height: "22px", gap: "5px", padding: "0 9px", lineHeight: "1", fontSize: "11px", fontWeight: "600", color: "#94a3b8", backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "999px", cursor: "pointer"}}>
-                                    <FileText size={11} color="#64748b" /> Nota
-                                  </button>
+                                  {auditingWorkerId === w.id ? (
+                                    <span style={{display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", boxSizing: "border-box", height: "22px", minWidth: "104px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: "#a5b4fc", backgroundColor: "rgba(99, 102, 241, 0.16)", border: "1px solid rgba(129, 140, 248, 0.4)"}}>
+                                      <Loader2 size={12} color="#818cf8" style={{animation: "spin 1s linear infinite"}} /> Analizando...
+                                    </span>
+                                  ) : (
+                                    <>
+                                      <span title={`Auditoría: ${badge.label}`} style={{display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: "22px", minWidth: "104px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: badge.color, backgroundColor: badge.bg, border: `1px solid ${badge.border}`}}>{badge.mark} {badge.label}</span>
+                                      <button type="button" className="vault-note" title="Ver nota del expediente" onMouseEnter={(e) => openNoteTip(w, notes, e)} onMouseLeave={scheduleNoteClose} style={{display: "inline-flex", alignItems: "center", boxSizing: "border-box", height: "22px", gap: "5px", padding: "0 9px", lineHeight: "1", fontSize: "11px", fontWeight: "600", color: "#94a3b8", backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "999px", cursor: "pointer"}}>
+                                        <FileText size={11} color="#64748b" /> Nota
+                                      </button>
+                                    </>
+                                  )}
                                 </div>
                                 <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end"}}>
-                                  <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-icon" title="Acciones del expediente" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
-                                    <MoreVertical size={14} color="#94a3b8" />
-                                  </button>
+                                  {zippingWorkerId === w.id ? (
+                                    <span className="btn-glass" title="Empaquetando carpeta completa..." style={{padding: "6px", cursor: "progress"}}>
+                                      <Loader2 size={14} color="#2dd4bf" style={{animation: "spin 1s linear infinite"}} />
+                                    </span>
+                                  ) : (
+                                    <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-icon" title="Acciones del expediente" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
+                                      <MoreVertical size={14} color="#94a3b8" />
+                                    </button>
+                                  )}
                                 </div>
                               </div>
                             );
@@ -2046,6 +2060,7 @@ function App() {
                           <button type="button" onClick={() => handleDownloadDossier(visorSelectedWorker)} disabled={zippingWorkerId !== null}
                             style={{width: "100%", marginTop: "2px", padding: "12px", fontSize: "14px", justifyContent: "center", gap: "8px", opacity: zippingWorkerId ? 0.7 : 1}}
                             className="btn-interactive btn-glass" title="Descarga todos los escaneos del expediente (Cédula, Contrato, Seguro Social, etc.) junto con la Ficha de Personal en PDF">
+                            {zippingWorkerId === visorSelectedWorker.id && <Loader2 size={16} color="#2dd4bf" style={{animation: "spin 1s linear infinite"}} />}
                             <FolderArchive size={16} color="#2dd4bf" /> {zippingWorkerId === visorSelectedWorker.id ? "Empaquetando la carpeta..." : "Descargar Carpeta Completa (.ZIP)"}
                           </button>
                         </div>

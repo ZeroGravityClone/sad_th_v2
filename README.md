@@ -303,10 +303,10 @@ La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción supe
 | Menú **Acciones** | Función |
 | --- | --- |
 | **📎 Archivos** | Abre el modal de documentos escaneados (ver 9.3) |
-| **🧠 Análisis** | Ejecuta la auditoría documental con IA (ver 9.4); muestra *Analizando…* mientras dura (solo ADMIN) |
+| **🧠 Análisis** | Ejecuta la auditoría documental con IA (ver 9.4); al pulsarlo, la columna **Auditoría** de esa fila muestra una píldora *Analizando…* con icono de carga girando hasta que termina (solo ADMIN) |
 | **🖨 Imprimir Ficha** | **Restaurado:** abre la ficha de personal en una ventana lista para imprimir |
 | **⬇ Ficha en PDF** | **Restaurado:** exporta la ficha del expediente en PDF con jsPDF |
-| **📦 Carpeta Completa (.ZIP)** | Empaqueta el dossier completo descrito más abajo; muestra *Empaquetando…* mientras se genera |
+| **📦 Carpeta Completa (.ZIP)** | Empaqueta el dossier completo descrito más abajo; mientras se genera, el botón **⋮ de esa fila se sustituye por un icono de carga girando** (mismo tamaño, sin desplazar la columna) y el botón del Visor muestra *Empaquetando…* |
 | **✎ Editar** | Abre el modal **Modificar Expediente: [Nombre]** con los datos del trabajador precargados (solo ADMIN) |
 | **🗑 Eliminar** | Elimina el expediente tras el diálogo de confirmación (hover rojo; solo ADMIN) |
 
@@ -325,7 +325,7 @@ Expediente_V-12456789.zip
 
 - Los escaneos se agrupan por **categoría** y conservan su nombre original (si se repite se numeran ` (2)`, ` (3)`…).
 - El paquete se arma **en el navegador** con `fflate` (almacenado, sin recomprimir) y los bytes viajan por el nuevo endpoint autenticado `GET /documents/:id/file`, de modo que no depende de la configuración CORS de B2.
-- Mientras dura el empaquetado el botón muestra *Empaquetando…* y queda bloqueado para evitar dobles descargas.
+- Mientras dura el empaquetado el botón muestra un icono de carga girando junto al texto *Empaquetando…* y queda bloqueado para evitar dobles descargas.
 
 ### 9.3 Modal *Archivos Escaneados*
 
