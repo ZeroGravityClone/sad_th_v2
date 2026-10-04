@@ -131,13 +131,10 @@ const globalCss = `
   @keyframes statsBarGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
   .tab-enter { animation: enterFadeUp 0.5s ease both; }
-  .stats-bar-cell { position: relative; }
   .stats-bar { transform-origin: left center; animation: statsBarGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; transition: filter 0.2s ease, box-shadow 0.2s ease; cursor: pointer; }
   .stats-row { transition: background-color 0.2s ease; }
   .stats-row:hover { background-color: rgba(0, 82, 204, 0.16); }
   .stats-row:hover .stats-bar { filter: brightness(1.35) saturate(1.25); box-shadow: 0 0 10px rgba(56, 189, 248, 0.55); }
-  .stats-tip { position: absolute; left: 0; top: 50%; z-index: 20; padding: 5px 9px; border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 6px; background-color: rgba(2, 6, 23, 0.96); color: #ffffff; font-size: 11.5px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translateY(calc(-50% + 4px)); transition: opacity 0.18s ease, transform 0.18s ease; pointer-events: none; }
-  .stats-row:hover .stats-tip { opacity: 1; transform: translateY(-50%); }
 
   @keyframes selectPop { from { opacity: 0.4; transform: scale(0.97); } to { opacity: 1; transform: none; } }
   .visor-item[data-selected="true"] { animation: selectPop 0.3s ease both; }
@@ -168,15 +165,14 @@ const BarChartTable = ({ title, rows, delay }) => {
             return (
               <tr key={row.label} className="stats-row">
                 <td style={{ padding: "10px 10px 10px 0", fontSize: "13px", color: "var(--text-main)", whiteSpace: "nowrap", borderBottom: "1px solid var(--border-color)" }}>{row.label}</td>
-                <td className="stats-bar-cell" style={{ padding: "10px 0", borderBottom: "1px solid var(--border-color)" }}>
+                <td style={{ padding: "10px 0", borderBottom: "1px solid var(--border-color)" }}>
                   <div style={{ height: "14px", borderRadius: "7px", backgroundColor: "rgba(148, 163, 184, 0.2)", minWidth: "70px" }}>
                     <div className="stats-bar" style={{ height: "100%", width: `${row.value === 0 ? 0 : Math.max(4, (row.value / max) * 100)}%`, borderRadius: "7px", background: "linear-gradient(90deg, #0052cc 0%, #0d9488 100%)", animationDelay: `${index * 70}ms` }} />
                   </div>
-                  <span className="stats-tip">{row.label}: {row.value} ({pct}%)</span>
                 </td>
-                <td style={{ padding: "10px 0 10px 10px", textAlign: "right", fontSize: "13px", fontWeight: "700", color: "var(--text-main)", whiteSpace: "nowrap", borderBottom: "1px solid var(--border-color)" }}>
+                <td style={{ padding: "10px 0 10px 10px", textAlign: "right", fontSize: "16px", fontWeight: "800", color: "var(--text-main)", whiteSpace: "nowrap", borderBottom: "1px solid var(--border-color)" }}>
                   {row.value}
-                  <span style={{ display: "block", fontSize: "11px", fontWeight: "400", color: "var(--text-sub)" }}>{pct} %</span>
+                  <span style={{ display: "block", fontSize: "12.5px", fontWeight: "600", color: "var(--text-sub)" }}>{pct} %</span>
                 </td>
               </tr>
             );
