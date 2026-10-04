@@ -125,7 +125,7 @@ La interfaz se organiza en **pestañas** visibles en la barra superior tras inic
 
 | Pestaña | `id` | Descripción | Visibilidad |
 | --- | --- | --- | --- |
-| **Digitalización** | `archive` | Alta y edición de expedientes + *Bóveda Digital* en tabla de alta densidad (búsqueda, filtros rápidos por estatus documental, menú **Descargas** con Ficha / PDF / .ZIP) | ADMIN y GUEST |
+| **Digitalización** | `archive` | *Bóveda Digital* a 100 % de ancho: barra unificada (búsqueda, **+ Nuevo Expediente**, **Subir Carpeta Escaneada**), tabla de alta densidad y modal de expediente (nuevo/modificar) | ADMIN y GUEST |
 | **Visor de Documentos** | `pdf_scans` | Selector de expedientes con sus documentos, visor con zoom y descarga de carpeta .ZIP | ADMIN y GUEST |
 | **Estadísticas** | `stats` | 2 gráficos circulares ampliados (demografía laboral y estado documental) | ADMIN y GUEST |
 | **Configuración** | `settings` | Centro de Administración: respaldo SQL/JSON, healthcheck D1/B2 y directorio de usuarios con permisos en línea | Solo ADMIN |
@@ -262,35 +262,31 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
 ### 9.2 Pestaña *Digitalización*
 
-**Panel izquierdo — Ingreso de Carpeta (solo ADMIN)**
+La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción superior y, debajo, la tabla institucional de alta densidad. El formulario de ingreso pasó a ser un modal bajo demanda.
+
+**Barra de acción unificada.**
+
+| Posición | Contenido |
+| --- | --- |
+| **Izquierda** | Título **Bóveda Digital** con su badge de **Registros** (contador en vivo) y el cuadro **⟳ Sincronizar** (glass) que recarga la lista desde el servidor |
+| **Centro** | Búsqueda en tiempo real **Buscar por Cédula o Nombre...** (ancho máximo 440 px) |
+| **Derecha (solo ADMIN)** | **+ Nuevo Expediente** en azul institucional `#0052cc` (abre el modal de ingreso con los campos en blanco) y **Subir Carpeta Escaneada** en morado `#6366f1` (auto-registro con IA) |
+
+**Modal de expediente (nuevo / modificar).** El formulario vive en un modal Glassmorphism institucional (`rgba(15, 23, 42, 0.9)`, `backdrop-filter: blur(20px)`, borde sutil, **X** en la esquina superior derecha):
 
 1. Rellena nombres, apellidos, cédula, correo, fecha, teléfono, dirección y cargo.
 2. Selecciona el **Estatus Laboral** y el **Estado Documental** (`COMPLETO`, `PENDIENTE`, `CRITICO`).
 3. Escribe las observaciones de archivo.
-4. Pulsa **Guardar Expediente** para crear el registro.
-5. Para editar uno existente, pulsa el icono del **lápiz** en su tarjeta: el formulario pasa a *Modificando ID* y el botón se convierte en **Guardar Cambios** (el icono **X** cancela la edición).
-6. **Navegación con el teclado:** dentro del formulario las flechas **↓** y **↑** mueven el foco de un campo al siguiente o al anterior (Nombres → Apellidos → Cédula → Correo → Fecha → Teléfono → Dirección → Cargo → Estatus Laboral → Estado Documental → Observaciones → botones), y el contenido del campo queda seleccionado para sobrescribirlo.
-   - **Estatus Laboral** y **Estado Documental** ya no bloquean el recorrido: las flechas pasan al campo contiguo (también hacia atrás). Para cambiar la opción abre el desplegable con **Enter**, **Alt + ↓** o un clic; mientras el desplegable está abierto las flechas recorren la lista con normalidad.
-   - En **Observaciones** las flechas mueven el cursor dentro del texto; en la primera o última línea pasan al campo contiguo.
+4. Pulsa **Guardar Expediente** para crear el registro: al guardarse, el modal se cierra y la lista se refresca.
+5. Para editar, pulsa el **✎ lápiz** de cualquier fila: el modal se abre con el título **Modificar Expediente: [Nombre]**, los campos precargados y el botón **Guardar Cambios**. La **X**, **Cancelar** o el clic fuera de la tarjeta cierran sin guardar.
 
-**Subida automática con IA:** el botón **Subir Carpeta Escaneada** abre el selector de archivos (PDF o imagen). La API extrae los datos con visión artificial, crea el expediente **y** su primer documento. Durante el proceso se muestra el overlay *Escaneando…*.
+**Navegación con el teclado:** dentro del modal las flechas **↓** y **↑** mueven el foco de un campo al siguiente o al anterior (Nombres → Apellidos → Cédula → Correo → Fecha → Teléfono → Dirección → Cargo → Estatus Laboral → Estado Documental → Observaciones → botones), y el contenido del campo queda seleccionado para sobrescribirlo. En **Observaciones** las flechas mueven el cursor dentro del texto; en la primera o última línea pasan al campo contiguo.
 
-> Los usuarios **GUEST** ven únicamente el aviso *Modo Consulta (Invitado)* y no pueden modificar registros.
+**Subida automática con IA:** el botón **Subir Carpeta Escaneada** de la barra abre el selector de archivos (PDF o imagen). La API extrae los datos con visión artificial, crea el expediente **y** su primer documento. Durante el proceso se muestra el overlay *Escaneando…* y al terminar aparece un toast de confirmación.
 
-**Panel derecho — Bóveda Digital**
+> Los usuarios **GUEST** ven solo la barra (sin los botones de creación) y la tabla: modo consulta, sin modificar registros.
 
-**Filtros rápidos de auditoría.** Debajo del buscador hay cuatro píldoras traslúcidas de baja saturación que filtran la lista al instante y muestran su recuento:
-
-| Píldora | Tono (fondo / borde / texto) | Qué muestra |
-| --- | --- | --- |
-| **Ver todos** | blanco 6 % / 14 % / `#cbd5e1` | La bóveda completa |
-| **Expedientes Críticos** | blanco 6 % / 14 % / `#cbd5e1` | `[DOCS: CRITICO]` — faltan cédula o contrato |
-| **Expedientes Pendientes** | blanco 6 % / 14 % / `#cbd5e1` | `[DOCS: PENDIENTE]` — faltan documentos por digitalizar |
-| **Expedientes Completos** | blanco 6 % / 14 % / `#cbd5e1` | `[DOCS: COMPLETO]` — dossier completo |
-
-Las cuatro píldoras comparten el mismo tono azulado institucional (sin colores de estado) para mantener la baja saturación de la bóveda; el estado se distingue por su icono y etiqueta. La píldora activa se muestra a opacidad completa con una sombra sutil y las inactivas al 72 %. El contador de **Registros** del encabezado y el estado vacío (*Sin expedientes en este filtro*) siguen al filtro activo.
-
-**Tabla institucional de alta densidad.** El antiguo feed de tarjetas verticales se reemplazó por una tabla dentro de un contenedor Glassmorphism (`rgba(15, 23, 42, 0.75)`, `backdrop-filter: blur(12px)`, radio 12 px, borde `rgba(255, 255, 255, 0.1)`) con altura máxima de **560 px**, scroll vertical suave y **cabecera pegajosa** (`position: sticky`, `top: 0`) que mantiene los títulos visibles al desplazarse. Las filas se resaltan suavemente al pasar el cursor.
+**Tabla institucional de alta densidad (100 % de ancho).** La tabla vive en un contenedor Glassmorphism (`rgba(15, 23, 42, 0.75)`, `backdrop-filter: blur(12px)`, radio 12 px, borde `rgba(255, 255, 255, 0.1)`) con altura máxima de **560 px**, scroll vertical suave y **cabecera pegajosa** (`position: sticky`, `top: 0`). Al ocupar todo el ancho, **ningún texto se trunca con puntos suspensivos**: nombre, cargo y correo se muestran completos (solo envuelven si la ventana es muy estrecha). Las filas se resaltan suavemente al pasar el cursor.
 
 | Columna | Contenido |
 | --- | --- |
@@ -308,10 +304,10 @@ Las cuatro píldoras comparten el mismo tono azulado institucional (sin colores 
 | **Archivos** | Abre el modal de documentos escaneados (ver 9.3) |
 | **Análisis** | Ejecuta la auditoría documental con IA (ver 9.4); muestra *Analizando…* únicamente en la fila en curso (solo ADMIN) |
 | **Descargas ⌄** | Menú desplegable que agrupa **Ficha**, **PDF** y **Carpeta Completa (.ZIP)** con sus funciones intactas; se cierra con `Esc`, al pulsar fuera o al desplazar |
-| **✎ Lápiz** | Carga el expediente en el formulario *Ingreso de Carpeta* de la izquierda para editarlo (solo ADMIN) |
+| **✎ Lápiz** | Abre el modal **Modificar Expediente: [Nombre]** con los datos del trabajador precargados (solo ADMIN) |
 | **🗑 Papelera** | Elimina el expediente tras el diálogo de confirmación (solo ADMIN) |
 
-Usa el campo de búsqueda para filtrar por nombre, cédula o cargo. La búsqueda y los píldoras se combinan (primero busca, luego filtra por estatus documental).
+Usa el campo de búsqueda central para filtrar por nombre o cédula en tiempo real; el badge **Registros** de la barra y el estado vacío (*Sin expedientes en la bóveda*) siguen al resultado.
 
 **Carpeta Completa (.ZIP) — Dossier Digital.** La opción **Carpeta Completa (.ZIP)** del menú **Descargas** (y el botón **Descargar Carpeta Completa (.ZIP)** del Visor, ver 9.5) empaqueta en un solo archivo comprimido:
 

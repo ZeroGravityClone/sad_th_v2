@@ -279,9 +279,7 @@ const getDocBucket = (medicalHistory) => {
   return status === "COMPLETO" ? "COMPLETO" : status === "CRITICO" ? "CRITICO" : "PENDIENTE";
 };
 
-const VAULT_COLUMNS = "minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(0, 190px)";
-
-const VAULT_PILL = { bg: "rgba(255, 255, 255, 0.06)", border: "rgba(255, 255, 255, 0.14)", text: "#cbd5e1" };
+const VAULT_COLUMNS = "minmax(0, 1.7fr) minmax(0, 1.9fr) minmax(0, 1.05fr) minmax(0, 1.5fr) minmax(0, 250px)";
 
 const DOC_BADGE = {
   COMPLETO: { label: "COMPLETO", dot: "#34d399", Icon: CheckCircle },
@@ -290,13 +288,6 @@ const DOC_BADGE = {
 };
 
 const getDocBadge = (docStatus) => DOC_BADGE[docStatus] || DOC_BADGE.PENDIENTE;
-
-const DOC_FILTER_OPTIONS = [
-  { id: "ALL", label: "Ver todos", icon: FolderArchive, hint: "Muestra todos los expedientes de la bóveda", ...VAULT_PILL },
-  { id: "CRITICO", label: "Expedientes Críticos", icon: ShieldAlert, hint: "Faltan cédula, contrato u otros documentos críticos", ...VAULT_PILL },
-  { id: "PENDIENTE", label: "Expedientes Pendientes", icon: Clock, hint: "Faltan documentos por digitalizar", ...VAULT_PILL },
-  { id: "COMPLETO", label: "Expedientes Completos", icon: CheckCircle, hint: "Dossier completo", ...VAULT_PILL },
-];
 
 const SYS_STATUS_META = {
   on: { label: "Conectado", color: "#34d399", bg: "rgba(16, 185, 129, 0.12)", border: "rgba(16, 185, 129, 0.3)" },
@@ -344,7 +335,7 @@ function App() {
   const [workers, setWorkers] = useState([]);
   const [recordsLoaded, setRecordsLoaded] = useState(false); 
   const [searchQuery, setSearchQuery] = useState(""); 
-  const [docFilter, setDocFilter] = useState("ALL");
+
   const [zippingWorkerId, setZippingWorkerId] = useState(null);
   const [downloadMenu, setDownloadMenu] = useState(null);
   const [noteTip, setNoteTip] = useState(null);
@@ -357,7 +348,7 @@ function App() {
   const [theme, setTheme] = useState("dark"); // Fijo en 'dark' — toggle en beta, botón oculto temporalmente
   const [showPassword, setShowPassword] = useState(false);
   const [loginDateTime, setLoginDateTime] = useState(new Date());
-  const [autoRegisterSuccessMsg, setAutoRegisterSuccessMsg] = useState("");
+  const [showWorkerModal, setShowWorkerModal] = useState(false);
   const autoRegisterInputRef = useRef(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -625,7 +616,7 @@ function App() {
         await axios.post("/workers", workerData, { headers: { Authorization: `Bearer ${token}` }});
         showToast("Expediente digitalizado y guardado con éxito.", "success");
       }
-      handleCancelEdit(); if (recordsLoaded) fetchWorkers();
+      handleCancelEdit(); setShowWorkerModal(false); if (recordsLoaded) fetchWorkers();
     } catch (err) { showToast("Error al procesar el expediente. Cédula duplicada o campos inválidos.", "error"); }
   };
 
@@ -640,8 +631,7 @@ function App() {
 
     try {
       await axios.post("/workers/auto-register", formData, { headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" }});
-      setAutoRegisterSuccessMsg("Expediente y documento registrados automáticamente con IA.");
-      setTimeout(() => setAutoRegisterSuccessMsg(""), 4000);
+      showToast("Expediente y documento registrados automáticamente con IA.", "success");
       if (recordsLoaded) fetchWorkers();
     } catch (err) {
       showToast("Error al auto-registrar el expediente con IA.", "error");
@@ -660,9 +650,15 @@ function App() {
     const matches = worker.medical_history ? worker.medical_history.match(/^\[ESTADO: (.*?)\] \[DOCS: (.*?)\] - (.*)$/) : null;
     const oldMatches = worker.medical_history ? worker.medical_history.match(/^\[ESTADO: (.*?)\] - (.*)$/) : null;
 
-    if (matches) { setWorkStatus(matches[1]); setDocStatus(matches[2]); setArchiveNotes(matches[3]); } 
-    else if (oldMatches) { setWorkStatus(oldMatches[1]); setDocStatus("PENDIENTE"); setArchiveNotes(oldMatches[2]); } 
+    if (matches) { setWorkStatus(matches[1]); setDocStatus(matches[2]); setArchiveNotes(matches[3]); }
+    else if (oldMatches) { setWorkStatus(oldMatches[1]); setDocStatus("PENDIENTE"); setArchiveNotes(oldMatches[2]); }
     else { setWorkStatus("ACTIVO"); setDocStatus("PENDIENTE"); setArchiveNotes(worker.medical_history || ""); }
+    setShowWorkerModal(true);
+  };
+
+  const handleOpenNewWorker = () => {
+    handleCancelEdit();
+    setShowWorkerModal(true);
   };
 
   const handleCancelEdit = () => {
@@ -1396,12 +1392,7 @@ function App() {
     return (`${w.first_name} ${w.last_name}`.toLowerCase().includes(query) || (w.cedula && w.cedula.toLowerCase().includes(query)));
   });
 
-  const docFilterCounts = { ALL: searchFilteredWorkers.length, CRITICO: 0, PENDIENTE: 0, COMPLETO: 0 };
-  searchFilteredWorkers.forEach((w) => { docFilterCounts[getDocBucket(w.medical_history)] += 1; });
-
-  const filteredWorkersList = docFilter === "ALL"
-    ? searchFilteredWorkers
-    : searchFilteredWorkers.filter((w) => getDocBucket(w.medical_history) === docFilter);
+  const filteredWorkersList = searchFilteredWorkers;
 
   const visorSelectedWorker = workers.find(w => w.id === visorSelectedId);
 
@@ -1488,6 +1479,56 @@ function App() {
             <button onClick={() => setToast(prev => ({ ...prev, isOpen: false }))} style={{background: "none", border: "none", color: "var(--text-sub)", cursor: "pointer", display: "flex"}}>
               <X size={16} />
             </button>
+          </div>
+        )}
+
+        {showWorkerModal && user?.role === "ADMIN" && (
+          <div style={{...styles.modalOverlay, zIndex: 10004}} onClick={(e) => { if (e.target === e.currentTarget) { handleCancelEdit(); setShowWorkerModal(false); } }}>
+            <div style={{...styles.modalContent, maxWidth: "560px", maxHeight: "92vh", overflowY: "auto"}} className="modal-animate">
+              <div style={styles.modalHeader}>
+                <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
+                  {editingWorkerId ? <Edit size={20} color="#38bdf8" /> : <Plus size={20} color="#38bdf8" />}
+                  <h3 style={styles.modalTitle}>{editingWorkerId ? `Modificar Expediente: ${firstName} ${lastName}` : "Nuevo Expediente"}</h3>
+                </div>
+                <button type="button" onClick={() => { handleCancelEdit(); setShowWorkerModal(false); }} style={styles.btnCancelEdit} className="btn-interactive"><X size={18} /></button>
+              </div>
+              <form onSubmit={handleDigitalize} onKeyDown={handleIngresoArrowNav} style={{display: "flex", flexDirection: "column", gap: "12px"}}>
+                <div style={styles.grid2Col}>
+                  <input type="text" placeholder="Nombres" value={firstName} onChange={(e) => setFirstName(e.target.value)} style={styles.formInput} className="input-interactive" required />
+                  <input type="text" placeholder="Apellidos" value={lastName} onChange={(e) => setLastName(e.target.value)} style={styles.formInput} className="input-interactive" required />
+                </div>
+                <div style={styles.inputWithIcon}><CreditCard size={16} style={styles.innerIcon} /><input type="text" placeholder="Cédula (Ej: V-12345678)" value={cedula} onChange={(e) => setCedula(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
+                <div style={styles.inputWithIcon}><Mail size={16} style={styles.innerIcon} /><input type="email" placeholder="Correo Electrónico" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                <div style={styles.grid2Col}>
+                  <div style={styles.inputWithIcon}><Calendar size={16} style={styles.innerIcon} /><input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
+                  <div style={styles.inputWithIcon}><Phone size={16} style={styles.innerIcon} /><input type="text" placeholder="Teléfono" value={phone} onChange={(e) => setPhone(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                </div>
+                <div style={styles.inputWithIcon}><MapPin size={16} style={styles.innerIcon} /><input type="text" placeholder="Dirección Completa" value={address} onChange={(e) => setAddress(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                <div style={styles.inputWithIcon}><Briefcase size={16} style={styles.innerIcon} /><input type="text" placeholder="Cargo / Posición Laboral" value={workCargo} onChange={(e) => setWorkCargo(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                <div style={styles.grid2Col}>
+                  <div style={styles.inputGroup}>
+                    <label style={{fontSize:"11px", color:"#94a3b8", marginLeft:"5px"}}>Estatus Laboral</label>
+                    <select value={workStatus} onChange={(e) => setWorkStatus(e.target.value)} style={styles.formInput} className="input-interactive">
+                      {visibleWorkStatusOptions.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div style={styles.inputGroup}>
+                    <label style={{fontSize:"11px", color:"#94a3b8", marginLeft:"5px"}}>Estado Documental</label>
+                    <select value={docStatus} onChange={(e) => setDocStatus(e.target.value)} style={styles.formInput} className="input-interactive">
+                      <option value="COMPLETO">Expediente Completo</option><option value="PENDIENTE">Faltan Documentos</option><option value="CRITICO">Faltan Docs. Críticos</option>
+                    </select>
+                  </div>
+                </div>
+                <div style={styles.inputWithIcon}>
+                  <FileText size={16} style={{...styles.innerIcon, top: "15px"}} />
+                  <textarea placeholder="Faltan copias de cédula..." value={archiveNotes} onChange={(e) => setArchiveNotes(e.target.value)} style={{...styles.formInput, height: "70px", paddingLeft: "35px", paddingTop: "10px", resize: "none"}} className="input-interactive" required />
+                </div>
+                <div style={{display: "flex", gap: "10px"}}>
+                  <button type="submit" style={{...styles.btnPrimary, backgroundColor: editingWorkerId ? "#003d99" : "#0052cc"}} className="btn-interactive btn-electric-blue">{editingWorkerId ? "Guardar Cambios" : "Guardar Expediente"}</button>
+                  <button type="button" onClick={() => { handleCancelEdit(); setShowWorkerModal(false); }} style={{...styles.btnPrimary, backgroundColor: "#334155", color: "#fff"}} className="btn-interactive">Cancelar</button>
+                </div>
+              </form>
+            </div>
           </div>
         )}
 
@@ -1801,188 +1842,125 @@ function App() {
               </div>
             )}
 
-            {/* PESTAÑA 1: DIGITALIZACIÓN */}
             {activeTab === "archive" && (
-              <div style={styles.splitLayout}>
-                {user?.role === "ADMIN" ? (
-                  <div style={styles.leftCol}>
-                    <form onSubmit={handleDigitalize} onKeyDown={handleIngresoArrowNav} style={{...styles.medicalForm, border: editingWorkerId ? "2px solid #0d9488" : "1px solid var(--border-color)"}}>
-                      <div style={{display: "flex", justifyContent: "space-between", alignItems: "center"}}>
-                        <h3 style={{...styles.sectionTitle, margin: 0, color: editingWorkerId ? "#0d9488" : "#fff"}}>{editingWorkerId ? <Edit size={18} style={{marginRight: "8px"}} /> : <Plus size={18} style={{marginRight: "8px"}} />} {editingWorkerId ? `Modificando ID: ${editingWorkerId}` : "Ingreso de Carpeta"}</h3>
-                        {editingWorkerId && (<button type="button" onClick={handleCancelEdit} style={styles.btnCancelEdit} className="btn-interactive btn-danger"><X size={16} /></button>)}
-                      </div>
-                      <div style={styles.grid2Col}>
-                        <input type="text" placeholder="Nombres" value={firstName} onChange={(e) => setFirstName(e.target.value)} style={styles.formInput} className="input-interactive" required />
-                        <input type="text" placeholder="Apellidos" value={lastName} onChange={(e) => setLastName(e.target.value)} style={styles.formInput} className="input-interactive" required />
-                      </div>
-                      <div style={styles.inputWithIcon}><CreditCard size={16} style={styles.innerIcon} /><input type="text" placeholder="Cédula (Ej: V-12345678)" value={cedula} onChange={(e) => setCedula(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
-                      <div style={styles.inputWithIcon}><Mail size={16} style={styles.innerIcon} /><input type="email" placeholder="Correo Electrónico" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
-                      <div style={styles.grid2Col}>
-                        <div style={styles.inputWithIcon}><Calendar size={16} style={styles.innerIcon} /><input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
-                        <div style={styles.inputWithIcon}><Phone size={16} style={styles.innerIcon} /><input type="text" placeholder="Teléfono" value={phone} onChange={(e) => setPhone(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
-                      </div>
-                      <div style={styles.inputWithIcon}><MapPin size={16} style={styles.innerIcon} /><input type="text" placeholder="Dirección Completa" value={address} onChange={(e) => setAddress(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
-                      <div style={styles.inputWithIcon}><Briefcase size={16} style={styles.innerIcon} /><input type="text" placeholder="Cargo / Posición Laboral" value={workCargo} onChange={(e) => setWorkCargo(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
-                      
-                      <div style={styles.grid2Col}>
-                        <div style={styles.inputGroup}>
-                          <label style={{fontSize:"11px", color:"#94a3b8", marginLeft:"5px"}}>Estatus Laboral</label>
-                          <select value={workStatus} onChange={(e) => setWorkStatus(e.target.value)} style={styles.formInput} className="input-interactive">
-                            {visibleWorkStatusOptions.map(s => <option key={s} value={s}>{s}</option>)}
-                          </select>
-                        </div>
-                        <div style={styles.inputGroup}>
-                          <label style={{fontSize:"11px", color:"#94a3b8", marginLeft:"5px"}}>Estado Documental</label>
-                          <select value={docStatus} onChange={(e) => setDocStatus(e.target.value)} style={styles.formInput} className="input-interactive">
-                            <option value="COMPLETO">Expediente Completo</option><option value="PENDIENTE">Faltan Documentos</option><option value="CRITICO">Faltan Docs. Críticos</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      <div style={styles.inputWithIcon}>
-                        <FileText size={16} style={{...styles.innerIcon, top: "15px"}} />
-                        <textarea placeholder="Faltan copias de cédula..." value={archiveNotes} onChange={(e) => setArchiveNotes(e.target.value)} style={{...styles.formInput, height: "70px", paddingLeft: "35px", paddingTop: "10px", resize: "none"}} className="input-interactive" required />
-                      </div>
-                      {autoRegisterSuccessMsg && <div style={styles.alertSuccess}>{autoRegisterSuccessMsg}</div>}
-                      <div style={{display: "flex", gap: "10px"}}>
-                        <button type="submit" style={{...styles.btnPrimary, backgroundColor: editingWorkerId ? "#003d99" : "#0052cc"}} className="btn-interactive btn-electric-blue">{editingWorkerId ? "Guardar Cambios" : "Guardar Expediente"}</button>
-                        {!editingWorkerId && (
-                          <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, backgroundColor: "#6366f1", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado">
-                            <Upload size={16} /> {isAutoRegistering ? "Escaneando..." : "Subir Carpeta Escaneada"}
-                          </button>
-                        )}
-                        <input type="file" ref={autoRegisterInputRef} onChange={handleAutoRegisterWorker} accept=".pdf,image/*" style={{display: "none"}} />
-                      </div>
-                    </form>
+              <div style={{display: "flex", flexDirection: "column", gap: "14px", width: "100%"}}>
+                <div style={styles.vaultToolbar}>
+                  <div style={{display: "flex", alignItems: "center", gap: "10px", flexShrink: 0}}>
+                    <h3 style={{margin: 0, fontSize: "16px"}}>Bóveda Digital</h3>
+                    {recordsLoaded && <span style={styles.recordBadge}>{filteredWorkersList.length} Registros</span>}
+                    <button onClick={fetchWorkers} style={{width: "36px", height: "36px", flexShrink: 0, padding: 0, borderRadius: "6px"}} className="btn-interactive btn-glass btn-glass-icon" title="Sincronizar expedientes" aria-label="Sincronizar expedientes"><RefreshCw size={16} color="#38bdf8" /></button>
                   </div>
-                ) : (
-                  <div style={styles.leftCol}><div style={styles.guestAlert}><ShieldAlert size={24} color="#f59e0b" style={{marginBottom: "10px"}} /><p style={{margin: 0, fontWeight: "bold"}}>Modo Consulta (Invitado)</p></div></div>
-                )}
-
-                <div style={styles.rightCol}>
-                  <div style={styles.searchHeader}>
-                    <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", marginBottom: "10px"}}>
-                      <h3 style={{margin: 0, fontSize: "16px", display: "flex", alignItems: "center", gap: "10px"}}>Bóveda Digital {recordsLoaded && <span style={styles.recordBadge}>{filteredWorkersList.length} Registros</span>}</h3>
-                      <div style={{display: "flex", gap: "8px"}}>
-                        <button onClick={fetchWorkers} style={{width: "36px", height: "36px", flexShrink: 0, padding: 0, borderRadius: "6px"}} className="btn-interactive btn-glass btn-glass-icon" title="Sincronizar expedientes" aria-label="Sincronizar expedientes"><RefreshCw size={16} color="#38bdf8" /></button>
-                      </div>
+                  {recordsLoaded && (
+                    <div style={{flex: 1, display: "flex", justifyContent: "center", minWidth: "220px"}}>
+                      <div style={{...styles.searchBarWrapper, maxWidth: "440px", width: "100%"}}><Search size={16} style={styles.searchIcon} /><input type="text" placeholder="Buscar por Cédula o Nombre..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInputField} className="input-interactive" /></div>
                     </div>
-                    {recordsLoaded && (<div style={styles.searchBarWrapper}><Search size={16} style={styles.searchIcon} /><input type="text" placeholder="Buscar por Cédula o Nombre..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInputField} className="input-interactive" /></div>)}
-                    {recordsLoaded && (
-                      <div style={{display: "flex", flexWrap: "wrap", gap: "8px"}}>
-                        {DOC_FILTER_OPTIONS.map((option) => {
-                          const isActive = docFilter === option.id;
-                          const FilterIcon = option.icon;
-                          return (
-                            <button key={option.id} type="button" onClick={() => setDocFilter(option.id)} title={option.hint} className={`btn-interactive btn-pill-filter${isActive ? " is-active" : ""}`}
-                              style={{display: "flex", alignItems: "center", gap: "6px", padding: "6px 13px", fontSize: "12px", fontWeight: "bold", cursor: "pointer", borderRadius: "999px", border: `1px solid ${option.border}`, color: option.text, backgroundColor: option.bg, backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)"}}>
-                              <FilterIcon size={13} /> {option.label} <span style={{fontWeight: "bold", opacity: 0.85}}>{docFilterCounts[option.id]}</span>
-                            </button>
-                          );
-                        })}
+                  )}
+                  {user?.role === "ADMIN" && (
+                    <div style={{display: "flex", gap: "8px", flexShrink: 0}}>
+                      <button type="button" onClick={handleOpenNewWorker} style={{...styles.btnPrimary, width: "auto", backgroundColor: "#0052cc", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive btn-electric-blue"><Plus size={16} /> Nuevo Expediente</button>
+                      <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, width: "auto", backgroundColor: "#6366f1", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado"><Upload size={16} /> {isAutoRegistering ? "Escaneando..." : "Subir Carpeta Escaneada"}</button>
+                      <input type="file" ref={autoRegisterInputRef} onChange={handleAutoRegisterWorker} accept=".pdf,image/*" style={{display: "none"}} />
+                    </div>
+                  )}
+                </div>
+                <div data-vault-root style={{position: "relative", display: "flex", flexDirection: "column", width: "100%"}}>
+                  <div style={styles.vaultCard}>
+                    {!recordsLoaded ? (
+                      <div style={styles.placeholderBox}><FolderArchive size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>Bóveda Cerrada</p></div>
+                    ) : (
+                      <div style={styles.vaultScroll}>
+                        <div style={styles.vaultTable}>
+                          <div style={styles.vaultHead}>
+                            <span>Trabajador</span>
+                            <span>Cargo &amp; Contacto</span>
+                            <span>Estatus Laboral</span>
+                            <span>Auditoría Documental IA</span>
+                            <span style={{textAlign: "right"}}>Acciones</span>
+                          </div>
+                          {filteredWorkersList.length === 0 ? (
+                            <div style={{padding: "40px 16px", textAlign: "center", color: "var(--text-sub)", fontSize: "13px", fontStyle: "italic"}}>Sin expedientes en la bóveda</div>
+                          ) : filteredWorkersList.map((w) => {
+                            const fullMatch = w.medical_history ? w.medical_history.match(/^\[ESTADO: (.*?)\] \[DOCS: (.*?)\] - (.*)$/) : null;
+                            const partialMatch = w.medical_history ? w.medical_history.match(/^\[ESTADO: (.*?)\] - (.*)$/) : null;
+
+                            let status = "N/A", docSt = "PENDIENTE", notes = w.medical_history;
+                            if (fullMatch) { status = fullMatch[1]; docSt = fullMatch[2]; notes = fullMatch[3]; }
+                            else if (partialMatch) { status = partialMatch[1]; docSt = "PENDIENTE"; notes = partialMatch[2]; }
+
+                            const badge = getDocBadge(docSt);
+                            const BadgeIcon = badge.Icon;
+
+                            return (
+                              <div key={w.id} className="vault-row" style={styles.vaultRow}>
+                                <div style={{minWidth: 0}}>
+                                  <div style={{fontSize: "14px", fontWeight: "700", color: "#ffffff", lineHeight: "1.35"}}>{w.first_name} {w.last_name}</div>
+                                  <div style={{fontSize: "12px", color: "#38bdf8"}}>C.I. {w.cedula}</div>
+                                </div>
+                                <div style={{minWidth: 0}}>
+                                  <div style={{fontSize: "13px", color: "#cbd5e1"}}>{w.cargo || "No especificado"}</div>
+                                  <div style={{fontSize: "12px", color: "#94a3b8"}}>{w.email || "Sin correo registrado"}</div>
+                                </div>
+                                <div style={{minWidth: 0}}>
+                                  <span title={`Estatus: ${status}`} style={{display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: "#cbd5e1", backgroundColor: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.14)", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
+                                    <span style={{width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "#38bdf8", flexShrink: 0}} /> {status}
+                                  </span>
+                                </div>
+                                <div style={{minWidth: 0, display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap"}}>
+                                  <span title={`Auditoría: ${badge.label}`} style={{display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: "#cbd5e1", backgroundColor: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.14)"}}>
+                                    <BadgeIcon size={12} color={badge.dot} /> {badge.label}
+                                  </span>
+                                  <button type="button" className="vault-note" title="Ver nota del expediente" onMouseEnter={(e) => openNoteTip(w, notes, e)} onMouseLeave={scheduleNoteClose} style={{display: "inline-flex", alignItems: "center", gap: "5px", padding: "3px 8px", fontSize: "11px", fontWeight: "600", color: "#94a3b8", backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "6px", cursor: "pointer"}}>
+                                    <FileText size={11} color="#64748b" /> Nota
+                                  </button>
+                                </div>
+                                <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end", flexWrap: "wrap"}}>
+                                  <button type="button" onClick={() => handleOpenDocs(w)} className="btn-interactive btn-glass btn-glass-sm" title="Ver Archivos Físicos"><Paperclip size={14} color="#38bdf8" /> Archivos</button>
+                                  {user?.role === "ADMIN" && (
+                                    <button type="button" onClick={() => handleAuditWorker(w.id)} className="btn-interactive btn-glass btn-glass-sm" title="Análisis documental con IA" disabled={auditingWorkerId === w.id}>
+                                      <Brain size={14} color="#818cf8" /> {auditingWorkerId === w.id ? "Analizando..." : "Análisis"}
+                                    </button>
+                                  )}
+                                  <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-sm" title="Descargas del expediente: Ficha, PDF y Carpeta .ZIP" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
+                                    <FileDown size={14} color="#f87171" /> Descargas <ChevronDown size={13} color="#94a3b8" />
+                                  </button>
+                                  {user?.role === "ADMIN" && (
+                                    <>
+                                      <button type="button" onClick={() => handleSelectEdit(w)} className="btn-interactive btn-glass btn-glass-icon" title="Modificar expediente"><Edit size={14} color="#38bdf8" /></button>
+                                      <button type="button" onClick={() => handleDeleteWorker(w.id)} className="btn-interactive btn-glass btn-glass-icon" title="Eliminar expediente"><Trash2 size={14} color="#f87171" /></button>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
                   </div>
 
-                  <div data-vault-root style={{position: "relative", display: "flex", flexDirection: "column", width: "100%"}}>
-                    <div style={styles.vaultCard}>
-                      {!recordsLoaded ? (
-                        <div style={styles.placeholderBox}><FolderArchive size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>Bóveda Cerrada</p></div>
-                      ) : (
-                        <div style={styles.vaultScroll}>
-                          <div style={styles.vaultTable}>
-                            <div style={styles.vaultHead}>
-                              <span>Trabajador</span>
-                              <span>Cargo &amp; Contacto</span>
-                              <span>Estatus Laboral</span>
-                              <span>Auditoría Documental IA</span>
-                              <span style={{textAlign: "right"}}>Acciones</span>
-                            </div>
-                            {filteredWorkersList.length === 0 ? (
-                              <div style={{padding: "40px 16px", textAlign: "center", color: "var(--text-sub)", fontSize: "13px", fontStyle: "italic"}}>Sin expedientes en este filtro</div>
-                            ) : filteredWorkersList.map((w) => {
-                              const fullMatch = w.medical_history ? w.medical_history.match(/^\[ESTADO: (.*?)\] \[DOCS: (.*?)\] - (.*)$/) : null;
-                              const partialMatch = w.medical_history ? w.medical_history.match(/^\[ESTADO: (.*?)\] - (.*)$/) : null;
+                  {downloadMenu && (() => {
+                    const menuWorker = filteredWorkersList.find((item) => item.id === downloadMenu.id);
+                    if (!menuWorker) return null;
+                    return (
+                      <div data-download-menu style={{...styles.vaultMenu, top: `${downloadMenu.top}px`, right: `${downloadMenu.right}px`}}>
+                        <span style={{fontSize: "11px", color: "#64748b", fontWeight: "bold", padding: "4px 10px 6px", borderBottom: "1px solid rgba(255, 255, 255, 0.08)", marginBottom: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>{menuWorker.first_name} {menuWorker.last_name}</span>
+                        <button type="button" onClick={() => { setDownloadMenu(null); handlePrintCard(menuWorker); }} className="btn-glass" style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><Printer size={14} color="#34d399" /> Ficha</button>
+                        <button type="button" onClick={() => { setDownloadMenu(null); handleExportIndividualPDF(menuWorker); }} className="btn-glass" style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><FileDown size={14} color="#f87171" /> PDF</button>
+                        <button type="button" onClick={() => { setDownloadMenu(null); handleDownloadDossier(menuWorker); }} className="btn-glass" disabled={zippingWorkerId !== null} style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><FolderArchive size={14} color="#2dd4bf" /> {zippingWorkerId === menuWorker.id ? "Empaquetando..." : "Carpeta Completa (.ZIP)"}</button>
+                      </div>
+                    );
+                  })()}
 
-                              let status = "N/A", docSt = "PENDIENTE", notes = w.medical_history;
-                              if (fullMatch) { status = fullMatch[1]; docSt = fullMatch[2]; notes = fullMatch[3]; }
-                              else if (partialMatch) { status = partialMatch[1]; docSt = "PENDIENTE"; notes = partialMatch[2]; }
-
-                              const badge = getDocBadge(docSt);
-                              const BadgeIcon = badge.Icon;
-
-                              return (
-                                <div key={w.id} className="vault-row" style={styles.vaultRow}>
-                                  <div style={{minWidth: 0}}>
-                                    <div title={`${w.first_name} ${w.last_name}`} style={{fontSize: "14px", fontWeight: "700", color: "#ffffff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>{w.first_name} {w.last_name}</div>
-                                    <div style={{fontSize: "12px", color: "#38bdf8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}} title={`Cédula ${w.cedula}`}>C.I. {w.cedula}</div>
-                                  </div>
-                                  <div style={{minWidth: 0}}>
-                                    <div style={{fontSize: "13px", color: "#cbd5e1", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}} title={w.cargo || ""}>{w.cargo || "No especificado"}</div>
-                                    <div style={{fontSize: "12px", color: "#94a3b8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}} title={w.email || ""}>{w.email || "Sin correo registrado"}</div>
-                                  </div>
-                                  <div style={{minWidth: 0}}>
-                                    <span title={`Estatus: ${status}`} style={{display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: "#cbd5e1", backgroundColor: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.14)", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
-                                      <span style={{width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "#38bdf8", flexShrink: 0}} /> {status}
-                                    </span>
-                                  </div>
-                                  <div style={{minWidth: 0, display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap"}}>
-                                    <span title={`Auditoría: ${badge.label}`} style={{display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: "#cbd5e1", backgroundColor: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.14)"}}>
-                                      <BadgeIcon size={12} color={badge.dot} /> {badge.label}
-                                    </span>
-                                    <button type="button" className="vault-note" title="Ver nota del expediente" onMouseEnter={(e) => openNoteTip(w, notes, e)} onMouseLeave={scheduleNoteClose} style={{display: "inline-flex", alignItems: "center", gap: "5px", padding: "3px 8px", fontSize: "11px", fontWeight: "600", color: "#94a3b8", backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "6px", cursor: "pointer"}}>
-                                      <FileText size={11} color="#64748b" /> Nota
-                                    </button>
-                                  </div>
-                                  <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end", flexWrap: "wrap"}}>
-                                    <button type="button" onClick={() => handleOpenDocs(w)} className="btn-interactive btn-glass btn-glass-sm" title="Ver Archivos Físicos"><Paperclip size={14} color="#38bdf8" /> Archivos</button>
-                                    {user?.role === "ADMIN" && (
-                                      <button type="button" onClick={() => handleAuditWorker(w.id)} className="btn-interactive btn-glass btn-glass-sm" title="Análisis documental con IA" disabled={auditingWorkerId === w.id}>
-                                        <Brain size={14} color="#818cf8" /> {auditingWorkerId === w.id ? "Analizando..." : "Análisis"}
-                                      </button>
-                                    )}
-                                    <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-sm" title="Descargas del expediente: Ficha, PDF y Carpeta .ZIP" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
-                                      <FileDown size={14} color="#f87171" /> Descargas <ChevronDown size={13} color="#94a3b8" />
-                                    </button>
-                                    {user?.role === "ADMIN" && (
-                                      <>
-                                        <button type="button" onClick={() => handleSelectEdit(w)} className="btn-interactive btn-glass btn-glass-icon" title="Modificar expediente"><Edit size={14} color="#38bdf8" /></button>
-                                        <button type="button" onClick={() => handleDeleteWorker(w.id)} className="btn-interactive btn-glass btn-glass-icon" title="Eliminar expediente"><Trash2 size={14} color="#f87171" /></button>
-                                      </>
-                                    )}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {downloadMenu && (() => {
-                      const menuWorker = filteredWorkersList.find((item) => item.id === downloadMenu.id);
-                      if (!menuWorker) return null;
-                      return (
-                        <div data-download-menu style={{...styles.vaultMenu, top: `${downloadMenu.top}px`, right: `${downloadMenu.right}px`}}>
-                          <span style={{fontSize: "11px", color: "#64748b", fontWeight: "bold", padding: "4px 10px 6px", borderBottom: "1px solid rgba(255, 255, 255, 0.08)", marginBottom: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>{menuWorker.first_name} {menuWorker.last_name}</span>
-                          <button type="button" onClick={() => { setDownloadMenu(null); handlePrintCard(menuWorker); }} className="btn-glass" style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><Printer size={14} color="#34d399" /> Ficha</button>
-                          <button type="button" onClick={() => { setDownloadMenu(null); handleExportIndividualPDF(menuWorker); }} className="btn-glass" style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><FileDown size={14} color="#f87171" /> PDF</button>
-                          <button type="button" onClick={() => { setDownloadMenu(null); handleDownloadDossier(menuWorker); }} className="btn-glass" disabled={zippingWorkerId !== null} style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><FolderArchive size={14} color="#2dd4bf" /> {zippingWorkerId === menuWorker.id ? "Empaquetando..." : "Carpeta Completa (.ZIP)"}</button>
-                        </div>
-                      );
-                    })()}
-
-                    {noteTip && (() => {
-                      const tipWorker = filteredWorkersList.find((item) => item.id === noteTip.id);
-                      if (!tipWorker) return null;
-                      return (
-                        <div data-note-tip className="panel-expand" onMouseEnter={cancelNoteClose} onMouseLeave={scheduleNoteClose} style={{...styles.vaultNoteTip, top: `${noteTip.top}px`, left: `${noteTip.left}px`}}>
-                          <span style={{display: "block", fontSize: "10px", fontWeight: "bold", letterSpacing: "0.6px", textTransform: "uppercase", color: "#64748b", marginBottom: "5px"}}>Nota del expediente</span>
-                          <span style={{display: "block", whiteSpace: "pre-wrap", wordBreak: "break-word"}}>{noteTip.text || "Sin observaciones registradas"}</span>
-                        </div>
-                      );
-                    })()}
-                  </div>
+                  {noteTip && (() => {
+                    const tipWorker = filteredWorkersList.find((item) => item.id === noteTip.id);
+                    if (!tipWorker) return null;
+                    return (
+                      <div data-note-tip className="panel-expand" onMouseEnter={cancelNoteClose} onMouseLeave={scheduleNoteClose} style={{...styles.vaultNoteTip, top: `${noteTip.top}px`, left: `${noteTip.left}px`}}>
+                        <span style={{display: "block", fontSize: "10px", fontWeight: "bold", letterSpacing: "0.6px", textTransform: "uppercase", color: "#64748b", marginBottom: "5px"}}>Nota del expediente</span>
+                        <span style={{display: "block", whiteSpace: "pre-wrap", wordBreak: "break-word"}}>{noteTip.text || "Sin observaciones registradas"}</span>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             )}
@@ -2415,13 +2393,13 @@ const styles = {
   btnCancelEdit: { padding: "4px 8px", backgroundColor: "transparent", border: "1px solid #f43f5e", color: "#f43f5e", borderRadius: "6px", cursor: "pointer" },
   guestAlert: { backgroundColor: "#1e1b4b", padding: "20px", borderRadius: "12px", textAlign: "center", color: "#e0e7ff", border: "1px solid #312e81" },
 
-  searchHeader: { display: "flex", flexDirection: "column", gap: "10px", marginBottom: "15px", width: "100%" },
   recordBadge: { fontSize: "12px", backgroundColor: "#0d9488", color: "#fff", padding: "2px 8px", borderRadius: "12px", fontWeight: "normal" },
   btnLoadRecords: { display: "flex", alignItems: "center", justifyContent: "center", padding: "8px 26px", minWidth: "175px", backgroundColor: "#1e40af", color: "#fff", border: "1px solid #2563eb", borderRadius: "6px", fontSize: "13px", fontWeight: "bold", cursor: "pointer", boxShadow: "0 2px 6px rgba(30, 64, 175, 0.45)" },
   searchBarWrapper: { position: "relative", width: "100%" },
   searchIcon: { position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#64748b" },
   searchInputField: { width: "100%", padding: "10px 10px 10px 35px", borderRadius: "8px", border: "1px solid var(--border-color)", backgroundColor: "var(--bg-input)", color: "var(--text-main)", fontSize: "13.5px", boxSizing: "border-box" },
 
+  vaultToolbar: { display: "flex", alignItems: "center", gap: "14px", width: "100%", flexWrap: "wrap" },
   vaultCard: { width: "100%", boxSizing: "border-box", backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", borderRadius: "12px", border: "1px solid rgba(255, 255, 255, 0.1)", overflow: "hidden" },
   vaultScroll: { maxHeight: "560px", overflowY: "auto", overflowX: "auto" },
   vaultTable: { width: "100%" },
