@@ -753,6 +753,9 @@ function App() {
       text: noteText,
       top: anchorRect.bottom - rootRect.top + 6,
       left: Math.min(Math.max(8, anchorRect.left - rootRect.left), maxLeft),
+      anchorTop: anchorRect.top,
+      anchorBottom: anchorRect.bottom,
+      rootTop: rootRect.top,
     });
   };
 
@@ -764,6 +767,21 @@ function App() {
   const cancelNoteClose = () => {
     if (noteCloseTimer.current) { clearTimeout(noteCloseTimer.current); noteCloseTimer.current = null; }
   };
+
+  useLayoutEffect(() => {
+    if (!noteTip) return;
+    const tip = document.querySelector("[data-note-tip]");
+    if (!tip) return;
+    const tipHeight = tip.getBoundingClientRect().height;
+    const spaceBelow = window.innerHeight - noteTip.anchorBottom;
+    const spaceAbove = noteTip.anchorTop;
+    const upward = spaceBelow < tipHeight + 14 && spaceAbove > spaceBelow;
+    const nextTop = upward
+      ? noteTip.anchorTop - noteTip.rootTop - 6 - tipHeight
+      : noteTip.anchorBottom - noteTip.rootTop + 6;
+    if (nextTop === noteTip.top) return;
+    setNoteTip((prev) => (prev && prev.top === nextTop ? prev : { ...prev, top: nextTop }));
+  }, [noteTip]);
 
   useEffect(() => {
     if (!noteTip) return;
