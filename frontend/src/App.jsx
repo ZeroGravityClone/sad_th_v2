@@ -88,6 +88,7 @@ const globalCss = `
   .btn-glass:disabled { opacity: 0.55; cursor: not-allowed; }
   .btn-glass:disabled:hover { transform: none; filter: none; box-shadow: none; background-color: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1); color: #cbd5e1; }
   .btn-glass-icon { padding: 6px; }
+  .btn-glass-sm { padding: 5px 8px; font-size: 11.5px; }
 
   .btn-pill-filter { opacity: 0.72; }
   .btn-pill-filter:hover { opacity: 1; }
@@ -95,6 +96,9 @@ const globalCss = `
 
   .vault-row { transition: background-color 0.15s ease; }
   .vault-row:hover { background-color: rgba(255, 255, 255, 0.04); }
+
+  .vault-note { transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; }
+  .vault-note:hover { color: #e2e8f0; border-color: rgba(255, 255, 255, 0.25); background-color: rgba(255, 255, 255, 0.08); }
 
   .panel-expand { animation: fadeInScale 0.18s ease-out forwards; }
 
@@ -275,29 +279,23 @@ const getDocBucket = (medicalHistory) => {
   return status === "COMPLETO" ? "COMPLETO" : status === "CRITICO" ? "CRITICO" : "PENDIENTE";
 };
 
-const VAULT_COLUMNS = "minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.05fr) minmax(0, 1.5fr) minmax(0, 240px)";
+const VAULT_COLUMNS = "minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(0, 190px)";
+
+const VAULT_PILL = { bg: "rgba(255, 255, 255, 0.06)", border: "rgba(255, 255, 255, 0.14)", text: "#cbd5e1" };
 
 const DOC_BADGE = {
-  COMPLETO: { label: "COMPLETO", bg: "rgba(16, 185, 129, 0.15)", text: "#34d399", Icon: CheckCircle },
-  PENDIENTE: { label: "PENDIENTE", bg: "rgba(245, 158, 11, 0.15)", text: "#fbbf24", Icon: Clock },
-  CRITICO: { label: "CRÍTICO", bg: "rgba(239, 68, 68, 0.15)", text: "#f87171", Icon: ShieldAlert },
+  COMPLETO: { label: "COMPLETO", dot: "#34d399", Icon: CheckCircle },
+  PENDIENTE: { label: "PENDIENTE", dot: "#fbbf24", Icon: Clock },
+  CRITICO: { label: "CRÍTICO", dot: "#f87171", Icon: ShieldAlert },
 };
 
 const getDocBadge = (docStatus) => DOC_BADGE[docStatus] || DOC_BADGE.PENDIENTE;
 
-const hexToRgba = (hex, alpha) => {
-  const clean = String(hex || "").replace("#", "");
-  const full = clean.length === 3 ? clean.split("").map((part) => part + part).join("") : clean;
-  const parsed = Number.parseInt(full, 16);
-  if (Number.isNaN(parsed)) return `rgba(100, 116, 139, ${alpha})`;
-  return `rgba(${(parsed >> 16) & 255}, ${(parsed >> 8) & 255}, ${parsed & 255}, ${alpha})`;
-};
-
 const DOC_FILTER_OPTIONS = [
-  { id: "ALL", label: "Ver todos", icon: FolderArchive, hint: "Muestra todos los expedientes de la bóveda", bg: "rgba(255, 255, 255, 0.06)", border: "rgba(255, 255, 255, 0.15)", text: "#cbd5e1" },
-  { id: "CRITICO", label: "Expedientes Críticos", icon: ShieldAlert, hint: "Expedientes en rojo: faltan cédula, contrato u otros documentos críticos", bg: "rgba(239, 68, 68, 0.12)", border: "rgba(239, 68, 68, 0.3)", text: "#f87171" },
-  { id: "PENDIENTE", label: "Expedientes Pendientes", icon: Clock, hint: "Expedientes en amarillo: faltan documentos por digitalizar", bg: "rgba(245, 158, 11, 0.12)", border: "rgba(245, 158, 11, 0.3)", text: "#fbbf24" },
-  { id: "COMPLETO", label: "Expedientes Completos", icon: CheckCircle, hint: "Expedientes en verde: dossier completo", bg: "rgba(16, 185, 129, 0.12)", border: "rgba(16, 185, 129, 0.3)", text: "#34d399" },
+  { id: "ALL", label: "Ver todos", icon: FolderArchive, hint: "Muestra todos los expedientes de la bóveda", ...VAULT_PILL },
+  { id: "CRITICO", label: "Expedientes Críticos", icon: ShieldAlert, hint: "Faltan cédula, contrato u otros documentos críticos", ...VAULT_PILL },
+  { id: "PENDIENTE", label: "Expedientes Pendientes", icon: Clock, hint: "Faltan documentos por digitalizar", ...VAULT_PILL },
+  { id: "COMPLETO", label: "Expedientes Completos", icon: CheckCircle, hint: "Dossier completo", ...VAULT_PILL },
 ];
 
 const SYS_STATUS_META = {
@@ -349,6 +347,8 @@ function App() {
   const [docFilter, setDocFilter] = useState("ALL");
   const [zippingWorkerId, setZippingWorkerId] = useState(null);
   const [downloadMenu, setDownloadMenu] = useState(null);
+  const [noteTip, setNoteTip] = useState(null);
+  const noteCloseTimer = useRef(null);
   const [backupLoading, setBackupLoading] = useState(false);
   
   // FORMULARIO DIGITALIZACION
@@ -739,6 +739,45 @@ function App() {
       window.removeEventListener("scroll", closeOnScroll, true);
     };
   }, [downloadMenu]);
+
+  const openNoteTip = (worker, noteText, event) => {
+    if (noteCloseTimer.current) { clearTimeout(noteCloseTimer.current); noteCloseTimer.current = null; }
+    const anchor = event.currentTarget;
+    const root = anchor.closest("[data-vault-root]");
+    const anchorRect = anchor.getBoundingClientRect();
+    const rootRect = root ? root.getBoundingClientRect() : null;
+    if (!rootRect) return;
+    const maxLeft = Math.max(8, rootRect.width - 300);
+    setNoteTip({
+      id: worker.id,
+      text: noteText,
+      top: anchorRect.bottom - rootRect.top + 6,
+      left: Math.min(Math.max(8, anchorRect.left - rootRect.left), maxLeft),
+    });
+  };
+
+  const scheduleNoteClose = () => {
+    if (noteCloseTimer.current) clearTimeout(noteCloseTimer.current);
+    noteCloseTimer.current = setTimeout(() => setNoteTip(null), 160);
+  };
+
+  const cancelNoteClose = () => {
+    if (noteCloseTimer.current) { clearTimeout(noteCloseTimer.current); noteCloseTimer.current = null; }
+  };
+
+  useEffect(() => {
+    if (!noteTip) return;
+    const closeOnScroll = () => setNoteTip(null);
+    const closeOnEscape = (event) => { if (event.key === "Escape") setNoteTip(null); };
+    window.addEventListener("scroll", closeOnScroll, true);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      window.removeEventListener("scroll", closeOnScroll, true);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [noteTip]);
+
+  useEffect(() => () => { if (noteCloseTimer.current) clearTimeout(noteCloseTimer.current); }, []);
 
   const handleOpenPreview = (doc) => { setPreviewDoc(doc); setPreviewZoom(1); };
 
@@ -1869,7 +1908,6 @@ function App() {
                               if (fullMatch) { status = fullMatch[1]; docSt = fullMatch[2]; notes = fullMatch[3]; }
                               else if (partialMatch) { status = partialMatch[1]; docSt = "PENDIENTE"; notes = partialMatch[2]; }
 
-                              const statusColor = WORK_STATUS_COLORS[status] || "#94a3b8";
                               const badge = getDocBadge(docSt);
                               const BadgeIcon = badge.Icon;
 
@@ -1884,24 +1922,26 @@ function App() {
                                     <div style={{fontSize: "12px", color: "#94a3b8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}} title={w.email || ""}>{w.email || "Sin correo registrado"}</div>
                                   </div>
                                   <div style={{minWidth: 0}}>
-                                    <span title={status} style={{display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: statusColor, backgroundColor: hexToRgba(statusColor, 0.15), border: `1px solid ${hexToRgba(statusColor, 0.35)}`, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
-                                      <span style={{width: "6px", height: "6px", borderRadius: "50%", backgroundColor: statusColor, flexShrink: 0}} /> {status}
+                                    <span title={`Estatus: ${status}`} style={{display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: "#cbd5e1", backgroundColor: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.14)", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>
+                                      <span style={{width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "#38bdf8", flexShrink: 0}} /> {status}
                                     </span>
                                   </div>
-                                  <div style={{minWidth: 0}}>
-                                    <span title={docSt} style={{display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: badge.text, backgroundColor: badge.bg, border: `1px solid ${hexToRgba(badge.text, 0.3)}`}}>
-                                      <BadgeIcon size={13} /> {badge.label}
+                                  <div style={{minWidth: 0, display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap"}}>
+                                    <span title={`Auditoría: ${badge.label}`} style={{display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: "#cbd5e1", backgroundColor: "rgba(255, 255, 255, 0.06)", border: "1px solid rgba(255, 255, 255, 0.14)"}}>
+                                      <BadgeIcon size={12} color={badge.dot} /> {badge.label}
                                     </span>
-                                    <div title={notes || ""} style={{fontSize: "12px", color: "#94a3b8", maxWidth: "180px", marginTop: "4px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>{notes || "Sin observaciones"}</div>
+                                    <button type="button" className="vault-note" title="Ver nota del expediente" onMouseEnter={(e) => openNoteTip(w, notes, e)} onMouseLeave={scheduleNoteClose} style={{display: "inline-flex", alignItems: "center", gap: "5px", padding: "3px 8px", fontSize: "11px", fontWeight: "600", color: "#94a3b8", backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "6px", cursor: "pointer"}}>
+                                      <FileText size={11} color="#64748b" /> Nota
+                                    </button>
                                   </div>
                                   <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end", flexWrap: "wrap"}}>
-                                    <button type="button" onClick={() => handleOpenDocs(w)} className="btn-interactive btn-glass" title="Ver Archivos Físicos"><Paperclip size={14} color="#38bdf8" /> Archivos</button>
+                                    <button type="button" onClick={() => handleOpenDocs(w)} className="btn-interactive btn-glass btn-glass-sm" title="Ver Archivos Físicos"><Paperclip size={14} color="#38bdf8" /> Archivos</button>
                                     {user?.role === "ADMIN" && (
-                                      <button type="button" onClick={() => handleAuditWorker(w.id)} className="btn-interactive btn-glass" title="Auditar Expediente con IA" disabled={auditingWorkerId === w.id}>
-                                        <Brain size={14} color="#818cf8" /> {auditingWorkerId === w.id ? "Auditando..." : "Auditar con IA"}
+                                      <button type="button" onClick={() => handleAuditWorker(w.id)} className="btn-interactive btn-glass btn-glass-sm" title="Análisis documental con IA" disabled={auditingWorkerId === w.id}>
+                                        <Brain size={14} color="#818cf8" /> {auditingWorkerId === w.id ? "Analizando..." : "Análisis"}
                                       </button>
                                     )}
-                                    <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass" title="Descargas del expediente: Ficha, PDF y Carpeta .ZIP" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
+                                    <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-sm" title="Descargas del expediente: Ficha, PDF y Carpeta .ZIP" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
                                       <FileDown size={14} color="#f87171" /> Descargas <ChevronDown size={13} color="#94a3b8" />
                                     </button>
                                     {user?.role === "ADMIN" && (
@@ -1928,6 +1968,17 @@ function App() {
                           <button type="button" onClick={() => { setDownloadMenu(null); handlePrintCard(menuWorker); }} className="btn-glass" style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><Printer size={14} color="#34d399" /> Ficha</button>
                           <button type="button" onClick={() => { setDownloadMenu(null); handleExportIndividualPDF(menuWorker); }} className="btn-glass" style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><FileDown size={14} color="#f87171" /> PDF</button>
                           <button type="button" onClick={() => { setDownloadMenu(null); handleDownloadDossier(menuWorker); }} className="btn-glass" disabled={zippingWorkerId !== null} style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><FolderArchive size={14} color="#2dd4bf" /> {zippingWorkerId === menuWorker.id ? "Empaquetando..." : "Carpeta Completa (.ZIP)"}</button>
+                        </div>
+                      );
+                    })()}
+
+                    {noteTip && (() => {
+                      const tipWorker = filteredWorkersList.find((item) => item.id === noteTip.id);
+                      if (!tipWorker) return null;
+                      return (
+                        <div data-note-tip className="panel-expand" onMouseEnter={cancelNoteClose} onMouseLeave={scheduleNoteClose} style={{...styles.vaultNoteTip, top: `${noteTip.top}px`, left: `${noteTip.left}px`}}>
+                          <span style={{display: "block", fontSize: "10px", fontWeight: "bold", letterSpacing: "0.6px", textTransform: "uppercase", color: "#64748b", marginBottom: "5px"}}>Nota del expediente</span>
+                          <span style={{display: "block", whiteSpace: "pre-wrap", wordBreak: "break-word"}}>{noteTip.text || "Sin observaciones registradas"}</span>
                         </div>
                       );
                     })()}
@@ -2377,6 +2428,7 @@ const styles = {
   vaultHead: { position: "sticky", top: 0, zIndex: 3, display: "grid", gridTemplateColumns: VAULT_COLUMNS, gap: "12px", padding: "12px 16px", backgroundColor: "rgba(15, 23, 42, 0.97)", borderBottom: "1px solid rgba(255, 255, 255, 0.1)", color: "var(--text-sub)", fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.6px" },
   vaultRow: { display: "grid", gridTemplateColumns: VAULT_COLUMNS, gap: "12px", alignItems: "center", padding: "12px 16px", borderBottom: "1px solid rgba(255, 255, 255, 0.06)" },
   vaultMenu: { position: "absolute", zIndex: 9999, minWidth: "230px", padding: "6px", display: "flex", flexDirection: "column", gap: "4px", backgroundColor: "rgba(15, 23, 42, 0.97)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "10px", boxShadow: "0 18px 40px rgba(0, 0, 0, 0.45)" },
+  vaultNoteTip: { position: "absolute", zIndex: 9998, maxWidth: "280px", minWidth: "180px", padding: "10px 12px", backgroundColor: "rgba(15, 23, 42, 0.98)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "10px", boxShadow: "0 18px 40px rgba(0, 0, 0, 0.45)", fontSize: "12.5px", lineHeight: "1.5", color: "#cbd5e1", cursor: "default" },
   placeholderBox: { display: "flex", flexDirection: "column", alignItems: "center", padding: "40px 20px", border: "1px dashed var(--border-color)", borderRadius: "12px", backgroundColor: "var(--bg-app)" },
   medicalCard: { backgroundColor: "rgba(30, 41, 59, 0.65)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", border: "1px solid rgba(255, 255, 255, 0.08)", padding: "18px", borderRadius: "12px" },
   cardHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" },

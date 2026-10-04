@@ -283,12 +283,12 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
 | Píldora | Tono (fondo / borde / texto) | Qué muestra |
 | --- | --- | --- |
-| **Ver todos** | blanco 6 % / 15 % / `#cbd5e1` | La bóveda completa |
-| **Expedientes Críticos** | rojo 12 % / 30 % / `#f87171` | `[DOCS: CRITICO]` — faltan cédula o contrato |
-| **Expedientes Pendientes** | ámbar 12 % / 30 % / `#fbbf24` | `[DOCS: PENDIENTE]` — faltan documentos por digitalizar |
-| **Expedientes Completos** | verde 12 % / 30 % / `#34d399` | `[DOCS: COMPLETO]` — dossier completo |
+| **Ver todos** | blanco 6 % / 14 % / `#cbd5e1` | La bóveda completa |
+| **Expedientes Críticos** | blanco 6 % / 14 % / `#cbd5e1` | `[DOCS: CRITICO]` — faltan cédula o contrato |
+| **Expedientes Pendientes** | blanco 6 % / 14 % / `#cbd5e1` | `[DOCS: PENDIENTE]` — faltan documentos por digitalizar |
+| **Expedientes Completos** | blanco 6 % / 14 % / `#cbd5e1` | `[DOCS: COMPLETO]` — dossier completo |
 
-La píldora activa se muestra a opacidad completa con una sombra sutil y las inactivas al 72 %; los tonos coinciden con los de la columna *Auditoría Documental IA* y con el donut de *Estado Físico del Archivo*. El contador de **Registros** del encabezado y el estado vacío (*Sin expedientes en este filtro*) siguen al filtro activo.
+Las cuatro píldoras comparten el mismo tono azulado institucional (sin colores de estado) para mantener la baja saturación de la bóveda; el estado se distingue por su icono y etiqueta. La píldora activa se muestra a opacidad completa con una sombra sutil y las inactivas al 72 %. El contador de **Registros** del encabezado y el estado vacío (*Sin expedientes en este filtro*) siguen al filtro activo.
 
 **Tabla institucional de alta densidad.** El antiguo feed de tarjetas verticales se reemplazó por una tabla dentro de un contenedor Glassmorphism (`rgba(15, 23, 42, 0.75)`, `backdrop-filter: blur(12px)`, radio 12 px, borde `rgba(255, 255, 255, 0.1)`) con altura máxima de **560 px**, scroll vertical suave y **cabecera pegajosa** (`position: sticky`, `top: 0`) que mantiene los títulos visibles al desplazarse. Las filas se resaltan suavemente al pasar el cursor.
 
@@ -296,17 +296,17 @@ La píldora activa se muestra a opacidad completa con una sombra sutil y las ina
 | --- | --- |
 | **Trabajador** | Nombre completo en blanco `#ffffff` (14 px, bold) y, debajo, la cédula en cian institucional `#38bdf8` (12 px) |
 | **Cargo & Contacto** | Cargo en `#cbd5e1` (13 px) y correo en `#94a3b8` (12 px) |
-| **Estatus Laboral** | Badge compacto en píldora con el color institucional del estatus (`ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, …) sobre fondo traslúcido al 15 % |
-| **Auditoría Documental IA** | Semáforo en píldora: `COMPLETO` verde suave (`rgba(16, 185, 129, 0.15)` / `#34d399`), `PENDIENTE` amarillo (`rgba(245, 158, 11, 0.15)` / `#fbbf24`), `CRÍTICO` rojo (`rgba(239, 68, 68, 0.15)` / `#f87171`); debajo, la observación en línea corta con `text-overflow: ellipsis` y ancho máximo de 180 px (el texto completo se ve al pasar el cursor) |
+| **Estatus Laboral** | Badge compacto sobrio: texto `#cbd5e1` sobre fondo blanco al 6 % con borde al 14 % y punto cian institucional `#38bdf8` (mismo patrón para `ACTIVO`, `VACACIONES`, `EGRESADO`, `JUBILADO`, …) |
+| **Auditoría Documental IA** | Píldora sobria (`#cbd5e1` sobre blanco 6 % / borde 14 %) cuyo único acento es el icono del semáforo: `COMPLETO` verde `#34d399`, `PENDIENTE` ámbar `#fbbf24`, `CRÍTICO` rojo `#f87171`. Junto a ella, el chip **Nota** abre al pasar el cursor un recuadro flotante con el texto completo de la observación del expediente (se cierra al salir, con `Esc` o al desplazar la tabla) |
 | **Acciones** | Botones de la fila (ver tabla siguiente) |
 
-**Acciones de cada fila.** Todos los botones comparten el patrón Glassmorphism unificado (fondo blanco al 5 %, borde translúcido al 10 %, texto `#cbd5e1`, hover teal `rgba(13, 148, 136, 0.2)` con borde `rgba(13, 148, 136, 0.5)` y texto blanco); solo el icono conserva su tinte: Archivos cielo `#38bdf8`, IA índigo `#818cf8`, Descargas rojo `#f87171`, Ficha menta `#34d399`, Carpeta .ZIP turquesa `#2dd4bf`, editar `#38bdf8` y eliminar `#f87171`.
+**Acciones de cada fila.** Todos los botones comparten el patrón Glassmorphism unificado en su variante compacta de la tabla (`btn-glass-sm`: 5 px × 8 px, 11.5 px; fondo blanco al 5 %, borde translúcido al 10 %, texto `#cbd5e1`, hover teal `rgba(13, 148, 136, 0.2)` con borde `rgba(13, 148, 136, 0.5)` y texto blanco); solo el icono conserva su tinte: Archivos cielo `#38bdf8`, Análisis índigo `#818cf8`, Descargas rojo `#f87171`, Ficha menta `#34d399`, Carpeta .ZIP turquesa `#2dd4bf`, editar `#38bdf8` y eliminar `#f87171`.
 
 | Botón | Función |
 | --- | --- |
 | **⟳ (icono)** | **Sincronizar** (cabecera de la Bóveda): recarga la lista desde el servidor; cuadro pequeño con el símbolo de refresco |
 | **Archivos** | Abre el modal de documentos escaneados (ver 9.3) |
-| **Auditar con IA** | Ejecuta la auditoría IA (ver 9.4); muestra *Auditando…* únicamente en la fila en curso (solo ADMIN) |
+| **Análisis** | Ejecuta la auditoría documental con IA (ver 9.4); muestra *Analizando…* únicamente en la fila en curso (solo ADMIN) |
 | **Descargas ⌄** | Menú desplegable que agrupa **Ficha**, **PDF** y **Carpeta Completa (.ZIP)** con sus funciones intactas; se cierra con `Esc`, al pulsar fuera o al desplazar |
 | **✎ Lápiz** | Carga el expediente en el formulario *Ingreso de Carpeta* de la izquierda para editarlo (solo ADMIN) |
 | **🗑 Papelera** | Elimina el expediente tras el diálogo de confirmación (solo ADMIN) |
@@ -355,7 +355,7 @@ Expediente_V-12456789.zip
 
 ### 9.4 Auditoría IA
 
-Desde el botón **Auditar con IA** de la Bóveda Digital (solo visible para **ADMIN**):
+Desde el botón **Análisis** de cada fila de la Bóveda Digital (solo visible para **ADMIN**):
 
 1. La API lee los documentos del trabajador (`category` + `file_name`) y su estatus laboral.
 2. La IA reconoce los documentos de forma **semántica**, evaluando la categoría *o* el nombre del archivo (p. ej. `Otros` + *"Cedula de identidad…"* cuenta como Cédula).
