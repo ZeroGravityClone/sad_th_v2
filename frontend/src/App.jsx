@@ -38,9 +38,11 @@ const globalCss = `
   .btn-interactive:hover { transform: scale(1.03); filter: brightness(1.15); box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 10; }
   .btn-interactive:active { transform: scale(0.97); }
   
-  .btn-danger:hover { color: #fff !important; background-color: #ef4444 !important; }
+  .btn-danger:hover { color: #fff !important; background-color: rgba(255, 255, 255, 0.16) !important; }
   .btn-warning:hover { color: #fff !important; background-color: #f59e0b !important; }
   .btn-info:hover { color: #fff !important; background-color: #3b82f6 !important; }
+  .btn-teal { background-color: #0d9488; color: #ffffff; }
+  .btn-teal:hover { background-color: #14b8a6; }
 
   .card-interactive { transition: all 0.3s ease; border-left: 4px solid #0d9488; }
   .card-interactive:hover { transform: translateX(6px); background-color: var(--bg-card) !important; box-shadow: 0 8px 20px rgba(0,0,0,0.4); border-left: 4px solid #34d399; }
@@ -149,7 +151,7 @@ const globalCss = `
   .file-pick-btn:hover { background-color: rgba(0, 82, 204, 0.16); border-color: rgba(0, 82, 204, 0.55); color: #ffffff; }
   .file-name-pill { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 5px 6px 5px 11px; border-radius: 999px; background-color: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; font-size: 12px; font-weight: 600; }
   .file-drop-x { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border-radius: 50%; background-color: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #94a3b8; cursor: pointer; flex-shrink: 0; transition: all 0.2s ease; }
-  .file-drop-x:hover { background-color: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); color: #f87171; }
+  .file-drop-x:hover { background-color: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.3); color: #ffffff; }
   .mode-pill { padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14); background-color: rgba(255, 255, 255, 0.05); color: var(--text-sub); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
   .mode-pill:hover { border-color: rgba(0, 82, 204, 0.55); color: #ffffff; }
   .mode-pill[data-active="true"] { background-color: #0052cc; border-color: #0052cc; color: #ffffff; box-shadow: 0 0 12px rgba(0, 82, 204, 0.45); }
@@ -163,7 +165,7 @@ const globalCss = `
   .doc-view-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 6px; background-color: rgba(2, 6, 23, 0.6); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
   .doc-view-btn:hover { background-color: rgba(2, 6, 23, 0.9); border-color: rgba(56, 189, 248, 0.5); color: #ffffff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
   .doc-del-btn { display: inline-flex; align-items: center; justify-content: center; padding: 6px; border-radius: 6px; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); color: #94a3b8; cursor: pointer; transition: all 0.2s ease; }
-  .doc-del-btn:hover { background-color: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.5); color: #f87171; }
+  .doc-del-btn:hover { background-color: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.3); color: #ffffff; }
   .docs-modal-grid { display: flex; align-items: stretch; }
   .docs-modal-left { flex: 1 1 42%; min-width: 0; padding-right: 18px; border-right: 1px solid rgba(255, 255, 255, 0.08); }
   .docs-modal-right { flex: 1 1 58%; min-width: 0; padding-left: 18px; display: flex; flex-direction: column; }
@@ -256,7 +258,7 @@ const escapeHtml = (value) =>
 
 const docStatusColorFor = (docStatus) => {
   if (docStatus === "COMPLETO") return "#10b981";
-  if (docStatus === "CRITICO") return "#ef4444";
+  if (docStatus === "CRITICO") return "#94a3b8";
   return "#f59e0b";
 };
 
@@ -275,7 +277,7 @@ const VAULT_COLUMNS = "minmax(0, 1.8fr) minmax(0, 2fr) minmax(0, 1.1fr) minmax(0
 const DOC_BADGE = {
   COMPLETO: { label: "COMPLETO", mark: "✓", color: "#34d399", bg: "rgba(16, 185, 129, 0.1)", border: "rgba(16, 185, 129, 0.4)" },
   PENDIENTE: { label: "PENDIENTE", mark: "◷", color: "#fbbf24", bg: "rgba(245, 158, 11, 0.1)", border: "rgba(245, 158, 11, 0.4)" },
-  CRITICO: { label: "CRÍTICO", mark: "!", color: "#f87171", bg: "rgba(239, 68, 68, 0.1)", border: "rgba(239, 68, 68, 0.4)" },
+  CRITICO: { label: "CRÍTICO", mark: "!", color: "#cbd5e1", bg: "rgba(148, 163, 184, 0.1)", border: "rgba(148, 163, 184, 0.25)" },
 };
 
 const getDocBadge = (docStatus) => DOC_BADGE[docStatus] || DOC_BADGE.PENDIENTE;
@@ -294,7 +296,7 @@ const getStatusTone = (status) => STATUS_TONE[status] || STATUS_SKY;
 
 const SYS_STATUS_META = {
   on: { label: "Conectado", color: "#34d399", bg: "rgba(16, 185, 129, 0.12)", border: "rgba(16, 185, 129, 0.3)" },
-  off: { label: "Sin conexión", color: "#f87171", bg: "rgba(239, 68, 68, 0.12)", border: "rgba(239, 68, 68, 0.3)" },
+  off: { label: "Sin conexión", color: "#cbd5e1", bg: "rgba(148, 163, 184, 0.12)", border: "rgba(148, 163, 184, 0.3)" },
   check: { label: "Verificando...", color: "#fbbf24", bg: "rgba(245, 158, 11, 0.12)", border: "rgba(245, 158, 11, 0.3)" },
 };
 
@@ -1340,7 +1342,7 @@ function App() {
     doc.setFont("helvetica", "bold"); doc.text("Estatus Documental:", 20, 188);
     doc.setFont("helvetica", "bold");
     if (docStatusPdf === "COMPLETO") doc.setTextColor(16, 185, 129);
-    else if (docStatusPdf === "CRITICO") doc.setTextColor(239, 68, 68);
+    else if (docStatusPdf === "CRITICO") doc.setTextColor(148, 163, 184);
     else doc.setTextColor(245, 158, 11);
     doc.text(docStatusPdf, 65, 188);
 
@@ -1512,13 +1514,13 @@ function App() {
         {toast.isOpen && (
           <div style={{
             position: "fixed", bottom: "25px", right: "25px", backgroundColor: "var(--bg-card)",
-            borderLeft: `5px solid ${toast.type === "success" ? "#10b981" : toast.type === "error" ? "#ef4444" : toast.type === "warning" ? "#f59e0b" : "#3b82f6"}`,
+            borderLeft: `5px solid ${toast.type === "success" ? "#10b981" : toast.type === "error" ? "#94a3b8" : toast.type === "warning" ? "#f59e0b" : "#3b82f6"}`,
             padding: "15px 20px", borderRadius: "8px", boxShadow: "0 10px 25px rgba(0,0,0,0.5)", zIndex: 10010, // <-- Por encima de todos los modales (máx. 10005) para que el toast siempre se vea al frente
             display: "flex", alignItems: "center", gap: "12px", color: "var(--text-main)", minWidth: "320px", justifyContent: "space-between"
           }} className="modal-animate">
             <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
               {toast.type === "success" && <CheckCircle size={18} color="#10b981" />}
-              {toast.type === "error" && <ShieldAlert size={18} color="#ef4444" />}
+              {toast.type === "error" && <ShieldAlert size={18} color="#94a3b8" />}
               {toast.type === "warning" && <Clock size={18} color="#f59e0b" />}
               {toast.type === "info" && <File size={18} color="#3b82f6" />}
               <span style={{fontSize: "14px", fontWeight: "500"}}>{toast.message}</span>
@@ -1593,7 +1595,7 @@ function App() {
               <p style={{color: "var(--text-sub)", fontSize: "14px", margin: "10px 0", lineHeight: "1.5"}}>{confirm.message}</p>
               <div style={{display: "flex", gap: "10px", marginTop: "10px"}}>
                 <button onClick={handleCloseConfirm} style={{...styles.btnPrimary, backgroundColor: "#334155", color: "#fff"}} className="btn-interactive">Cancelar</button>
-                <button onClick={confirm.onConfirm} style={{...styles.btnPrimary, backgroundColor: "#ef4444"}} className="btn-interactive">Confirmar</button>
+                <button onClick={confirm.onConfirm} style={{...styles.btnPrimary, backgroundColor: "#0052cc"}} className="btn-interactive">Confirmar</button>
               </div>
             </div>
           </div>
@@ -1705,7 +1707,7 @@ function App() {
                       return (
                         <div key={doc.id} className="doc-row">
                           <div style={{display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: 1}}>
-                            <FileText size={16} color={isPdf ? "#f87171" : "#38bdf8"} style={{flexShrink: 0}} />
+                            <FileText size={16} color={isPdf ? "#3b82f6" : "#38bdf8"} style={{flexShrink: 0}} />
                             <div style={{minWidth: 0}}>
                               <div style={{fontSize: "13px", color: "#ffffff", fontWeight: "bold", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{doc.file_name}</div>
                               <div style={{display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px", marginTop: "4px", fontSize: "11px", color: "var(--text-sub)"}}>
@@ -1936,7 +1938,7 @@ function App() {
                   {user?.role === "ADMIN" && (
                     <div style={{display: "flex", gap: "8px", flexShrink: 0}}>
                       <button type="button" onClick={handleOpenNewWorker} style={{...styles.btnPrimary, width: "auto", backgroundColor: "#0052cc", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive btn-electric-blue"><Plus size={16} /> Nuevo Expediente</button>
-                      <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, width: "auto", backgroundColor: "#6366f1", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado"><Upload size={16} /> {isAutoRegistering ? "Escaneando..." : "Subir Carpeta Escaneada"}</button>
+                      <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, width: "auto", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive btn-teal" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado"><Upload size={16} /> {isAutoRegistering ? "Escaneando..." : "Subir Archivo"}</button>
                       <input type="file" ref={autoRegisterInputRef} onChange={handleAutoRegisterWorker} accept=".pdf,image/*" style={{display: "none"}} />
                     </div>
                   )}
@@ -1983,8 +1985,8 @@ function App() {
                                 </div>
                                 <div style={{minWidth: 0, display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap"}}>
                                   {auditingWorkerId === w.id ? (
-                                    <span style={{display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", boxSizing: "border-box", height: "22px", minWidth: "104px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: "#a5b4fc", backgroundColor: "rgba(99, 102, 241, 0.16)", border: "1px solid rgba(129, 140, 248, 0.4)"}}>
-                                      <Loader2 size={12} color="#818cf8" style={{animation: "spin 1s linear infinite"}} /> Analizando...
+                                    <span style={{display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", boxSizing: "border-box", height: "22px", minWidth: "104px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: "#38bdf8", backgroundColor: "rgba(13, 148, 136, 0.16)", border: "1px solid rgba(13, 148, 136, 0.5)"}}>
+                                      <Loader2 size={12} color="#38bdf8" style={{animation: "spin 1s linear infinite"}} /> Analizando...
                                     </span>
                                   ) : (
                                     <>
@@ -2024,17 +2026,17 @@ function App() {
                         <span style={{fontSize: "11px", color: "#64748b", fontWeight: "bold", padding: "4px 10px 6px", borderBottom: "1px solid rgba(255, 255, 255, 0.08)", marginBottom: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>{menuWorker.first_name} {menuWorker.last_name}</span>
                         <button type="button" onClick={() => { setDownloadMenu(null); handleOpenDocs(menuWorker); }} className="btn-glass" style={menuItemStyle}><Paperclip size={14} color="#38bdf8" /> Archivos</button>
                         {user?.role === "ADMIN" && (
-                          <button type="button" onClick={() => { setDownloadMenu(null); handleAuditWorker(menuWorker.id); }} className="btn-glass" disabled={auditingWorkerId === menuWorker.id} style={menuItemStyle}><Brain size={14} color="#818cf8" /> {auditingWorkerId === menuWorker.id ? "Analizando..." : "Análisis"}</button>
+                          <button type="button" onClick={() => { setDownloadMenu(null); handleAuditWorker(menuWorker.id); }} className="btn-glass" disabled={auditingWorkerId === menuWorker.id} style={menuItemStyle}><Brain size={14} color="#0d9488" /> {auditingWorkerId === menuWorker.id ? "Analizando..." : "Análisis"}</button>
                         )}
                         <span style={menuSepStyle} />
                         <button type="button" onClick={() => { setDownloadMenu(null); handlePrintCard(menuWorker); }} className="btn-glass" style={menuItemStyle}><Printer size={14} color="#34d399" /> Imprimir Ficha</button>
-                        <button type="button" onClick={() => { setDownloadMenu(null); handleExportIndividualPDF(menuWorker); }} className="btn-glass" style={menuItemStyle}><FileDown size={14} color="#f87171" /> Ficha en PDF</button>
+                        <button type="button" onClick={() => { setDownloadMenu(null); handleExportIndividualPDF(menuWorker); }} className="btn-glass" style={menuItemStyle}><FileDown size={14} color="#38bdf8" /> Ficha en PDF</button>
                         <button type="button" onClick={() => { setDownloadMenu(null); handleDownloadDossier(menuWorker); }} className="btn-glass" disabled={zippingWorkerId !== null} style={menuItemStyle}><FolderArchive size={14} color="#2dd4bf" /> {zippingWorkerId === menuWorker.id ? "Empaquetando..." : "Carpeta Completa (.ZIP)"}</button>
                         {user?.role === "ADMIN" && (
                           <>
                             <span style={menuSepStyle} />
                             <button type="button" onClick={() => { setDownloadMenu(null); handleSelectEdit(menuWorker); }} className="btn-glass" style={menuItemStyle}><Edit size={14} color="#38bdf8" /> Editar</button>
-                            <button type="button" onClick={() => { setDownloadMenu(null); handleDeleteWorker(menuWorker.id); }} className="btn-glass btn-danger" style={menuItemStyle}><Trash2 size={14} color="#f87171" /> Eliminar</button>
+                            <button type="button" onClick={() => { setDownloadMenu(null); handleDeleteWorker(menuWorker.id); }} className="btn-glass btn-danger" style={menuItemStyle}><Trash2 size={14} color="#94a3b8" /> Eliminar</button>
                           </>
                         )}
                       </div>
@@ -2335,10 +2337,10 @@ function App() {
                                   <span style={{overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>{su.username}</span>
                                 </span>
                                 <span><span style={{...styles.userRoleBadge, backgroundColor: roleBadge.bg, color: roleBadge.color, border: `1px solid ${roleBadge.border}`}}>{su.role}</span></span>
-                                <span><span style={{fontSize: "10px", padding: "2px 8px", borderRadius: "999px", fontWeight: "bold", color: su.is_active ? "#34d399" : "#f87171", backgroundColor: su.is_active ? "rgba(16, 185, 129, 0.12)" : "rgba(239, 68, 68, 0.12)", border: `1px solid ${su.is_active ? "rgba(16, 185, 129, 0.3)" : "rgba(239, 68, 68, 0.3)"}`}}>{su.is_active ? "Activo" : "Inactivo"}</span></span>
+                                <span><span style={{fontSize: "10px", padding: "2px 8px", borderRadius: "999px", fontWeight: "bold", color: su.is_active ? "#34d399" : "#cbd5e1", backgroundColor: su.is_active ? "rgba(16, 185, 129, 0.12)" : "rgba(148, 163, 184, 0.12)", border: `1px solid ${su.is_active ? "rgba(16, 185, 129, 0.3)" : "rgba(148, 163, 184, 0.3)"}`}}>{su.is_active ? "Activo" : "Inactivo"}</span></span>
                                 <span style={{display: "flex", gap: "6px", justifyContent: "flex-end"}}>
                                   <button onClick={() => isRowExpanded ? handleCloseEditUser() : handleOpenEditUser(su)} className="btn-interactive btn-glass btn-glass-icon" title={isRowExpanded ? "Cerrar edición" : "Editar usuario y permisos granulares"}><Edit size={14} color={isRowExpanded ? "#34d399" : "#38bdf8"} /></button>
-                                  <button onClick={() => handleDeleteUser(su.id)} className="btn-interactive btn-glass btn-glass-icon" title="Eliminar usuario" style={{opacity: su.id === user.id ? 0.35 : 1}} disabled={su.id === user.id}><Trash2 size={14} color="#f87171" /></button>
+                                  <button onClick={() => handleDeleteUser(su.id)} className="btn-interactive btn-glass btn-glass-icon" title="Eliminar usuario" style={{opacity: su.id === user.id ? 0.35 : 1}} disabled={su.id === user.id}><Trash2 size={14} color="#94a3b8" /></button>
                                 </span>
                               </div>
                               {isRowExpanded && (
@@ -2496,7 +2498,7 @@ const styles = {
   grid2Col: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" },
   inputWithIcon: { position: "relative", width: "100%" },
   innerIcon: { position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#64748b" },
-  guestAlert: { backgroundColor: "#1e1b4b", padding: "20px", borderRadius: "12px", textAlign: "center", color: "#e0e7ff", border: "1px solid #312e81" },
+  guestAlert: { backgroundColor: "rgba(15, 23, 42, 0.75)", padding: "20px", borderRadius: "12px", textAlign: "center", color: "#cbd5e1", border: "1px solid rgba(255, 255, 255, 0.12)" },
 
   recordBadge: { fontSize: "12px", backgroundColor: "#0d9488", color: "#fff", padding: "2px 8px", borderRadius: "12px", fontWeight: "normal" },
   btnLoadRecords: { display: "flex", alignItems: "center", justifyContent: "center", padding: "8px 26px", minWidth: "175px", backgroundColor: "#1e40af", color: "#fff", border: "1px solid #2563eb", borderRadius: "6px", fontSize: "13px", fontWeight: "bold", cursor: "pointer", boxShadow: "0 2px 6px rgba(30, 64, 175, 0.45)" },
@@ -2530,7 +2532,7 @@ const styles = {
 
   modalOverlay: { position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.75)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 9999, backdropFilter: "blur(4px)" },
   alertSuccess: { backgroundColor: "rgba(16, 185, 129, 0.15)", border: "1px solid #10b981", color: "#6ee7b7", padding: "10px 15px", borderRadius: "8px", fontSize: "13px", fontWeight: "bold", marginBottom: "10px" },
-  alertError: { backgroundColor: "rgba(239, 68, 68, 0.15)", border: "1px solid #ef4444", color: "#fca5a5", padding: "10px 15px", borderRadius: "8px", fontSize: "13px", fontWeight: "bold" },
+  alertError: { backgroundColor: "rgba(148, 163, 184, 0.1)", border: "1px solid rgba(148, 163, 184, 0.25)", color: "#cbd5e1", padding: "10px 15px", borderRadius: "8px", fontSize: "13px", fontWeight: "bold" },
   modalContent: { backgroundColor: "rgba(15, 23, 42, 0.9)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", padding: "25px", borderRadius: "16px", width: "90%", maxWidth: "550px", border: "1px solid rgba(255, 255, 255, 0.15)", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.8)", display: "flex", flexDirection: "column", gap: "15px" },
   modalHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border-color)", paddingBottom: "15px" },
   modalTitle: { margin: 0, color: "var(--text-main)", fontSize: "18px", fontWeight: "bold" },
