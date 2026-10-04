@@ -331,7 +331,7 @@ Expediente_V-12456789.zip
 
 ### 9.3 Modal *Expediente Laboral* (archivos del trabajador)
 
-1. Se abre desde **Acciones (⋮) → Archivos** de un trabajador. La cabecera muestra el título **Expediente Laboral** en blanco, debajo el nombre completo y la cédula en cian (`#38bdf8`, 13 px), y a la derecha un botón **X circular de vidrio traslúcido** con hover iluminado (sustituye al antiguo cuadro rojo).
+1. Se abre desde **Acciones (⋮) → Archivos** de un trabajador. La cabecera muestra, a la izquierda, un **icono de carpeta cian** (26 px) centrado verticalmente con los dos textos: el título **Expediente Laboral** en blanco y, debajo, el nombre completo y la cédula también en cian (`#38bdf8`, 13 px); a la derecha, un botón **X circular de vidrio traslúcido** con hover iluminado (sustituye al antiguo cuadro rojo).
 2. El cuerpo del modal se organiza en **dos columnas separadas por una leve línea divisoria vertical** (`rgba(255, 255, 255, 0.08)`): a la **izquierda** la zona de carga (los usuarios no administradores ven en su lugar una tarjeta de permisos con icono de escudo) y a la **derecha** el listado de documentos. La zona de carga es un **panel limpio** con fondo `rgba(15, 23, 42, 0.6)`, `backdrop-filter: blur(8px)` y borde fino `rgba(255, 255, 255, 0.08)` (reemplaza al antiguo recuadro punteado y al input nativo sin estilizar):
    - Botón **📎 Seleccionar Archivo (PDF, JPG, PNG)** con el `<input type="file">` oculto; al elegir un archivo aparece a su derecha una **píldora cian** con el nombre del archivo y un **✕ pequeño** para deseleccionarlo si te equivocaste.
    - Campo **Descripción o título del documento (Opcional)** a ancho completo.

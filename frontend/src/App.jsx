@@ -1645,9 +1645,12 @@ function App() {
           <div style={styles.modalOverlay}>
             <div style={{...styles.modalContent, maxWidth: "880px"}} className="modal-animate">
               <div style={styles.modalHeader}>
-                <div style={{minWidth: 0}}>
-                  <h3 style={{margin: 0, color: "#ffffff", fontSize: "18px", fontWeight: "bold"}}>Expediente Laboral</h3>
-                  <p style={{margin: "4px 0 0 0", color: "#38bdf8", fontSize: "13px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{selectedWorker.first_name} {selectedWorker.last_name} · C.I. {selectedWorker.cedula}</p>
+                <div style={{display: "flex", alignItems: "center", gap: "12px", minWidth: 0}}>
+                  <FolderArchive size={26} color="#38bdf8" style={{flexShrink: 0}} />
+                  <div style={{minWidth: 0}}>
+                    <h3 style={{margin: 0, color: "#ffffff", fontSize: "18px", fontWeight: "bold"}}>Expediente Laboral</h3>
+                    <p style={{margin: "4px 0 0 0", color: "#38bdf8", fontSize: "13px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{selectedWorker.first_name} {selectedWorker.last_name} · C.I. {selectedWorker.cedula}</p>
+                  </div>
                 </div>
                 <button type="button" onClick={handleCloseDocs} className="modal-close-btn btn-interactive" title="Cerrar"><X size={16} /></button>
               </div>
