@@ -294,21 +294,23 @@ La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción supe
 | **Cargo & Contacto** | Cargo en `#cbd5e1` (13 px) y correo en `#94a3b8` (12 px) |
 | **Estatus Laboral** | Píldora con punto indicador `• ESTADO` y tono por estatus: `ACTIVO`, `VACACIONES` y `EGRESADO` en cian (fondo `rgba(14, 165, 233, 0.12)`, borde `rgba(14, 165, 233, 0.3)`, texto `#38bdf8`); `JUBILADO` en ámbar (fondo `rgba(245, 158, 11, 0.12)`, borde `rgba(245, 158, 11, 0.3)`, texto `#fbbf24`); el resto de estatus hereda el tono cian |
 | **Auditoría Documental IA** | Píldora de contorno 1 px estandarizado: **✓ COMPLETO** verde (borde `rgba(16, 185, 129, 0.4)`, fondo `rgba(16, 185, 129, 0.1)`, texto `#34d399`), **◷ PENDIENTE** ámbar (`rgba(245, 158, 11, 0.4)` / `0.1`, `#fbbf24`) y **! CRÍTICO** rojo (`rgba(239, 68, 68, 0.4)` / `0.1`, `#f87171`). Junto a ella, el chip **Nota** abre al pasar el cursor un recuadro flotante con el texto completo de la observación del expediente (se cierra al salir, con `Esc` o al desplazar la tabla) |
-| **Acciones** | Columna estrecha (110 px) con los accesos como **botones de solo icono** en dos filas compactas (ver tabla siguiente) |
+| **Acciones** | Columna estrecha (80 px) con **un único botón desplegable ⋮** que agrupa todas las acciones (ver tabla siguiente) |
 
-**Acciones de cada fila.** Los accesos son **botones de solo icono** (patrón Glassmorphism `btn-glass-icon`: padding 6 px, fondo blanco al 5 %, borde translúcido al 10 %, texto `#cbd5e1`, hover teal `rgba(13, 148, 136, 0.2)` con borde `rgba(13, 148, 136, 0.5)` y texto blanco), de modo que la columna de acciones queda estrecha y el resto de columnas ganan espacio horizontal. Se agrupan en **dos filas compactas** alineadas a la derecha: la superior con 📎 **Archivos** e 🧠 **Análisis**; la inferior con ✎ **Editar** y 🗑 **Eliminar**. Cada botón conserva su `title` (tooltip) y solo el icono lleva tinte: Archivos cielo `#38bdf8`, Análisis índigo `#818cf8`, Descargas rojo `#f87171`, Ficha menta `#34d399`, Carpeta .ZIP turquesa `#2dd4bf`, editar `#38bdf8` y eliminar `#f87171`. Mientras dura una auditoría, el icono de **Análisis** se sustituye por un indicador giratorio.
+**Acciones de cada fila.** Todas las acciones se agrupan en **un único botón desplegable** ⋮ (icono `MoreVertical`, patrón Glassmorphism `btn-glass-icon`: fondo blanco al 5 %, borde al 10 %, texto `#cbd5e1`, hover teal) alineado a la derecha, de modo que la columna queda en 80 px y el resto de columnas ganan espacio horizontal. El menú se ancla bajo el botón y se cierra con `Esc`, al pulsar fuera o al desplazar la tabla; agrupa tres bloques separados por filetes: consulta/análisis, descargas y edición/eliminación.
 
-| Botón | Función |
+| Menú **Acciones** | Función |
 | --- | --- |
 | **📎 Archivos** | Abre el modal de documentos escaneados (ver 9.3) |
-| **🧠 Análisis** | Ejecuta la auditoría documental con IA (ver 9.4); muestra el spinner únicamente en la fila en curso (solo ADMIN) |
-| **⬇ Descargas** | **Oculto temporalmente** en la tabla (no se elimina su función: el estado, `toggleDownloadMenu`, el menú flotante y sus handlers siguen intactos en el código y se reactiva quitando el `display: none` del botón). Su menú agrupa **Ficha**, **PDF** y **Carpeta Completa (.ZIP)**; se cierra con `Esc`, al pulsar fuera o al desplazar |
-| **✎ Lápiz** | Abre el modal **Modificar Expediente: [Nombre]** con los datos del trabajador precargados (solo ADMIN) |
-| **🗑 Papelera** | Elimina el expediente tras el diálogo de confirmación (solo ADMIN) |
+| **🧠 Análisis** | Ejecuta la auditoría documental con IA (ver 9.4); muestra *Analizando…* mientras dura (solo ADMIN) |
+| **🖨 Imprimir Ficha** | **Restaurado:** abre la ficha de personal en una ventana lista para imprimir |
+| **⬇ Ficha en PDF** | **Restaurado:** exporta la ficha del expediente en PDF con jsPDF |
+| **📦 Carpeta Completa (.ZIP)** | Empaqueta el dossier completo descrito más abajo; muestra *Empaquetando…* mientras se genera |
+| **✎ Editar** | Abre el modal **Modificar Expediente: [Nombre]** con los datos del trabajador precargados (solo ADMIN) |
+| **🗑 Eliminar** | Elimina el expediente tras el diálogo de confirmación (hover rojo; solo ADMIN) |
 
 Usa el campo de búsqueda central para filtrar por nombre o cédula en tiempo real; el contador **Registros** del título y el estado vacío (*Sin expedientes en la bóveda*) siguen al resultado.
 
-**Carpeta Completa (.ZIP) — Dossier Digital.** La opción **Carpeta Completa (.ZIP)** del menú **Descargas** (botón de la tabla oculto temporalmente; su implementación permanece íntegra y mientras tanto la descarga está disponible desde el botón **Descargar Carpeta Completa (.ZIP)** del Visor, ver 9.5) empaqueta en un solo archivo comprimido:
+**Carpeta Completa (.ZIP) — Dossier Digital.** La opción **Carpeta Completa (.ZIP)** del menú **Acciones** (y el botón **Descargar Carpeta Completa (.ZIP)** del Visor, ver 9.5) empaqueta en un solo archivo comprimido:
 
 ```
 Expediente_V-12456789.zip
@@ -325,7 +327,7 @@ Expediente_V-12456789.zip
 
 ### 9.3 Modal *Archivos Escaneados*
 
-1. Se abre desde el botón **Archivos** de un trabajador y lista sus documentos con categoría, carpeta, estatus y autor.
+1. Se abre desde **Acciones (⋮) → Archivos** de un trabajador y lista sus documentos con categoría, carpeta, estatus y autor.
 2. Como **ADMIN**, rellena una descripción opcional, selecciona el archivo y elige el **Modo de Análisis**:
    - **Rápido** — analiza con IA y, si el servicio falla, registra el documento con metadatos de respaldo.
    - **Completo** — exige el análisis de IA; si falla, devuelve un error explicativo.
@@ -350,7 +352,7 @@ Expediente_V-12456789.zip
 
 ### 9.4 Auditoría IA
 
-Desde el icono **Análisis** (🧠) de cada fila de la Bóveda Digital (solo visible para **ADMIN**):
+Desde **Acciones (⋮) → Análisis** (🧠) de cada fila de la Bóveda Digital (solo visible para **ADMIN**):
 
 1. La API lee los documentos del trabajador (`category` + `file_name`) y su estatus laboral.
 2. La IA reconoce los documentos de forma **semántica**, evaluando la categoría *o* el nombre del archivo (p. ej. `Otros` + *"Cedula de identidad…"* cuenta como Cédula).
@@ -365,7 +367,7 @@ Desde el icono **Análisis** (🧠) de cada fila de la Bóveda Digital (solo vis
 
 - Lista **maestro–detallada** de todos los documentos del sistema, con buscador global.
 - Al seleccionar un documento se muestran sus metadatos y la vista previa del archivo (URL firmada); el botón **Ver** abre el mismo **visor emergente con zoom** descrito en §9.3, sin salir de la pestaña.
-- **Ficha del expediente (diseño renovado):** cabecera con degradado azul institucional `rgba(0, 82, 204, 0.32)` → translúcido, avatar circular de 46 px con las iniciales, nombre en blanco con la **C.I.** en cian `#38bdf8` debajo y píldora de estatus con punto (`• ACTIVO`, tono cian/ámbar según estatus). Los seis datos (Nombres, Apellidos, Cédula, Cargo, Estatus Laboral, Correo Electrónico) se presentan como **fichas** con fondo `rgba(255, 255, 255, 0.04)`, borde al 8 %, radio 10 px y etiqueta en mayúsculas con icono; al pasar el cursor la ficha se realza (borde cian al 30 %). El correo es un enlace `mailto:` en cian (o *No registrado* en gris itálica) y el Estatus Laboral muestra la píldora con su tono.
+- **Ficha del expediente (diseño renovado):** cabecera con degradado azul institucional `rgba(0, 82, 204, 0.32)` → translúcido, avatar circular de 46 px con las iniciales, nombre en blanco con la **C.I.** en cian `#38bdf8` debajo y píldora de estatus con punto (`• ACTIVO`, tono cian/ámbar). Los seis datos (Nombres, Apellidos, Cédula, Cargo, **Teléfono**, Correo Electrónico) se presentan como **fichas** con fondo `rgba(255, 255, 255, 0.04)`, borde al 8 %, radio 10 px y etiqueta en mayúsculas con icono; al pasar el cursor la ficha se realza (borde cian al 30 %). Teléfono y correo son enlaces `tel:` / `mailto:` en cian (o *No registrado* en gris itálica); el estatus laboral sigue visible en la píldora de la cabecera.
 - **Descargar Carpeta Completa (.ZIP)**: botón situado bajo la ficha del expediente seleccionado; genera el mismo dossier descrito en §9.2 (todos los escaneos agrupados por categoría + la Ficha de Personal en PDF).
 - Como **ADMIN** puedes editar nombre, categoría, número de carpeta y estatus del documento, o eliminarlo (el objeto también se borra de B2).
 

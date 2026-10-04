@@ -7,7 +7,7 @@ import {
   Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
   PieChart, Settings, Clock, Upload, File, ExternalLink, CheckCircle, Users,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2,
-  Database, HardDrive, UserPlus
+  Database, HardDrive, UserPlus, MoreVertical
 } from "lucide-react";
 import jsPDF from "jspdf";
 import { zipSync } from "fflate";
@@ -281,7 +281,7 @@ const getDocBucket = (medicalHistory) => {
   return status === "COMPLETO" ? "COMPLETO" : status === "CRITICO" ? "CRITICO" : "PENDIENTE";
 };
 
-const VAULT_COLUMNS = "minmax(0, 1.8fr) minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 110px)";
+const VAULT_COLUMNS = "minmax(0, 1.8fr) minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 80px)";
 
 const DOC_BADGE = {
   COMPLETO: { label: "COMPLETO", mark: "✓", color: "#34d399", bg: "rgba(16, 185, 129, 0.1)", border: "rgba(16, 185, 129, 0.4)" },
@@ -1923,26 +1923,10 @@ function App() {
                                     <FileText size={11} color="#64748b" /> Nota
                                   </button>
                                 </div>
-                                <div style={{display: "flex", flexDirection: "column", gap: "6px", alignItems: "flex-end"}}>
-                                  <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end"}}>
-                                    <button type="button" onClick={() => handleOpenDocs(w)} className="btn-interactive btn-glass btn-glass-icon" title="Ver Archivos Físicos"><Paperclip size={14} color="#38bdf8" /></button>
-                                    {user?.role === "ADMIN" && (
-                                      <button type="button" onClick={() => handleAuditWorker(w.id)} className="btn-interactive btn-glass btn-glass-icon" title={auditingWorkerId === w.id ? "Analizando..." : "Análisis documental con IA"} disabled={auditingWorkerId === w.id}>
-                                        {auditingWorkerId === w.id ? <Loader2 size={14} color="#818cf8" style={{animation: "spin 1s linear infinite"}} /> : <Brain size={14} color="#818cf8" />}
-                                      </button>
-                                    )}
-                                  </div>
-                                  <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end"}}>
-                                    <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-icon" style={{display: "none"}} title="Descargas del expediente: Ficha, PDF y Carpeta .ZIP" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
-                                      <FileDown size={14} color="#f87171" />
-                                    </button>
-                                    {user?.role === "ADMIN" && (
-                                      <>
-                                        <button type="button" onClick={() => handleSelectEdit(w)} className="btn-interactive btn-glass btn-glass-icon" title="Modificar expediente"><Edit size={14} color="#38bdf8" /></button>
-                                        <button type="button" onClick={() => handleDeleteWorker(w.id)} className="btn-interactive btn-glass btn-glass-icon" title="Eliminar expediente"><Trash2 size={14} color="#f87171" /></button>
-                                      </>
-                                    )}
-                                  </div>
+                                <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end"}}>
+                                  <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-icon" title="Acciones del expediente" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
+                                    <MoreVertical size={14} color="#94a3b8" />
+                                  </button>
                                 </div>
                               </div>
                             );
@@ -1955,12 +1939,26 @@ function App() {
                   {downloadMenu && (() => {
                     const menuWorker = filteredWorkersList.find((item) => item.id === downloadMenu.id);
                     if (!menuWorker) return null;
+                    const menuItemStyle = {width: "100%", justifyContent: "flex-start", fontSize: "12.5px"};
+                    const menuSepStyle = {height: "1px", backgroundColor: "rgba(255, 255, 255, 0.08)", margin: "3px 6px"};
                     return (
                       <div data-download-menu style={{...styles.vaultMenu, top: `${downloadMenu.top}px`, right: `${downloadMenu.right}px`}}>
                         <span style={{fontSize: "11px", color: "#64748b", fontWeight: "bold", padding: "4px 10px 6px", borderBottom: "1px solid rgba(255, 255, 255, 0.08)", marginBottom: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>{menuWorker.first_name} {menuWorker.last_name}</span>
-                        <button type="button" onClick={() => { setDownloadMenu(null); handlePrintCard(menuWorker); }} className="btn-glass" style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><Printer size={14} color="#34d399" /> Ficha</button>
-                        <button type="button" onClick={() => { setDownloadMenu(null); handleExportIndividualPDF(menuWorker); }} className="btn-glass" style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><FileDown size={14} color="#f87171" /> PDF</button>
-                        <button type="button" onClick={() => { setDownloadMenu(null); handleDownloadDossier(menuWorker); }} className="btn-glass" disabled={zippingWorkerId !== null} style={{width: "100%", justifyContent: "flex-start", fontSize: "12.5px"}}><FolderArchive size={14} color="#2dd4bf" /> {zippingWorkerId === menuWorker.id ? "Empaquetando..." : "Carpeta Completa (.ZIP)"}</button>
+                        <button type="button" onClick={() => { setDownloadMenu(null); handleOpenDocs(menuWorker); }} className="btn-glass" style={menuItemStyle}><Paperclip size={14} color="#38bdf8" /> Archivos</button>
+                        {user?.role === "ADMIN" && (
+                          <button type="button" onClick={() => { setDownloadMenu(null); handleAuditWorker(menuWorker.id); }} className="btn-glass" disabled={auditingWorkerId === menuWorker.id} style={menuItemStyle}><Brain size={14} color="#818cf8" /> {auditingWorkerId === menuWorker.id ? "Analizando..." : "Análisis"}</button>
+                        )}
+                        <span style={menuSepStyle} />
+                        <button type="button" onClick={() => { setDownloadMenu(null); handlePrintCard(menuWorker); }} className="btn-glass" style={menuItemStyle}><Printer size={14} color="#34d399" /> Imprimir Ficha</button>
+                        <button type="button" onClick={() => { setDownloadMenu(null); handleExportIndividualPDF(menuWorker); }} className="btn-glass" style={menuItemStyle}><FileDown size={14} color="#f87171" /> Ficha en PDF</button>
+                        <button type="button" onClick={() => { setDownloadMenu(null); handleDownloadDossier(menuWorker); }} className="btn-glass" disabled={zippingWorkerId !== null} style={menuItemStyle}><FolderArchive size={14} color="#2dd4bf" /> {zippingWorkerId === menuWorker.id ? "Empaquetando..." : "Carpeta Completa (.ZIP)"}</button>
+                        {user?.role === "ADMIN" && (
+                          <>
+                            <span style={menuSepStyle} />
+                            <button type="button" onClick={() => { setDownloadMenu(null); handleSelectEdit(menuWorker); }} className="btn-glass" style={menuItemStyle}><Edit size={14} color="#38bdf8" /> Editar</button>
+                            <button type="button" onClick={() => { setDownloadMenu(null); handleDeleteWorker(menuWorker.id); }} className="btn-glass btn-danger" style={menuItemStyle}><Trash2 size={14} color="#f87171" /> Eliminar</button>
+                          </>
+                        )}
                       </div>
                     );
                   })()}
@@ -2049,8 +2047,10 @@ function App() {
                               <span style={styles.visorFieldValue}>{visorSelectedWorker.cargo || "Sin cargo registrado"}</span>
                             </div>
                             <div className="visor-field" style={styles.visorField}>
-                              <span style={styles.visorFieldLabel}><CheckCircle size={12} /> Estatus Laboral</span>
-                              <span style={{display: "inline-flex", alignItems: "center", alignSelf: "flex-start", fontSize: "11.5px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: visorTone.color, backgroundColor: visorTone.bg, border: `1px solid ${visorTone.border}`}}>• {visorWorkStatus}</span>
+                              <span style={styles.visorFieldLabel}><Phone size={12} /> Teléfono</span>
+                              {visorSelectedWorker.phone
+                                ? <a href={`tel:${visorSelectedWorker.phone}`} style={{...styles.visorFieldValue, color: "#38bdf8", textDecoration: "none"}}>{visorSelectedWorker.phone}</a>
+                                : <span style={{...styles.visorFieldValue, color: "#64748b", fontStyle: "italic", fontWeight: "400"}}>No registrado</span>}
                             </div>
                             <div className="visor-field" style={styles.visorField}>
                               <span style={styles.visorFieldLabel}><Mail size={12} /> Correo Electrónico</span>
