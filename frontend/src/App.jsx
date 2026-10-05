@@ -380,7 +380,7 @@ const VAULT_COLUMNS = "minmax(0, 1.8fr) minmax(0, 2fr) minmax(0, 1.1fr) minmax(0
 const DOC_BADGE = {
   COMPLETO: { label: "COMPLETO", mark: "✓", color: "#34d399", bg: "rgba(16, 185, 129, 0.1)", border: "rgba(16, 185, 129, 0.4)" },
   PENDIENTE: { label: "PENDIENTE", mark: "◷", color: "#fbbf24", bg: "rgba(245, 158, 11, 0.1)", border: "rgba(245, 158, 11, 0.4)" },
-  CRITICO: { label: "CRÍTICO", mark: "!", color: "#f97316", bg: "rgba(249, 115, 22, 0.12)", border: "rgba(249, 115, 22, 0.4)" },
+  CRITICO: { label: "CRÍTICO", mark: "!", color: "#f87171", bg: "rgba(248, 113, 113, 0.12)", border: "rgba(248, 113, 113, 0.4)" },
 };
 
 const getDocBadge = (docStatus) => DOC_BADGE[docStatus] || DOC_BADGE.PENDIENTE;
@@ -2044,7 +2044,7 @@ function App() {
                             <span>Cargo &amp; Contacto</span>
                             <span>Estatus Laboral</span>
                             <span>Auditoría</span>
-                            <span style={{textAlign: "right"}}>Acciones</span>
+                            <span style={{textAlign: "center"}}>Acciones</span>
                           </div>
                           {filteredWorkersList.length === 0 ? (
                             <div style={{padding: "40px 16px", textAlign: "center", color: "var(--text-sub)", fontSize: "13px", fontStyle: "italic"}}>Sin expedientes en la bóveda</div>
@@ -2086,7 +2086,7 @@ function App() {
                                     </>
                                   )}
                                 </div>
-                                <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "flex-end"}}>
+                                <div style={{display: "flex", gap: "6px", alignItems: "center", justifyContent: "center"}}>
                                   {zippingWorkerId === w.id ? (
                                     <span className="btn-glass" title="Empaquetando carpeta completa..." style={{padding: "6px", cursor: "progress"}}>
                                       <Loader2 size={14} color="#2dd4bf" style={{animation: "spin 1s linear infinite"}} />
