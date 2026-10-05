@@ -380,7 +380,7 @@ const VAULT_COLUMNS = "minmax(0, 1.8fr) minmax(0, 2fr) minmax(0, 1.1fr) minmax(0
 const DOC_BADGE = {
   COMPLETO: { label: "COMPLETO", mark: "✓", color: "#34d399", bg: "rgba(16, 185, 129, 0.1)", border: "rgba(16, 185, 129, 0.4)" },
   PENDIENTE: { label: "PENDIENTE", mark: "◷", color: "#fbbf24", bg: "rgba(245, 158, 11, 0.1)", border: "rgba(245, 158, 11, 0.4)" },
-  CRITICO: { label: "CRÍTICO", mark: "!", color: "#cbd5e1", bg: "rgba(148, 163, 184, 0.1)", border: "rgba(148, 163, 184, 0.25)" },
+  CRITICO: { label: "CRÍTICO", mark: "!", color: "#f97316", bg: "rgba(249, 115, 22, 0.12)", border: "rgba(249, 115, 22, 0.4)" },
 };
 
 const getDocBadge = (docStatus) => DOC_BADGE[docStatus] || DOC_BADGE.PENDIENTE;
@@ -2072,7 +2072,7 @@ function App() {
                                 <div style={{minWidth: 0}}>
                                   <span title={`Estatus: ${status}`} style={{display: "inline-flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", height: "22px", minWidth: "130px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: statusTone.color, backgroundColor: statusTone.bg, border: `1px solid ${statusTone.border}`, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>• {status}</span>
                                 </div>
-                                <div style={{minWidth: 0, display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap"}}>
+                                <div style={{minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", flexWrap: "wrap"}}>
                                   {auditingWorkerId === w.id ? (
                                     <span style={{display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "6px", boxSizing: "border-box", height: "22px", minWidth: "104px", lineHeight: "1", fontSize: "11px", fontWeight: "bold", padding: "0 10px", borderRadius: "999px", color: "#38bdf8", backgroundColor: "rgba(13, 148, 136, 0.16)", border: "1px solid rgba(13, 148, 136, 0.5)"}}>
                                       <Loader2 size={12} color="#38bdf8" style={{animation: "spin 1s linear infinite"}} /> Analizando...
