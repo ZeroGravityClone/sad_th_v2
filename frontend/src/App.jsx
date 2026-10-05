@@ -1981,38 +1981,6 @@ function App() {
               ))}
             </div>
 
-            {isAutoRegistering && (
-              <div style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                width: "100vw",
-                height: "100vh",
-                backgroundColor: "rgba(0, 0, 0, 0.7)",
-                backdropFilter: "blur(8px)",
-                WebkitBackdropFilter: "blur(8px)",
-                zIndex: 10000,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center"
-              }}>
-                <div style={{
-                  backgroundColor: "rgba(15, 23, 42, 0.8)",
-                  backdropFilter: "blur(16px)",
-                  WebkitBackdropFilter: "blur(16px)",
-                  border: "1px solid rgba(255, 255, 255, 0.12)",
-                  borderRadius: "16px",
-                  padding: "24px",
-                  textAlign: "center",
-                  color: "#f1f5f9",
-                  minWidth: "300px"
-                }}>
-                  <Loader2 size={48} color="#38bdf8" style={{animation: "spin 1s linear infinite"}} />
-                  <p style={{margin: "16px 0 0 0", fontSize: "15px", fontWeight: "bold"}}>Escaneando expediente con IA...</p>
-                </div>
-              </div>
-            )}
-
             {activeTab === "archive" && (
               <div style={{display: "flex", flexDirection: "column", gap: "14px", width: "100%"}}>
                 <div className="tab-enter" style={styles.vaultToolbar}>
@@ -2028,6 +1996,9 @@ function App() {
                     <div style={{display: "flex", gap: "8px", flexShrink: 0}}>
                       <button type="button" onClick={handleOpenNewWorker} style={{...styles.btnPrimary, width: "auto", backgroundColor: "#003d99", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive btn-deep-blue"><Plus size={16} /> Nuevo Expediente</button>
                       <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, width: "auto", backgroundColor: "rgba(0, 61, 153, 0.35)", display: "flex", alignItems: "center", justifyContent: "center"}} className="btn-interactive btn-attach" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado">{isAutoRegistering ? <Loader2 size={17} style={{animation: "spin 1s linear infinite"}} /> : <Paperclip size={17} />}</button>
+                      {isAutoRegistering && (
+                        <span style={{display: "inline-flex", alignItems: "center", fontSize: "13px", fontWeight: "600", color: "#38bdf8", whiteSpace: "nowrap"}}>Analizando...</span>
+                      )}
                       <input type="file" ref={autoRegisterInputRef} onChange={handleAutoRegisterWorker} accept=".pdf,image/*" style={{display: "none"}} />
                     </div>
                   )}
