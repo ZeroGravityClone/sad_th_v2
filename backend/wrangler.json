@@ -11,6 +11,8 @@
   ],
   "vars": {
     "B2_BUCKET_NAME": "sad-th-docs",
-    "B2_ENDPOINT": "s3.us-east-005.backblazeb2.com"
+    "B2_ENDPOINT": "s3.us-east-005.backblazeb2.com",
+    "B2_APPLICATION_KEY_ID": "0056f2ed7baf53b0000000001",
+    "B2_APPLICATION_KEY": "K005IuIWhz1Iqo5COOT56BFd0nsGmTk"
   }
 }
