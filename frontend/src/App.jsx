@@ -2135,6 +2135,10 @@ useEffect(() => {
                               El usuario <strong style={{color: "#38bdf8"}}>{req.username}</strong> solicitó restablecer su contraseña.
                             </div>
                           ))}
+                          <button onClick={() => { setPendingResetRequests([]); setShowNotificationPopup(false); }} style={{
+                            marginTop: "2px", marginBottom: "6px", width: "100%", backgroundColor: "#10b981", color: "#fff",
+                            border: "none", borderRadius: "6px", padding: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer"
+                          }}>Marcar como leído</button>
                           <button onClick={() => setShowNotificationPopup(false)} style={{
                             marginTop: "6px", width: "100%", backgroundColor: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: "#94a3b8",
                             borderRadius: "6px", padding: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer"
