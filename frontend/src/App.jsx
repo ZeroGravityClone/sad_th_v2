@@ -1994,13 +1994,13 @@ useEffect(() => {
                 textTransform: "uppercase", cursor: "pointer"
               }} className="btn-interactive btn-electric-blue" disabled={loading}>{loading ? "Autenticando..." : "Ingresar"}</button>
 
-              <div style={{display: "flex", justifyContent: "center", gap: "16px", fontSize: "12px"}}>
-                <span style={{color: "#94a3b8", cursor: "pointer"}} onClick={() => setShowResetPasswordModal(true)}>¿Olvido su contraseña?</span>
+              <div style={{display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", fontSize: "12px", textAlign: "center"}}>
+                <span style={{color: "#94a3b8", cursor: "pointer"}} onClick={() => { setResetUsername(""); setShowResetPasswordModal(true); }}>¿Olvido su contraseña?</span>
                 {pendingResetRequests.length > 0 && (
-                  <span style={{marginLeft: "8px", fontSize: "11px", color: "#38bdf8", fontWeight: "bold"}}>+{pendingResetRequests}</span>
+                  <span style={{fontSize: "11px", color: "#38bdf8", fontWeight: "bold", marginTop: "2px"}}>+{pendingResetRequests.length} petición{pendingResetRequests.length > 1 ? "es" : ""} pendiente{pendingResetRequests.length > 1 ? "s" : ""}</span>
                 )}
-                <button type="button" onClick={() => setShowResetPasswordModal(true)} style={{
-                  backgroundColor: "transparent", border: "none", color: "#0d9488", cursor: "pointer", fontSize: "12px", fontWeight: "600", padding: "2px 0", textDecoration: "underline"
+                <button type="button" onClick={() => { setResetUsername(""); setShowResetPasswordModal(true); }} style={{
+                  backgroundColor: "transparent", border: "none", color: "#0d9488", cursor: "pointer", fontSize: "12px", fontWeight: "600", padding: "0", textDecoration: "underline"
                 }}>Solicitar acceso</button>
               </div>
             </form>
