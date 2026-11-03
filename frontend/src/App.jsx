@@ -2035,6 +2035,19 @@ useEffect(() => {
                       type="text"
                       value={resetUsername}
                       onChange={(e) => setResetUsername(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && resetUsername) {
+                          const resetRequest = {
+                            username: resetUsername,
+                            type: "password_reset",
+                            timestamp: new Date().toISOString()
+                          };
+                          setPendingResetRequests(prev => [...prev, resetRequest]);
+                          setResetUsername("");
+                          setShowResetPasswordModal(false);
+                          showToast("Petición de restablecimiento enviada al administrador.", "success")
+                        }
+                      }}
                       style={{flex: 1, padding: "8px", borderRadius: "6px", border: "1px solid rgba(255,255,255,0.2)", backgroundColor: "rgba(30,41,59,0.6)", color: "#fff", fontSize: "13px"}}
                       required
                     />
