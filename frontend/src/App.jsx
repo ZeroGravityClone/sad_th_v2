@@ -1999,7 +1999,7 @@ useEffect(() => {
                 {pendingResetRequests.length > 0 && (
                   <span style={{fontSize: "11px", color: "#38bdf8", fontWeight: "bold", marginTop: "2px"}}>+{pendingResetRequests.length} petición{pendingResetRequests.length > 1 ? "es" : ""} pendiente{pendingResetRequests.length > 1 ? "s" : ""}</span>
                 )}
-                <button type="button" onClick={() => { setResetUsername(""); setShowResetPasswordModal(true); }} style={{
+                <button type="button" onClick={() => { setResetUsername(""); setShowResetPasswordModal(true); }} className="btn-interactive" style={{
                   backgroundColor: "transparent", border: "none", color: "#0d9488", cursor: "pointer", fontSize: "12px", fontWeight: "600", padding: "0", textDecoration: "underline"
                 }}>Solicitar acceso</button>
               </div>
@@ -2027,7 +2027,10 @@ useEffect(() => {
                   maxWidth: "90vw",
                   color: "#e2e8f0"
                 }}>
-                  <h3 style={{margin: "0 0 16px", fontSize: "20px", fontWeight: "700", color: "#ffffff"}}>Restablecer Contraseña</h3>
+                  <h3 style={{margin: "0 0 16px", fontSize: "20px", fontWeight: "700", color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "space-between"}}>
+                    <span>Restablecer Contraseña</span>
+                    <button onClick={() => setShowResetPasswordModal(false)} style={{background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "50%", width: "28px", height: "28px", color: "#94a3b8", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s ease"}} className="btn-interactive" title="Cerrar"><X size={14} /></button>
+                  </h3>
                   <p style={{margin: "0 0 20px", fontSize: "14px", color: "#94a3b8"}}>Ingrese el nombre de usuario para solicitar un restablecimiento de contraseña. El administrador recibirá la petición y le enviará un nuevo acceso.</p>
                   <div style={{margin: "0 0 16px", display: "flex", gap: "8px"}}>
                     <input
@@ -2111,6 +2114,11 @@ useEffect(() => {
   <span style={{fontSize:"13px", fontWeight:"600", color:"#ffffff"}}>{user.username}</span>
   <span style={{fontSize:"9px", padding:"2px 6px", borderRadius:"999px", backgroundColor:"rgba(56, 189, 248, 0.1)", border:"1px solid rgba(56, 189, 248, 0.2)", color:"#38bdf8", marginLeft:"4px"}}>{user?.role}</span>
   <button onClick={handleLogout} className="btn-interactive" style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"0"}} title="Cerrar Sesión"><Power size={18} /></button>
+                  {pendingResetRequests.length > 0 && (
+                    <button onClick={() => { setResetUsername(""); setShowResetPasswordModal(true); }} title={`${pendingResetRequests.length} petición de restablecimiento pendiente`} style={{backgroundColor:"rgba(239,68,68,0.9)", width:"22px", height:"22px", borderRadius:"50%", border:"1px solid rgba(239,68,68,0.4)", color:"#fff", fontSize:"10px", fontWeight:"700", display:"flex", alignItems:"center", justifyContent:"center", marginLeft:"-6px", cursor:"pointer", boxShadow:"0 0 8px rgba(239,68,68,0.5)"}}>
+                      {pendingResetRequests.length}
+                    </button>
+                  )}
 </div>
             </header>
 
