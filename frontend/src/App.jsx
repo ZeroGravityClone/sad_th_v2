@@ -5,7 +5,7 @@ import {
   Phone, Mail, FileText, Edit, RefreshCw, X, Search, 
   MapPin, CreditCard, Bot, Send, ShieldAlert,
   Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
-  ChartColumn, Settings, Clock, ChevronDown, File, ExternalLink, CheckCircle, Users,
+  ChartColumn, Settings, Clock, ChevronDown, File, ExternalLink, CheckCircle, Users, Bell,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2,
   Database, HardDrive, UserPlus, MoreVertical
 } from "lucide-react";
@@ -447,6 +447,7 @@ function App() {
   const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
   const [resetUsername, setResetUsername] = useState("");
   const [pendingResetRequests, setPendingResetRequests] = useState([]);
+  const [showNotificationPopup, setShowNotificationPopup] = useState(false);
 
 // Forzar pestaña autorizada para GUEST y evitar acceso residual
 useEffect(() => {
@@ -2115,9 +2116,38 @@ useEffect(() => {
   <span style={{fontSize:"9px", padding:"2px 6px", borderRadius:"999px", backgroundColor:"rgba(56, 189, 248, 0.1)", border:"1px solid rgba(56, 189, 248, 0.2)", color:"#38bdf8", marginLeft:"4px"}}>{user?.role}</span>
   <button onClick={handleLogout} className="btn-interactive" style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"0"}} title="Cerrar Sesión"><Power size={18} /></button>
                   {pendingResetRequests.length > 0 && (
-                    <button onClick={() => { setResetUsername(""); setShowResetPasswordModal(true); }} title={`${pendingResetRequests.length} petición de restablecimiento pendiente`} style={{backgroundColor:"rgba(239,68,68,0.9)", width:"22px", height:"22px", borderRadius:"50%", border:"1px solid rgba(239,68,68,0.4)", color:"#fff", fontSize:"10px", fontWeight:"700", display:"flex", alignItems:"center", justifyContent:"center", marginLeft:"-6px", cursor:"pointer", boxShadow:"0 0 8px rgba(239,68,68,0.5)"}}>
-                      {pendingResetRequests.length}
-                    </button>
+                    <div style={{position: "relative", display: "inline-block", marginLeft: "8px"}}>
+                      <button onClick={() => setShowNotificationPopup(prev => !prev)} className="btn-interactive" style={{
+                        backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: "50%",
+                        width: "30px", height: "30px", color: "#f87171", cursor: "pointer",
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        transition: "all 0.2s ease"
+                      }} title={`${pendingResetRequests.length} petición${pendingResetRequests.length > 1 ? "es" : ""} pendiente`}>
+                        <Bell size={14} />
+                      </button>
+                      {showNotificationPopup && (
+                        <div style={{
+                          position: "absolute", right: 0, top: "38px", backgroundColor: "rgba(15,23,42,0.95)",
+                          border: "1px solid rgba(255,255,255,0.12)", borderRadius: "8px", padding: "12px 16px",
+                          width: "260px", zIndex: 50, boxShadow: "0 8px 24px rgba(0,0,0,0.5)", color: "#e2e8f0"
+                        }}>
+                          <div style={{fontSize: "11px", fontWeight: "700", color: "#f87171", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "8px"}}>Notificación</div>
+                          {pendingResetRequests.map((req, idx) => (
+                            <div key={idx} style={{fontSize: "13px", color: "#cbd5e1", lineHeight: "1.4", padding: "4px 0", borderBottom: "1px solid rgba(255,255,255,0.06)"}}>
+                              El usuario <strong style={{color: "#38bdf8"}}>{req.username}</strong> solicitó restablecer su contraseña.
+                            </div>
+                          ))}
+                          <button onClick={() => { setResetUsername(""); setShowResetPasswordModal(true); }} style={{
+                            marginTop: "10px", width: "100%", backgroundColor: "#0d9488", color: "#fff",
+                            border: "none", borderRadius: "6px", padding: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer"
+                          }}>Ver solicitud</button>
+                          <button onClick={() => setShowNotificationPopup(false)} style={{
+                            marginTop: "6px", width: "100%", backgroundColor: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: "#94a3b8",
+                            borderRadius: "6px", padding: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer"
+                          }}>Cerrar</button>
+                        </div>
+                      )}
+                    </div>
                   )}
 </div>
             </header>
