@@ -626,7 +626,7 @@ useEffect(() => {
   const handleLogout = () => {
     localStorage.removeItem("token");
     delete axios.defaults.headers.common["Authorization"]; // <-- Limpieza de cabecera global (fix 401)
-    setUser(null); setWorkers([]); setRecordsLoaded(false); setChatHistory([]);
+    setUser(null); setWorkers([]); setRecordsLoaded(false); setChatHistory([]); setEmail(""); setPassword("");
     handleCancelEdit(); handleCloseDocs();
   };
 
