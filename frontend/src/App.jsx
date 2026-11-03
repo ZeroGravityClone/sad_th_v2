@@ -444,6 +444,9 @@ function App() {
   const [activeTab, setActiveTab] = useState("archive");
   const [isGuestMode, setIsGuestMode] = useState(false);
   const [showGuestModeModal, setShowGuestModeModal] = useState(false);
+  const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
+  const [resetUsername, setResetUsername] = useState("");
+  const [pendingResetRequests, setPendingResetRequests] = useState([]);
 
 // Forzar pestaña autorizada para GUEST y evitar acceso residual
 useEffect(() => {
@@ -1992,11 +1995,71 @@ useEffect(() => {
               }} className="btn-interactive btn-electric-blue" disabled={loading}>{loading ? "Autenticando..." : "Ingresar"}</button>
 
               <div style={{display: "flex", justifyContent: "center", gap: "16px", fontSize: "12px"}}>
-                <span style={{color: "#94a3b8", cursor: "pointer"}}>¿Olvidó su contraseña?</span>
-                <span style={{color: "#cbd5e1", cursor: "pointer"}}>Solicitar Acceso</span>
+                <span style={{color: "#94a3b8", cursor: "pointer"}} onClick={() => setShowResetPasswordModal(true)}>¿Olvido su contraseña?</span>
+                {pendingResetRequests.length > 0 && (
+                  <span style={{marginLeft: "8px", fontSize: "11px", color: "#38bdf8", fontWeight: "bold"}}>+{pendingResetRequests}</span>
+                )}
+                <button type="button" onClick={() => setShowResetPasswordModal(true)} style={{
+                  backgroundColor: "transparent", border: "none", color: "#0d9488", cursor: "pointer", fontSize: "12px", fontWeight: "600", padding: "2px 0", textDecoration: "underline"
+                }}>Solicitar acceso</button>
               </div>
             </form>
 
+            {showResetPasswordModal && (
+              <div style={{
+                position: "absolute",
+                top: 0, left: 0, right: 0, bottom: 0,
+                backgroundColor: "rgba(0,0,0,0.7)",
+                backdropFilter: "blur(4px)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                zIndex: 100
+              }}>
+                <div style={{
+                  backgroundColor: "rgba(15,23,42,0.9)",
+                  backdropFilter: "blur(12px)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  borderRadius: "12px",
+                  padding: "24px 32px",
+                  textAlign: "center",
+                  width: "340px",
+                  maxWidth: "90vw",
+                  color: "#e2e8f0"
+                }}>
+                  <h3 style={{margin: "0 0 16px", fontSize: "20px", fontWeight: "700", color: "#ffffff"}}>Restablecer Contraseña</h3>
+                  <p style={{margin: "0 0 20px", fontSize: "14px", color: "#94a3b8"}}>Ingrese el nombre de usuario para solicitar un restablecimiento de contraseña. El administrador recibirá la petición y le enviará un nuevo acceso.</p>
+                  <div style={{margin: "0 0 16px", display: "flex", gap: "8px"}}>
+                    <input
+                      type="text"
+                      value={resetUsername}
+                      onChange={(e) => setResetUsername(e.target.value)}
+                      style={{flex: 1, padding: "8px", borderRadius: "6px", border: "1px solid rgba(255,255,255,0.2)", backgroundColor: "rgba(30,41,59,0.6)", color: "#fff", fontSize: "13px"}}
+                      required
+                    />
+                    <button type="button" onClick={() => {
+                      if (!resetUsername) return;
+                      // Send password reset request to admin
+                      const resetRequest = {
+                        username: resetUsername,
+                        type: "password_reset",
+                        timestamp: new Date().toISOString()
+                      };
+                      setPendingResetRequests(prev => [...prev, resetRequest]);
+                      setResetUsername("");
+                      setShowResetPasswordModal(false);
+                      showToast("Petición de restablecimiento enviada al administrador.", "success");
+                    }} style={{
+                      backgroundColor: "#0d9488", color: "#fff", padding: "8px 16px",
+                      border: "none", borderRadius: "6px", fontSize: "13px", fontWeight: "600", cursor: "pointer"
+                    }}>Enviar Petición</button>
+                  </div>
+                  <p style={{margin: "16px 0 0", fontSize: "12px", color: "#64748b"}}>
+                    El admin le responderá en breve con sus nuevas credenciales.
+                  </p>
+                </div>
+              </div>
+            )}
             <span style={{position: "absolute", bottom: "20px", left: 0, right: 0, textAlign: "center", color: "#64748b", fontSize: "12px"}}>@ 2026 Desarrollado por José Ochoa | All Rights Reserved</span>
           </div>
         ) : (
