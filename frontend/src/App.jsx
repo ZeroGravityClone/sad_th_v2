@@ -2047,7 +2047,7 @@ useEffect(() => {
               <div style={{display:"flex", alignItems:"center", gap:"12px"}}>
   <span style={{fontSize:"13px", fontWeight:"600", color:"#ffffff"}}>{user.username}</span>
   <span style={{fontSize:"9px", padding:"2px 6px", borderRadius:"999px", backgroundColor:"rgba(56, 189, 248, 0.1)", border:"1px solid rgba(56, 189, 248, 0.2)", color:"#38bdf8", marginLeft:"4px"}}>{user?.role}</span>
-  <button onClick={handleLogout} style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"0"}} title="Cerrar Sesión"><Power size={18} /></button>
+  <button onClick={handleLogout} className="btn-interactive" style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"0"}} title="Cerrar Sesión"><Power size={18} /></button>
 </div>
             </header>
 
