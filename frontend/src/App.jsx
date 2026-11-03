@@ -43,7 +43,7 @@ const globalCss = `
   .btn-info:hover { color: #fff !important; background-color: #3b82f6 !important; }
   .btn-deep-blue:hover { background-color: #0052cc !important; filter: none; box-shadow: 0 6px 16px rgba(0, 61, 153, 0.45); }
   .btn-attach:hover { background-color: rgba(0, 61, 153, 0.6) !important; }
-  .btn-logout-circle:hover { background-color: rgba(255, 255, 255, 0.12) !important; border-color: rgba(255, 255, 255, 0.25) !important; }
+  .btn-logout-circle:hover { background-color: rgba(255, 255, 255, 0.12) !important; border-color: rgba(255, 255, 255, 0.25) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important; }
   .btn-logout-circle:hover > svg { color: #ffffff !important; }
   .glass-select-menu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40; max-height: 176px; overflow-y: auto; padding: 4px; border-radius: 8px; background-color: rgba(15, 23, 42, 0.97); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.75); animation: fadeInScale 0.15s ease-out forwards; }
   .glass-select-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 10px; border: none; border-radius: 6px; background-color: transparent; color: #e2e8f0; font-family: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
