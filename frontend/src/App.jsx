@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import axios from "axios";
 import { 
-  FolderArchive, User, LogOut, Plus, Calendar, 
+  FolderArchive, User, Power, LogOut, Plus, Calendar, 
   Phone, Mail, FileText, Edit, RefreshCw, X, Search, 
   MapPin, CreditCard, Bot, Send, ShieldAlert,
   Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
@@ -43,6 +43,8 @@ const globalCss = `
   .btn-info:hover { color: #fff !important; background-color: #3b82f6 !important; }
   .btn-deep-blue:hover { background-color: #0052cc !important; filter: none; box-shadow: 0 6px 16px rgba(0, 61, 153, 0.45); }
   .btn-attach:hover { background-color: rgba(0, 61, 153, 0.6) !important; }
+  .btn-logout-circle:hover { background-color: rgba(255, 255, 255, 0.12) !important; border-color: rgba(255, 255, 255, 0.25) !important; }
+  .btn-logout-circle:hover > svg { color: #ffffff !important; }
   .glass-select-menu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40; max-height: 176px; overflow-y: auto; padding: 4px; border-radius: 8px; background-color: rgba(15, 23, 42, 0.97); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.75); animation: fadeInScale 0.15s ease-out forwards; }
   .glass-select-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 10px; border: none; border-radius: 6px; background-color: transparent; color: #e2e8f0; font-family: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
   .glass-select-item:hover { background-color: rgba(0, 82, 204, 0.3); color: #ffffff; }
@@ -1955,8 +1957,17 @@ function App() {
           // === DASHBOARD ===
           <div style={styles.dashboardContainer}>
             <header style={styles.header}>
-              <div style={styles.brand}><FolderArchive size={28} color="#0d9488" /><span style={styles.brandText}>SAD-TH / ARCHIVO GENERAL</span></div>
-              <div style={styles.userInfo}><div style={styles.avatar}><User size={18} color="#0d9488" /></div><div style={styles.userDetail}><span style={styles.userName}>{user.username}</span><span style={{...styles.userRoleBadge, backgroundColor: user?.role === "ADMIN" ? "#0052cc" : "#475569"}}>{user?.role}</span></div><button onClick={handleLogout} style={styles.btnLogout} className="btn-interactive" title="Cerrar Sesión"><LogOut size={18} /></button></div>
+              <div style={styles.brand}><FolderArchive size={28} color="#0d9488" /><span style={{fontSize:"18px", fontWeight:"700", color:"#ffffff"}}>Archivo Digital</span></div>
+              <div style={{display:"flex", alignItems:"center", gap:"12px"}}>
+  <div style={styles.avatar}><User size={18} color="#38bdf8" /></div>
+  <div style={{display:"flex", alignItems:"center", gap:"6px"}}>
+    <span style={{fontSize:"13px", fontWeight:"600", color:"#ffffff"}}>{user.username}</span>
+    <span style={{fontSize:"10px", fontWeight:"700", padding:"2px 8px", borderRadius:"12px", backgroundColor:"rgba(56, 189, 248, 0.15)", border:"1px solid rgba(56, 189, 248, 0.3)", color:"#38bdf8"}}>{user?.role}</span>
+  </div>
+  <button onClick={handleLogout} style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"12px"}} title="Cerrar Sesión" className="btn-logout-circle">
+    <Power size={18} />
+  </button>
+</div>
             </header>
 
             {/* BARRA DE PESTAÑAS (Asistente IA deshabilitado visualmente) */}
