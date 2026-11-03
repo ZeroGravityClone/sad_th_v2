@@ -635,7 +635,24 @@ useEffect(() => {
     setUsersLoading(true);
     try {
       const res = await axios.get("/users", { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }});
-      setSystemUsers(res.data);
+      let users = res.data;
+      // Sort: ADMIN roles always appear first, then GUESTs
+      // Within each role group, sort by is_active (active first) then by username
+      users.sort((a, b) => {
+        const aIsAdmin = a.role === "ADMIN";
+        const bIsAdmin = b.role === "ADMIN";
+        if (aIsAdmin && !bIsAdmin) return -1; // a (ADMIN) goes before b (GUEST)
+        if (!aIsAdmin && bIsAdmin) return 1;  // b (ADMIN) goes before a (GUEST)
+        // Same category: sort by active status (active first)
+        const aActive = a.is_active === true ? 1 : 0;
+        const bActive = b.is_active === true ? 1 : 0;
+        if (aActive !== bActive) return bActive - aActive; // active first
+        // Finally by username alphabetical
+        const aName = (a.username || "").toString();
+        const bName = (b.username || "").toString();
+        return aName.localeCompare(bName);
+      });
+      setSystemUsers(users);
     } catch (err) { console.error(err); } finally { setUsersLoading(false); }
   };
 
