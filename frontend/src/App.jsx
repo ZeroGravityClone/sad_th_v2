@@ -1959,14 +1959,9 @@ function App() {
             <header style={styles.header}>
               <div style={styles.brand}><FolderArchive size={28} color="#0d9488" /><span style={{fontSize:"18px", fontWeight:"700", color:"#ffffff"}}>Archivo Digital</span></div>
               <div style={{display:"flex", alignItems:"center", gap:"12px"}}>
-  <div style={styles.avatar}><User size={18} color="#38bdf8" /></div>
-  <div style={{display:"flex", flexDirection:"column", alignItems:"flex-start", gap:"2px"}}>
-    <span style={{fontSize:"13px", fontWeight:"600", color:"#ffffff"}}>{user.username}</span>
-    <span style={{fontSize:"9px", fontWeight:"700", padding:"2px 8px", borderRadius:"12px", backgroundColor:"rgba(56, 189, 248, 0.15)", border:"1px solid rgba(56, 189, 248, 0.3)", color:"#38bdf8"}}>{user?.role}</span>
-  </div>
-  <button onClick={handleLogout} style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"12px"}} title="Cerrar Sesión" className="btn-logout-circle">
-    <Power size={18} />
-  </button>
+  <span style={{fontSize:"13px", fontWeight:"600", color:"#ffffff"}}>{user.username}</span>
+  <span style={{fontSize:"9px", padding:"2px 6px", borderRadius:"999px", backgroundColor:"rgba(56, 189, 248, 0.1)", border:"1px solid rgba(56, 189, 248, 0.2)", color:"#38bdf8", marginLeft:"4px"}}>{user?.role}</span>
+  <button onClick={handleLogout} style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"0"}} title="Cerrar Sesión"><Power size={18} /></button>
 </div>
             </header>
 
