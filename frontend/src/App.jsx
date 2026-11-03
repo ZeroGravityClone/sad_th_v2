@@ -1997,9 +1997,6 @@ useEffect(() => {
 
               <div style={{display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", fontSize: "12px", textAlign: "center"}}>
                 <span style={{color: "#94a3b8", cursor: "pointer"}} onClick={() => { setResetUsername(""); setShowResetPasswordModal(true); }}>¿Olvido su contraseña?</span>
-                {pendingResetRequests.length > 0 && (
-                  <span style={{fontSize: "11px", color: "#38bdf8", fontWeight: "bold", marginTop: "2px"}}>+{pendingResetRequests.length} petición{pendingResetRequests.length > 1 ? "es" : ""} pendiente{pendingResetRequests.length > 1 ? "s" : ""}</span>
-                )}
                 <button type="button" onClick={() => { setResetUsername(""); setShowResetPasswordModal(true); }} className="btn-interactive" style={{
                   backgroundColor: "transparent", border: "none", color: "#0d9488", cursor: "pointer", fontSize: "12px", fontWeight: "600", padding: "0", textDecoration: "underline"
                 }}>Solicitar acceso</button>
@@ -2115,15 +2112,16 @@ useEffect(() => {
   <span style={{fontSize:"13px", fontWeight:"600", color:"#ffffff"}}>{user.username}</span>
   <span style={{fontSize:"9px", padding:"2px 6px", borderRadius:"999px", backgroundColor:"rgba(56, 189, 248, 0.1)", border:"1px solid rgba(56, 189, 248, 0.2)", color:"#38bdf8", marginLeft:"4px"}}>{user?.role}</span>
   <button onClick={handleLogout} className="btn-interactive" style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"0"}} title="Cerrar Sesión"><Power size={18} /></button>
-                  {pendingResetRequests.length > 0 && (
+                  {(user?.role === "ADMIN" && pendingResetRequests.length > 0) && (
                     <div style={{position: "relative", display: "inline-block", marginLeft: "8px"}}>
                       <button onClick={() => setShowNotificationPopup(prev => !prev)} className="btn-interactive" style={{
                         backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: "50%",
                         width: "30px", height: "30px", color: "#f87171", cursor: "pointer",
                         display: "flex", alignItems: "center", justifyContent: "center",
                         transition: "all 0.2s ease"
-                      }} title={`${pendingResetRequests.length} petición${pendingResetRequests.length > 1 ? "es" : ""} pendiente`}>
+                      }} title="Notificaciones pendientes">
                         <Bell size={14} />
+                        <span style={{position: "absolute", top: "-4px", right: "-4px", backgroundColor: "#ef4444", color: "#fff", fontSize: "9px", fontWeight: "700", borderRadius: "50%", width: "14px", height: "14px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid rgba(255,255,255,0.2)", boxShadow: "0 0 4px rgba(239,68,68,0.5)"}}>{pendingResetRequests.length}</span>
                       </button>
                       {showNotificationPopup && (
                         <div style={{
