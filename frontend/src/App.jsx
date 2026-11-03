@@ -442,6 +442,21 @@ function App() {
   const [loading, setLoading] = useState(false);
 
   const [activeTab, setActiveTab] = useState("archive");
+  const [isGuestMode, setIsGuestMode] = useState(false);
+  const [showGuestModeModal, setShowGuestModeModal] = useState(false);
+
+// Forzar pestaña autorizada para GUEST y evitar acceso residual
+useEffect(() => {
+  if (user?.role === "GUEST" && Array.isArray(user?.permissions?.tabs)) {
+    const allowed = user.permissions.tabs;
+    if (!allowed.includes(activeTab)) {
+      if (allowed.includes("archive")) setActiveTab("archive");
+      else if (allowed.includes("pdf_scans")) setActiveTab("pdf_scans");
+      else if (allowed.includes("stats")) setActiveTab("stats");
+      else setActiveTab(allowed[0] || "archive");
+    }
+  }
+}, [user, activeTab]);
   const [workers, setWorkers] = useState([]);
   const [recordsLoaded, setRecordsLoaded] = useState(false); 
   const [searchQuery, setSearchQuery] = useState(""); 
@@ -585,6 +600,20 @@ function App() {
     try {
       const response = await axios.get("/users/me", { headers: { Authorization: `Bearer ${token}` }});
       setUser(response.data);
+      if (response.data?.role === "GUEST") {
+        setIsGuestMode(true);
+        setShowGuestModeModal(true);
+        if (Array.isArray(response.data?.permissions?.tabs)) {
+          const allowed = response.data.permissions.tabs;
+          if (allowed.includes("archive")) setActiveTab("archive");
+          else if (allowed.includes("pdf_scans")) setActiveTab("pdf_scans");
+          else if (allowed.includes("stats")) setActiveTab("stats");
+          else setActiveTab(allowed[0] || "archive");
+        }
+      } else {
+        setIsGuestMode(false);
+        setShowGuestModeModal(false);
+      }
     } catch (err) { handleLogout(); }
   };
 
@@ -1956,6 +1985,46 @@ function App() {
         ) : (
           // === DASHBOARD ===
           <div style={styles.dashboardContainer}>
+            {showGuestModeModal && (
+              <div style={{
+                position: "absolute",
+                top: 0, left: 0, right: 0, bottom: 0,
+                backgroundColor: "rgba(0,0,0,0.7)",
+                backdropFilter: "blur(4px)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                zIndex: 100
+              }}>
+                <div style={{
+                  backgroundColor: "rgba(15,23,42,0.9)",
+                  backdropFilter: "blur(12px)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  borderRadius: "12px",
+                  padding: "32px 48px",
+                  textAlign: "center",
+                  width: "360px",
+                  maxWidth: "90vw",
+                  color: "#e2e8f0"
+                }}>
+                  <h3 style={{margin: "0 0 16px", fontSize: "20px", fontWeight: "700", color: "#ffffff"}}>Modo invitado</h3>
+                  <p style={{margin: "0 0 24px", fontSize: "14px", color: "#94a3b8"}}>Usted tiene acceso restringido. Solo podrá ver las pestañas autorizadas.</p>
+                  <button onClick={() => setShowGuestModeModal(false)} style={{
+                    backgroundColor: "#0d9488",
+                    color: "#fff",
+                    padding: "10px 24px",
+                    border: "none",
+                    borderRadius: "8px",
+                    fontSize: "14px",
+                    fontWeight: "600",
+                    cursor: "pointer",
+                    transition: "background-color 0.2s"
+                  }} className="btn-interactive btn-primary">
+                    Continuar
+                  </button>
+                </div>
+              </div>
+            )}
             <header style={styles.header}>
               <div style={styles.brand}><FolderArchive size={28} color="#0d9488" /><span style={{fontSize:"18px", fontWeight:"700", color:"#ffffff"}}>Archivo Digital</span></div>
               <div style={{display:"flex", alignItems:"center", gap:"12px"}}>
