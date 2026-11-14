@@ -266,6 +266,19 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
    La respuesta indica la clave inicial con la que queda creada. **Cámbiala de inmediato** desde *Configuración → Administrar Usuarios*.
 
+**Recuperación de contraseña y notificaciones:**
+
+- **"¿Olvido su contraseña?"**: es un enlace de texto que abre el modal de *Restablecer Contraseña* para solicitar el cambio.
+- **"Solicitar acceso"**: es un botón interactivo con animación hover que abre el mismo modal. Solo este botón tiene interacción con el modal; el enlace "¿Olvido su contraseña?" es texto plano.
+- **Modal de restablecimiento**: al escribir el nombre de usuario y pulsar **Enviar Petición** (o presionar **Enter**), se envía una notificación al administrador. El modal se cierra automáticamente y muestra un toast de confirmación.
+- **Notificación para el ADMIN**: en el header, junto al nombre de usuario del administrador, aparece un **icono de campana Bell** con un **numerito rojo** (`#ef4444`) que indica el número de solicitudes pendientes. Al hacer clic se abre una ventanita con:
+  - Título **"Notificación"**
+  - Lista de peticiones: *"El usuario [nombre] solicitó restablecer su contraseña."*
+  - Botón **"Marcar como leído"** (verde) que borra el contador y cierra el popup
+  - Botón **"Cerrar"** que solo cierra el popup
+- **Privacidad**: la campana de notificaciones es **solo visible para usuarios ADMIN**; los GUEST no la ven.
+- **Click fuera cierra**: al hacer clic en cualquier parte de la pantalla (fuera de la ventanita de notificación), esta se cierra automáticamente.
+
 ### 9.2 Pestaña *Digitalización*
 
 La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción superior y, debajo, la tabla institucional de alta densidad. El formulario de ingreso pasó a ser un modal bajo demanda.
