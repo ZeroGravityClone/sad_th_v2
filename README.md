@@ -443,6 +443,28 @@ La pestaña se abre como **Centro de Administración** a dos columnas (35 % / 65
 
 ---
 
+### 9.8 Vista responsive para móviles y tablets
+
+La interfaz se adapta automáticamente a pantallas pequeñas mediante un sistema de breakpoints en `frontend/src/mobile.css`, importado en `App.jsx`. **La vista de escritorio (≥769px) no se ve afectada.**
+
+**Breakpoints implementados:**
+
+| Breakpoint | Dispositivo | Comportamiento principal |
+|---|---|---|
+| **≤768px** | Tablets landscape | Header apilado, tab-bar con scroll horizontal, split-layout en una columna, tablas admin en tarjetas, modales con scroll vertical, inputs a pantalla completa |
+| **≤480px** | Smartphones landscape | Header compacto, tab-bar ultra compacto, tabla de bóveda oculta (sustituida por vista tarjeta), modales a pantalla completa (100vw/100vh), botones full-width |
+| **≤360px** | Smartphones portrait | Tipografía reducida, botones logout/notificación más pequeños, paddings mínimos, search-input compacto |
+
+**Detalles técnicos:**
+- Todas las reglas mobile usan `!important` para superar los estilos inline de React **solo** dentro de los media queries.
+- Se agregaron clases semánticas (`app-container`, `header`, `tab-bar`, `vault-card`, `split-layout`, `login-card`, `modal-content`, `admin-card`, etc.) a los componentes principales para permitir el targeting CSS.
+- Utilidades reutilizables: `.hide-on-desktop`, `.show-on-mobile`, `.touch-target` (44×44px mínimo para táctil).
+- Scroll horizontal oculto en `.tab-bar` para evitar scrollbars no deseados en móvil.
+- Previene zoom automático en inputs iOS (`font-size: 16px`).
+- Resalta táctil deshabilitado en botones (`-webkit-tap-highlight-color: transparent`).
+
+---
+
 ## 10. Referencia de la API
 
 Todas las respuestas de error usan el formato `{ "detail": "mensaje" }`. Salvo `login` y `setup-admin`, **todas las rutas requieren** la cabecera `Authorization: Bearer <token>`. Las rutas con barra final (`/documents/`) son equivalentes a las que no la llevan.

@@ -1,0 +1,587 @@
+/* =====================================================
+   SAD-TH v2 - Mobile Responsive Styles
+   =====================================================
+   Este archivo contiene TODOS los estilos responsive
+   para móviles y tablets. La vista de PC NO se modifica.
+   
+   Breakpoints:
+   - ≤768px: Tablets landscape
+   - ≤480px: Smartphones landscape  
+   - ≤360px: Smartphones portrait
+   ===================================================== */
+
+/* =====================================================
+   TABLETS LANDSCAPE (≤768px)
+   ===================================================== */
+@media (max-width: 768px) {
+  /* --- Contenedor principal --- */
+  .app-container {
+    padding: 10px !important;
+  }
+  
+  .dashboard-container {
+    max-width: 100% !important;
+    padding: 15px !important;
+    border-radius: 12px !important;
+  }
+  
+  /* --- Header --- */
+  .header {
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding-bottom: 15px !important;
+    margin-bottom: 15px !important;
+  }
+  
+  .brand span {
+    font-size: 16px !important;
+  }
+  
+  .user-info {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+  
+  /* --- TabBar --- */
+  .tab-bar {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    gap: 2px !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  
+  .tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .tab-item {
+    font-size: 13px !important;
+    padding: 8px 12px !important;
+    white-space: nowrap !important;
+  }
+  
+  /* --- Vault Toolbar --- */
+  .vault-toolbar {
+    flex-direction: column !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+  }
+  
+  .vault-toolbar h3 {
+    font-size: 16px !important;
+    text-align: center !important;
+  }
+  
+  .search-bar-wrapper {
+    max-width: 100% !important;
+    order: 2 !important;
+  }
+  
+  .vault-actions {
+    order: 3 !important;
+    justify-content: center !important;
+  }
+  
+  .vault-actions button {
+    flex: 1 !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  
+  /* --- Vault Table --- */
+  .vault-card {
+    border-radius: 10px !important;
+  }
+  
+  .vault-scroll {
+    max-height: 70vh !important;
+    overflow-x: auto !important;
+  }
+  
+  .vault-table {
+    min-width: 700px !important;
+  }
+  
+  /* --- Split Layout (Settings) --- */
+  .split-layout {
+    grid-template-columns: 1fr !important;
+    gap: 15px !important;
+  }
+  
+  .left-col,
+  .right-col {
+    width: 100% !important;
+  }
+  
+  /* --- Admin Table --- */
+  .admin-table-head,
+  .admin-table-row {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+  
+  .admin-table-row {
+    padding: 12px !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 8px !important;
+    margin-bottom: 8px !important;
+  }
+  
+  /* --- Modales --- */
+  .modal-overlay {
+    padding: 10px !important;
+    align-items: flex-start !important;
+    padding-top: 5vh !important;
+  }
+  
+  .modal-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    padding: 18px !important;
+    border-radius: 12px !important;
+  }
+  
+  .modal-title {
+    font-size: 16px !important;
+  }
+  
+  /* --- Botones --- */
+  .btn-primary,
+  .btn-deep-blue,
+  .btn-attach,
+  .btn-teal {
+    min-height: 44px !important;
+    padding: 10px 16px !important;
+    font-size: 14px !important;
+  }
+  
+  /* --- Inputs --- */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+    padding: 10px !important;
+    min-height: 44px !important;
+  }
+  
+  /* --- Glassmorphism Mobile --- */
+  .admin-card,
+  .medical-form,
+  .medical-card {
+    padding: 14px !important;
+    border-radius: 10px !important;
+  }
+  
+  /* --- Grid 2 Columns --- */
+  .grid-2col {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+  
+  /* --- Form Grid --- */
+  .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* --- Visor Fields --- */
+  .visor-field {
+    padding: 10px !important;
+  }
+  
+  .visor-field-value {
+    font-size: 13px !important;
+  }
+  
+  /* --- Card Actions Bar --- */
+  .card-actions-bar {
+    flex-direction: column !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+  }
+  
+  .card-actions-bar button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  
+  /* --- Login --- */
+  .login-wrapper {
+    max-width: 100% !important;
+    padding: 0 10px !important;
+  }
+  
+  .login-card {
+    padding: 24px 18px !important;
+    border-radius: 12px !important;
+  }
+  
+  .login-title {
+    font-size: 22px !important;
+  }
+  
+  /* --- Toast Notifications --- */
+  .toast {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 10px !important;
+    max-width: calc(100% - 20px) !important;
+  }
+  
+  /* --- Notification Popup --- */
+  .notification-popup {
+    right: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-width: 300px !important;
+    margin-left: auto !important;
+  }
+  
+  /* --- Acciones dropdown menu --- */
+  .vault-menu {
+    min-width: 200px !important;
+    max-width: 250px !important;
+  }
+  
+  /* --- Responsive tables --- */
+  .table-responsive {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
+
+/* =====================================================
+   SMARTPHONES LANDSCAPE (≤480px)
+   ===================================================== */
+@media (max-width: 480px) {
+  /* --- Header compacto --- */
+  .header {
+    gap: 8px !important;
+  }
+  
+  .brand span {
+    font-size: 14px !important;
+  }
+  
+  .user-name {
+    font-size: 12px !important;
+  }
+  
+  .user-role-badge {
+    font-size: 8px !important;
+    padding: 2px 4px !important;
+  }
+  
+  /* --- TabBar scroll horizontal --- */
+  .tab-bar {
+    gap: 1px !important;
+  }
+  
+  .tab-item {
+    font-size: 12px !important;
+    padding: 6px 10px !important;
+  }
+  
+  /* --- Toolbar --- */
+  .vault-toolbar h3 {
+    font-size: 14px !important;
+  }
+  
+  /* --- Vault Table - Cards en móvil --- */
+  .vault-table {
+    display: none !important;
+  }
+  
+  .vault-cards {
+    display: block !important;
+  }
+  
+  /* --- Botones full width --- */
+  .btn-primary,
+  .btn-deep-blue,
+  .btn-attach,
+  .btn-teal,
+  .btn-electric-blue {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  
+  /* --- Inputs --- */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  
+  /* --- Modal full screen --- */
+  .modal-overlay {
+    padding: 0 !important;
+    padding-top: 0 !important;
+  }
+  
+  .modal-content {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    border-radius: 0 !important;
+    padding: 16px !important;
+    box-sizing: border-box !important;
+  }
+  
+  /* --- Login --- */
+  .login-card {
+    padding: 20px 14px !important;
+  }
+  
+  .login-title {
+    font-size: 20px !important;
+  }
+  
+  /* --- Admin Table --- */
+  .admin-table-head {
+    display: none !important;
+  }
+  
+  /* --- Split Layout --- */
+  .split-layout {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* --- Glassmorphism ajustado --- */
+  .admin-card,
+  .medical-form,
+  .medical-card {
+    padding: 12px !important;
+  }
+  
+  /* --- Grid --- */
+  .grid-2col {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* --- Visor --- */
+  .visor-field-label {
+    font-size: 9px !important;
+  }
+  
+  .visor-field-value {
+    font-size: 12px !important;
+  }
+  
+  /* --- Toast --- */
+  .toast {
+    left: 5px !important;
+    right: 5px !important;
+    bottom: 5px !important;
+  }
+  
+  /* --- Notification --- */
+  .notification-popup {
+    max-width: calc(100vw - 20px) !important;
+    right: 10px !important;
+  }
+}
+
+/* =====================================================
+   SMARTPHONES PORTRAIT (≤360px)
+   ===================================================== */
+@media (max-width: 360px) {
+  /* --- Header ultra compacto --- */
+  .header {
+    gap: 6px !important;
+    padding-bottom: 12px !important;
+    margin-bottom: 12px !important;
+  }
+  
+  .brand span {
+    font-size: 13px !important;
+  }
+  
+  .brand svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  
+  .user-info {
+    gap: 6px !important;
+  }
+  
+  .user-name {
+    font-size: 11px !important;
+  }
+  
+  .btn-logout-circle {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  
+  .btn-logout-circle svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  
+  /* --- TabBar --- */
+  .tab-bar {
+    gap: 0 !important;
+  }
+  
+  .tab-item {
+    font-size: 11px !important;
+    padding: 6px 8px !important;
+  }
+  
+  .tab-item svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  
+  /* --- Toolbar --- */
+  .vault-toolbar h3 {
+    font-size: 13px !important;
+  }
+  
+  /* --- Search --- */
+  .search-input {
+    font-size: 13px !important;
+    padding: 8px 8px 8px 30px !important;
+  }
+  
+  .search-icon {
+    left: 8px !important;
+  }
+  
+  /* --- Modal --- */
+  .modal-title {
+    font-size: 14px !important;
+  }
+  
+  .modal-content {
+    padding: 12px !important;
+  }
+  
+  /* --- Inputs --- */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+    padding: 8px !important;
+  }
+  
+  /* --- Login --- */
+  .login-card {
+    padding: 16px 12px !important;
+    border-radius: 10px !important;
+  }
+  
+  .login-title {
+    font-size: 18px !important;
+  }
+  
+  .login-subtitle {
+    font-size: 11px !important;
+  }
+  
+  /* --- Glassmorphism --- */
+  .admin-card,
+  .medical-form,
+  .medical-card {
+    padding: 10px !important;
+    border-radius: 8px !important;
+  }
+  
+  /* --- Visor --- */
+  .visor-field-label {
+    font-size: 8px !important;
+  }
+  
+  .visor-field-value {
+    font-size: 11px !important;
+  }
+  
+  /* --- Toast --- */
+  .toast {
+    left: 5px !important;
+    right: 5px !important;
+    font-size: 12px !important;
+  }
+  
+  /* --- Notification --- */
+  .notification-popup {
+    padding: 10px 12px !important;
+    font-size: 12px !important;
+  }
+  
+  /* --- Buttons --- */
+  .btn-primary,
+  .btn-deep-blue,
+  .btn-attach,
+  .btn-teal {
+    font-size: 13px !important;
+    padding: 8px 12px !important;
+    min-height: 40px !important;
+  }
+}
+
+/* =====================================================
+   UTILIDADES RESPONSIVE
+   ===================================================== */
+
+/* Ocultar en desktop */
+.hide-on-desktop {
+  display: none !important;
+}
+
+/* Mostrar solo en móvil */
+.show-on-mobile {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .hide-on-desktop {
+    display: block !important;
+  }
+  
+  .show-on-mobile {
+    display: flex !important;
+  }
+}
+
+/* Touch-friendly hit targets */
+.touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Prevent text selection on buttons */
+.btn-primary,
+.btn-deep-blue,
+.btn-attach,
+.btn-teal,
+.btn-electric-blue,
+.tab-item,
+.btn-logout-circle {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* Smooth scrolling on mobile */
+.modal-content,
+.vault-scroll,
+.notification-popup {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Prevent zoom on input focus (iOS) */
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

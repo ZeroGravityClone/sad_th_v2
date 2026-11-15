@@ -1,5 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import axios from "axios";
+import "./mobile.css";
 import { 
   FolderArchive, User, Power, LogOut, Plus, Calendar, 
   Phone, Mail, FileText, Edit, RefreshCw, X, Search, 
@@ -1663,7 +1664,7 @@ useEffect(() => {
         zIndex: -1, pointerEvents: "none"
       }} />
 
-      <div style={styles.appContainer} className={theme === "light" ? "theme-light" : ""}>
+      <div style={styles.appContainer} className={`app-container ${theme === "light" ? "theme-light" : ""}`}>
         
         {/* === SATEFUL TOAST NOTIFICATION === */}
         {toast.isOpen && (
@@ -1672,7 +1673,7 @@ useEffect(() => {
             borderLeft: `5px solid ${toast.type === "success" ? "#10b981" : toast.type === "error" ? "#ef4444" : toast.type === "warning" ? "#f59e0b" : "#3b82f6"}`,
             padding: "15px 20px", borderRadius: "8px", boxShadow: "0 10px 25px rgba(0,0,0,0.5)", zIndex: 10010, // <-- Por encima de todos los modales (máx. 10005) para que el toast siempre se vea al frente
             display: "flex", alignItems: "center", gap: "12px", color: "var(--text-main)", minWidth: "320px", justifyContent: "space-between"
-          }} className="modal-animate">
+          }} className="modal-animate toast">
             <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
               {toast.type === "success" && <CheckCircle size={18} color="#10b981" />}
               {toast.type === "error" && <ShieldAlert size={18} color="#ef4444" />}
@@ -1688,40 +1689,40 @@ useEffect(() => {
 
         {showWorkerModal && user?.role === "ADMIN" && (
           <div style={{...styles.modalOverlay, zIndex: 10004}} onClick={(e) => { if (e.target === e.currentTarget) { handleCancelEdit(); setShowWorkerModal(false); } }}>
-            <div style={{...styles.modalContent, maxWidth: "560px", maxHeight: "92vh", overflowY: "auto"}} className="modal-animate">
-              <div style={styles.modalHeader}>
+            <div style={{...styles.modalContent, maxWidth: "560px", maxHeight: "92vh", overflowY: "auto"}} className="modal-animate modal-content">
+              <div style={styles.modalHeader} className="modal-header">
                 <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
                   {editingWorkerId ? <Edit size={20} color="#38bdf8" /> : <Plus size={20} color="#38bdf8" />}
-                  <h3 style={styles.modalTitle}>{editingWorkerId ? `Modificar Expediente: ${firstName} ${lastName}` : "Nuevo Expediente"}</h3>
+                  <h3 style={styles.modalTitle} className="modal-title">{editingWorkerId ? `Modificar Expediente: ${firstName} ${lastName}` : "Nuevo Expediente"}</h3>
                 </div>
                 <button type="button" onClick={() => { handleCancelEdit(); setShowWorkerModal(false); }} className="modal-close-btn btn-interactive" title="Cerrar"><X size={16} /></button>
               </div>
               <form onSubmit={handleDigitalize} onKeyDown={handleIngresoArrowNav} style={{display: "flex", flexDirection: "column", gap: "12px"}}>
-                <div style={styles.grid2Col}>
-                  <input type="text" placeholder="Nombres" value={firstName} onChange={(e) => setFirstName(e.target.value)} style={styles.formInput} className="input-interactive" required />
-                  <input type="text" placeholder="Apellidos" value={lastName} onChange={(e) => setLastName(e.target.value)} style={styles.formInput} className="input-interactive" required />
+                <div style={styles.grid2Col} className="grid-2col">
+                  <input type="text" placeholder="Nombres" value={firstName} onChange={(e) => setFirstName(e.target.value)} style={styles.formInput} className="input-interactive form-input" required />
+                  <input type="text" placeholder="Apellidos" value={lastName} onChange={(e) => setLastName(e.target.value)} style={styles.formInput} className="input-interactive form-input" required />
                 </div>
-                <div style={styles.inputWithIcon}><CreditCard size={16} style={styles.innerIcon} /><input type="text" placeholder="Cédula (Ej: V-12345678)" value={cedula} onChange={(e) => setCedula(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
-                <div style={styles.inputWithIcon}><Mail size={16} style={styles.innerIcon} /><input type="email" placeholder="Correo Electrónico" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
-                <div style={styles.grid2Col}>
-                  <div style={styles.inputWithIcon}><Calendar size={16} style={styles.innerIcon} /><input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
-                  <div style={styles.inputWithIcon}><Phone size={16} style={styles.innerIcon} /><input type="text" placeholder="Teléfono" value={phone} onChange={(e) => setPhone(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                <div style={styles.inputWithIcon} className="input-with-icon"><CreditCard size={16} style={styles.innerIcon} /><input type="text" placeholder="Cédula (Ej: V-12345678)" value={cedula} onChange={(e) => setCedula(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
+                <div style={styles.inputWithIcon} className="input-with-icon"><Mail size={16} style={styles.innerIcon} /><input type="email" placeholder="Correo Electrónico" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                <div style={styles.grid2Col} className="grid-2col">
+                  <div style={styles.inputWithIcon} className="input-with-icon"><Calendar size={16} style={styles.innerIcon} /><input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
+                  <div style={styles.inputWithIcon} className="input-with-icon"><Phone size={16} style={styles.innerIcon} /><input type="text" placeholder="Teléfono" value={phone} onChange={(e) => setPhone(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
                 </div>
-                <div style={styles.inputWithIcon}><MapPin size={16} style={styles.innerIcon} /><input type="text" placeholder="Dirección Completa" value={address} onChange={(e) => setAddress(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
-                <div style={styles.inputWithIcon}><Briefcase size={16} style={styles.innerIcon} /><input type="text" placeholder="Cargo / Posición Laboral" value={workCargo} onChange={(e) => setWorkCargo(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
-                <div style={styles.grid2Col}>
-                  <div style={styles.inputGroup}>
+                <div style={styles.inputWithIcon} className="input-with-icon"><MapPin size={16} style={styles.innerIcon} /><input type="text" placeholder="Dirección Completa" value={address} onChange={(e) => setAddress(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                <div style={styles.inputWithIcon} className="input-with-icon"><Briefcase size={16} style={styles.innerIcon} /><input type="text" placeholder="Cargo / Posición Laboral" value={workCargo} onChange={(e) => setWorkCargo(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                <div style={styles.grid2Col} className="grid-2col">
+                  <div style={styles.inputGroup} className="input-group">
                     <label style={{fontSize:"11px", color:"#94a3b8", marginLeft:"5px"}}>Estatus Laboral</label>
                     <GlassSelect value={workStatus} onChange={setWorkStatus} options={visibleWorkStatusOptions.map((s) => ({ value: s, label: s }))} />
                   </div>
-                  <div style={styles.inputGroup}>
+                  <div style={styles.inputGroup} className="input-group">
                     <label style={{fontSize:"11px", color:"#94a3b8", marginLeft:"5px"}}>Estado Documental</label>
                     <GlassSelect value={docStatus} onChange={setDocStatus} options={[{ value: "COMPLETO", label: "Expediente Completo" }, { value: "PENDIENTE", label: "Faltan Documentos" }, { value: "CRITICO", label: "Faltan Docs. Críticos" }]} />
                   </div>
                 </div>
-                <div style={styles.inputWithIcon}>
+                <div style={styles.inputWithIcon} className="input-with-icon">
                   <FileText size={16} style={{...styles.innerIcon, top: "15px"}} />
-                  <textarea placeholder="Faltan copias de cédula..." value={archiveNotes} onChange={(e) => setArchiveNotes(e.target.value)} style={{...styles.formInput, height: "70px", paddingLeft: "35px", paddingTop: "10px", resize: "none"}} className="input-interactive" required />
+                  <textarea placeholder="Faltan copias de cédula..." value={archiveNotes} onChange={(e) => setArchiveNotes(e.target.value)} style={{...styles.formInput, height: "70px", paddingLeft: "35px", paddingTop: "10px", resize: "none"}} className="input-interactive form-input" required />
                 </div>
                 <div style={{display: "flex", gap: "10px"}}>
                   <button type="submit" style={{...styles.btnPrimary, backgroundColor: "#003d99"}} className="btn-interactive btn-deep-blue">{editingWorkerId ? "Guardar Cambios" : "Guardar Expediente"}</button>
@@ -1735,11 +1736,11 @@ useEffect(() => {
         {/* === STATEFUL CONFIRMATION MODAL === */}
         {confirm.isOpen && (
           <div style={{...styles.modalOverlay, zIndex: 10005}}>
-            <div style={{...styles.modalContent, maxWidth: "420px"}} className="modal-animate">
-              <div style={styles.modalHeader}>
+            <div style={{...styles.modalContent, maxWidth: "420px"}} className="modal-animate modal-content">
+              <div style={styles.modalHeader} className="modal-header">
                 <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
                   <ShieldAlert size={22} color="#f59e0b" />
-                  <h3 style={styles.modalTitle}>{confirm.title}</h3>
+                  <h3 style={styles.modalTitle} className="modal-title">{confirm.title}</h3>
                 </div>
                 <button onClick={handleCloseConfirm} className="modal-close-btn btn-interactive" title="Cerrar"><X size={16} /></button>
               </div>
@@ -1753,25 +1754,25 @@ useEffect(() => {
         )}
 
                {showEditDocModal && editingDoc && (
-          <div style={styles.modalOverlay}>
-            <div style={{...styles.modalContent, maxWidth: "420px"}} className="modal-animate">
-              <div style={styles.modalHeader}>
+          <div style={styles.modalOverlay} className="modal-overlay">
+            <div style={{...styles.modalContent, maxWidth: "420px"}} className="modal-animate modal-content">
+              <div style={styles.modalHeader} className="modal-header">
                 <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
                   <Edit size={20} color="#3b82f6" />
-                  <h3 style={styles.modalTitle}>Modificar Documento</h3>
+                  <h3 style={styles.modalTitle} className="modal-title">Modificar Documento</h3>
                 </div>
                 <button onClick={handleCloseEditDoc} className="modal-close-btn btn-interactive" title="Cerrar"><X size={16} /></button>
               </div>
               <form onSubmit={handleUpdateDocument} style={{display: "flex", flexDirection: "column", gap: "12px", marginTop: "10px"}}>
-                <div style={styles.inputGroup}>
+                <div style={styles.inputGroup} className="input-group">
                   <label style={{fontSize: "11px", color: "var(--text-sub)", marginLeft: "5px"}}>Nombre del Archivo</label>
-                  <input type="text" value={editDocFileName} onChange={(e) => setEditDocFileName(e.target.value)} style={styles.formInput} className="input-interactive" required />
+                  <input type="text" value={editDocFileName} onChange={(e) => setEditDocFileName(e.target.value)} style={styles.formInput} className="input-interactive form-input" required />
                 </div>
-                <div style={styles.inputGroup}>
+                <div style={styles.inputGroup} className="input-group">
                   <label style={{fontSize: "11px", color: "var(--text-sub)", marginLeft: "5px"}}>Categoría</label>
                   <GlassSelect value={editDocCategory} onChange={setEditDocCategory} options={[{ value: "Cédula", label: "Cédula" }, { value: "Título", label: "Título" }, { value: "Contrato", label: "Contrato" }, { value: "Certificado Médico", label: "Certificado Médico" }, { value: "Otros", label: "Otros" }]} />
                 </div>
-                <div style={styles.inputGroup}>
+                <div style={styles.inputGroup} className="input-group">
                   <label style={{fontSize: "11px", color: "var(--text-sub)", marginLeft: "5px"}}>Estado Documental</label>
                   <GlassSelect value={editDocStatus} onChange={setEditDocStatus} options={[{ value: "digitalizado", label: "Digitalizado" }, { value: "COMPLETO", label: "Completo" }, { value: "PENDIENTE", label: "Pendiente" }]} />
                 </div>
@@ -1785,9 +1786,9 @@ useEffect(() => {
         )}
 
         {showDocModal && selectedWorker && (
-          <div style={styles.modalOverlay}>
-            <div style={{...styles.modalContent, maxWidth: "880px"}} className="modal-animate">
-              <div style={styles.modalHeader}>
+          <div style={styles.modalOverlay} className="modal-overlay">
+            <div style={{...styles.modalContent, maxWidth: "880px"}} className="modal-animate modal-content">
+              <div style={styles.modalHeader} className="modal-header">
                 <div style={{display: "flex", alignItems: "center", gap: "12px", minWidth: 0}}>
                   <FolderArchive size={26} color="#38bdf8" style={{flexShrink: 0}} />
                   <div style={{minWidth: 0}}>
@@ -1811,7 +1812,7 @@ useEffect(() => {
                           </span>
                         )}
                       </div>
-                      <input type="text" placeholder="Descripción o título del documento (Opcional)" value={fileDesc} onChange={(e) => setFileDesc(e.target.value)} style={styles.formInput} className="input-interactive" />
+                      <input type="text" placeholder="Descripción o título del documento (Opcional)" value={fileDesc} onChange={(e) => setFileDesc(e.target.value)} style={styles.formInput} className="input-interactive form-input" />
                       <div style={{display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--text-sub)", flexWrap: "wrap"}}>
                         <Bot size={14} color="#0d9488" /> <span>Modo de Análisis:</span>
                         <button type="button" onClick={() => setScanAnalysisMode("fast")} className="mode-pill" data-active={scanAnalysisMode === "fast"}>Rápido</button>
@@ -1832,7 +1833,7 @@ useEffect(() => {
                 <div className="docs-side-head">
                   <FolderArchive size={15} color="#38bdf8" />
                   <span style={{fontSize: "13px", fontWeight: "bold", color: "var(--text-main)", textTransform: "uppercase", letterSpacing: "0.5px"}}>Documentos en Bóveda</span>
-                  <span style={{...styles.recordBadge, backgroundColor: "#0052cc"}}>{workerDocs.length}</span>
+                  <span style={{...styles.recordBadge, backgroundColor: "#0052cc"}} className="record-badge">{workerDocs.length}</span>
                 </div>
                 {workerDocs.length === 0 ? (
                   <p style={{color: "#64748b", textAlign: "center", fontStyle: "italic", fontSize: "13px", margin: "8px 0"}}>Sin archivos.</p>
@@ -1879,12 +1880,12 @@ useEffect(() => {
 
         {previewDoc && (
           <div style={styles.modalOverlay} onClick={handleClosePreview}>
-            <div ref={previewPanelRef} tabIndex={-1} onKeyDown={handlePreviewKeyDown} onClick={(e) => e.stopPropagation()} className="modal-animate preview-panel" style={{...styles.modalContent, width: "94vw", maxWidth: "1180px", height: "90vh", padding: 0, gap: 0, overflow: "hidden"}}>
-              <div style={{...styles.modalHeader, padding: "14px 20px"}}>
+            <div ref={previewPanelRef} tabIndex={-1} onKeyDown={handlePreviewKeyDown} onClick={(e) => e.stopPropagation()} className="modal-animate modal-content preview-panel" style={{...styles.modalContent, width: "94vw", maxWidth: "1180px", height: "90vh", padding: 0, gap: 0, overflow: "hidden"}}>
+              <div style={{...styles.modalHeader, padding: "14px 20px"}} className="modal-header">
                 <div style={{display: "flex", alignItems: "center", gap: "12px", minWidth: 0}}>
                   <FileText size={22} color="#38bdf8" />
                   <div style={{minWidth: 0}}>
-                    <h3 style={{...styles.modalTitle, fontSize: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{previewDoc.file_name}</h3>
+                    <h3 style={{...styles.modalTitle, fontSize: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}} className="modal-title">{previewDoc.file_name}</h3>
                     <p style={{margin: "3px 0 0 0", color: "var(--text-sub)", fontSize: "12px"}}>{previewDoc.category} · Carpeta {previewDoc.folder_number || "S/N"}</p>
                   </div>
                 </div>
@@ -1912,7 +1913,7 @@ useEffect(() => {
                     <div style={{width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "14px", backgroundColor: "#0f172a", borderRadius: "6px", padding: "20px", textAlign: "center"}}>
                       <FileText size={46} color="#475569" />
                       <p style={{margin: 0, color: "var(--text-sub)", fontSize: "14px"}}>No hay vista previa integrada para este tipo de archivo.</p>
-                      <a href={previewUrl} target="_blank" rel="noreferrer" style={styles.btnDocLink} className="btn-interactive"><ExternalLink size={14} /> Abrir archivo</a>
+                      <a href={previewUrl} target="_blank" rel="noreferrer" style={styles.btnDocLink} className="btn-interactive btn-doc-link"><ExternalLink size={14} /> Abrir archivo</a>
                     </div>
                   )}
                 </div>
@@ -1931,7 +1932,7 @@ useEffect(() => {
 
         {!user ? (
           // === LOGIN ===
-          <div style={{
+          <div className="login-wrapper" style={{
             position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh",
             backgroundImage: "url('/bg-medical.jpg')",
             backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat",
@@ -1940,7 +1941,7 @@ useEffect(() => {
           }}>
             <span style={{position: "absolute", top: "20px", right: "25px", color: "#94a3b8", fontSize: "13px"}}>{formattedLoginDateTime}</span>
 
-            <form onSubmit={handleLogin} style={{
+            <form onSubmit={handleLogin} className="login-card" style={{
               maxWidth: "420px", width: "90%", padding: "35px 30px", borderRadius: "16px",
               backgroundColor: "rgba(15, 23, 42, 0.65)",
               backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
@@ -1949,12 +1950,12 @@ useEffect(() => {
               display: "flex", flexDirection: "column", gap: "20px"
             }}>
               <div>
-                <p style={{margin: 0, color: "#e2e8f0", fontSize: "14px", fontWeight: "500", textAlign: "center", paddingBottom: "15px", borderBottom: "1px solid rgba(255, 255, 255, 0.1)"}}>Acceso Personal | Hospital General del Sur</p>
+                <p className="login-title" style={{margin: 0, color: "#e2e8f0", fontSize: "14px", fontWeight: "500", textAlign: "center", paddingBottom: "15px", borderBottom: "1px solid rgba(255, 255, 255, 0.1)"}}>Acceso Personal | Hospital General del Sur</p>
               </div>
 
-              {error && <div style={styles.alertError}>{error}</div>}
+              {error && <div style={styles.alertError} className="alert-error">{error}</div>}
 
-              <div style={styles.inputGroup}>
+              <div style={styles.inputGroup} className="input-group">
                 <label style={{color: "#cbd5e1", fontSize: "13px", fontWeight: "500"}}>Nombre de Usuario</label>
                 <div style={{position: "relative"}}>
                   <User size={16} color="#94a3b8" style={{position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)"}} />
@@ -1970,7 +1971,7 @@ useEffect(() => {
                 </div>
               </div>
 
-              <div style={styles.inputGroup}>
+              <div style={styles.inputGroup} className="input-group">
                 <label style={{color: "#cbd5e1", fontSize: "13px", fontWeight: "500"}}>Clave de Acceso</label>
                 <div style={{position: "relative"}}>
                   <Lock size={16} color="#94a3b8" style={{position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)"}} />
@@ -2078,7 +2079,7 @@ useEffect(() => {
           </div>
         ) : (
           // === DASHBOARD ===
-          <div style={styles.dashboardContainer}>
+          <div style={styles.dashboardContainer} className="dashboard-container">
             {showGuestModeModal && (
               <div style={{
                 position: "absolute",
@@ -2119,15 +2120,15 @@ useEffect(() => {
                 </div>
               </div>
             )}
-            <header style={styles.header}>
-              <div style={styles.brand}><FolderArchive size={28} color="#0d9488" /><span style={{fontSize:"18px", fontWeight:"700", color:"#ffffff"}}>Archivo Digital</span></div>
-              <div style={{display:"flex", alignItems:"center", gap:"12px"}}>
-  <span style={{fontSize:"13px", fontWeight:"600", color:"#ffffff"}}>{user.username}</span>
-  <span style={{fontSize:"9px", padding:"2px 6px", borderRadius:"999px", backgroundColor:"rgba(56, 189, 248, 0.1)", border:"1px solid rgba(56, 189, 248, 0.2)", color:"#38bdf8", marginLeft:"4px"}}>{user?.role}</span>
-  <button onClick={handleLogout} className="btn-interactive" style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"0"}} title="Cerrar Sesión"><Power size={18} /></button>
+            <header style={styles.header} className="header">
+              <div style={styles.brand} className="brand"><FolderArchive size={28} color="#0d9488" /><span style={{fontSize:"18px", fontWeight:"700", color:"#ffffff"}}>Archivo Digital</span></div>
+              <div style={{display:"flex", alignItems:"center", gap:"12px"}} className="user-info">
+  <span style={{fontSize:"13px", fontWeight:"600", color:"#ffffff"}} className="user-name">{user.username}</span>
+  <span style={{fontSize:"9px", padding:"2px 6px", borderRadius:"999px", backgroundColor:"rgba(56, 189, 248, 0.1)", border:"1px solid rgba(56, 189, 248, 0.2)", color:"#38bdf8", marginLeft:"4px"}} className="user-role-badge">{user?.role}</span>
+  <button onClick={handleLogout} className="btn-interactive btn-logout-circle" style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"0"}} title="Cerrar Sesión"><Power size={18} /></button>
                   {(user?.role === "ADMIN" && pendingResetRequests.length > 0) && (
                     <div style={{position: "relative", display: "inline-block", marginLeft: "8px", onClick: () => setShowNotificationPopup(false)}}>
-                      <button onClick={e => { e.stopPropagation(); setShowNotificationPopup(prev => !prev); }} className="btn-interactive" style={{
+                      <button onClick={e => { e.stopPropagation(); setShowNotificationPopup(prev => !prev); }} className="btn-interactive btn-notification" style={{
                         backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: "50%",
                         width: "30px", height: "30px", color: "#f87171", cursor: "pointer",
                         display: "flex", alignItems: "center", justifyContent: "center",
@@ -2137,7 +2138,7 @@ useEffect(() => {
                         <span style={{position: "absolute", top: "-4px", right: "-4px", backgroundColor: "#ef4444", color: "#fff", fontSize: "9px", fontWeight: "700", borderRadius: "50%", width: "14px", height: "14px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid rgba(255,255,255,0.2)", boxShadow: "0 0 4px rgba(239,68,68,0.5)"}}>{pendingResetRequests.length}</span>
                       </button>
                       {showNotificationPopup && (
-                        <div style={{
+                        <div className="notification-popup" style={{
                           position: "absolute", right: 0, top: "38px", backgroundColor: "rgba(15,23,42,0.95)",
                           border: "1px solid rgba(255,255,255,0.12)", borderRadius: "8px", padding: "12px 16px",
                           width: "260px", zIndex: 50, boxShadow: "0 8px 24px rgba(0,0,0,0.5)", color: "#e2e8f0"
@@ -2164,7 +2165,7 @@ useEffect(() => {
             </header>
 
             {/* BARRA DE PESTAÑAS (Asistente IA deshabilitado visualmente) */}
-            <div style={styles.tabBar}>
+            <div style={styles.tabBar} className="tab-bar">
               {[
                 { id: "archive", icon: <FolderArchive size={16} />, label: "Digitalización" },
                 { id: "pdf_scans", icon: <FileText size={16} />, label: "Visor de Documentos" }, 
@@ -2187,17 +2188,17 @@ useEffect(() => {
 
             {activeTab === "archive" && (
               <div style={{display: "flex", flexDirection: "column", gap: "14px", width: "100%"}}>
-                <div className="tab-enter" style={styles.vaultToolbar}>
+                <div className="tab-enter vault-toolbar" style={styles.vaultToolbar}>
                   <div style={{display: "flex", alignItems: "center", flexShrink: 0}}>
                     <h3 style={{margin: 0, fontSize: "18px", fontWeight: 700, color: "#ffffff", whiteSpace: "nowrap"}}>Bóveda Digital</h3>
                   </div>
                   {recordsLoaded && (
                     <div style={{flex: 1, display: "flex", justifyContent: "center", minWidth: "220px"}}>
-                      <div className="searchBarWrapper" style={{...styles.searchBarWrapper, maxWidth: "440px", width: "100%"}}><Search size={16} className="searchIcon" style={styles.searchIcon} /><input type="text" placeholder="Buscar por Cédula o Nombre..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInputField} className="input-interactive" /></div>
+                      <div className="searchBarWrapper" style={{...styles.searchBarWrapper, maxWidth: "440px", width: "100%"}}><Search size={16} className="searchIcon" style={styles.searchIcon} /><input type="text" placeholder="Buscar por Cédula o Nombre..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInputField} className="input-interactive search-input" /></div>
                     </div>
                   )}
                   {user?.role === "ADMIN" && (
-                    <div style={{display: "flex", gap: "8px", flexShrink: 0}}>
+                    <div className="vault-actions" style={{display: "flex", gap: "8px", flexShrink: 0}}>
                       <button type="button" onClick={handleOpenNewWorker} style={{...styles.btnPrimary, width: "auto", backgroundColor: "#003d99", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px"}} className="btn-interactive btn-deep-blue"><Plus size={16} /> Nuevo Expediente</button>
                       <button type="button" onClick={() => autoRegisterInputRef.current && autoRegisterInputRef.current.click()} style={{...styles.btnPrimary, width: "auto", backgroundColor: "rgba(0, 61, 153, 0.35)", display: "flex", alignItems: "center", justifyContent: "center"}} className="btn-interactive btn-attach" disabled={isAutoRegistering} title="Crea el expediente automáticamente a partir de un PDF/Imagen escaneado">{isAutoRegistering ? <Loader2 size={17} style={{animation: "spin 1s linear infinite"}} /> : <Paperclip size={17} />}</button>
                       {isAutoRegistering && (
@@ -2208,13 +2209,13 @@ useEffect(() => {
                   )}
                 </div>
                 <div data-vault-root className="tab-enter" style={{position: "relative", display: "flex", flexDirection: "column", width: "100%", animationDelay: "90ms"}}>
-                  <div style={styles.vaultCard}>
+                  <div style={styles.vaultCard} className="vault-card">
                     {!recordsLoaded ? (
-                      <div style={styles.placeholderBox}><FolderArchive size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>Bóveda Cerrada</p></div>
+                      <div style={styles.placeholderBox} className="placeholder-box"><FolderArchive size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>Bóveda Cerrada</p></div>
                     ) : (
-                      <div style={styles.vaultScroll}>
-                        <div style={styles.vaultTable}>
-                          <div style={styles.vaultHead}>
+                      <div style={styles.vaultScroll} className="vault-scroll">
+                        <div style={styles.vaultTable} className="vault-table">
+                          <div style={styles.vaultHead} className="vault-head">
                             <span>Trabajador</span>
                             <span>Cargo &amp; Contacto</span>
                             <span>Estatus Laboral</span>
@@ -2286,7 +2287,7 @@ useEffect(() => {
                     const menuItemStyle = {width: "100%", justifyContent: "flex-start", fontSize: "12.5px"};
                     const menuSepStyle = {height: "1px", backgroundColor: "rgba(255, 255, 255, 0.08)", margin: "3px 6px"};
                     return (
-                      <div data-download-menu style={{...styles.vaultMenu, top: `${downloadMenu.top}px`, right: `${downloadMenu.right}px`}}>
+                      <div data-download-menu className="vault-menu" style={{...styles.vaultMenu, top: `${downloadMenu.top}px`, right: `${downloadMenu.right}px`}}>
                         <span style={{fontSize: "11px", color: "#64748b", fontWeight: "bold", padding: "4px 10px 6px", borderBottom: "1px solid rgba(255, 255, 255, 0.08)", marginBottom: "2px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>{menuWorker.first_name} {menuWorker.last_name}</span>
                         <button type="button" onClick={() => { setDownloadMenu(null); handleOpenDocs(menuWorker); }} className="btn-glass" style={menuItemStyle}><Paperclip size={14} color="#38bdf8" /> Archivos</button>
                         {user?.role === "ADMIN" && (
@@ -2311,7 +2312,7 @@ useEffect(() => {
                     const tipWorker = filteredWorkersList.find((item) => item.id === noteTip.id);
                     if (!tipWorker) return null;
                     return (
-                      <div data-note-tip className="panel-expand" onMouseEnter={cancelNoteClose} onMouseLeave={scheduleNoteClose} style={{...styles.vaultNoteTip, top: `${noteTip.top}px`, left: `${noteTip.left}px`}}>
+                      <div data-note-tip className="panel-expand vault-note-tip" onMouseEnter={cancelNoteClose} onMouseLeave={scheduleNoteClose} style={{...styles.vaultNoteTip, top: `${noteTip.top}px`, left: `${noteTip.left}px`}}>
                         <span style={{display: "block", fontSize: "10px", fontWeight: "bold", letterSpacing: "0.6px", textTransform: "uppercase", color: "#64748b", marginBottom: "5px"}}>Nota del expediente</span>
                         <span style={{display: "block", whiteSpace: "pre-wrap", wordBreak: "break-word"}}>{noteTip.text || "Sin observaciones registradas"}</span>
                       </div>
@@ -2322,15 +2323,15 @@ useEffect(() => {
             )}
 
             {activeTab === "pdf_scans" && (
-              <div style={styles.splitLayout}>
-                <div className="tab-enter" style={styles.leftCol}>
-                  <div tabIndex={-1} onKeyDown={handleVisorKeyDown} className="visor-panel" style={{...styles.medicalForm, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)"}}>
-                    <h4 style={{...styles.sectionTitle, margin: 0, fontSize: "15px"}}>
+              <div style={styles.splitLayout} className="split-layout">
+                <div className="tab-enter left-col" style={styles.leftCol}>
+                  <div tabIndex={-1} onKeyDown={handleVisorKeyDown} className="visor-panel medical-form" style={{...styles.medicalForm, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)"}}>
+                    <h4 style={{...styles.sectionTitle, margin: 0, fontSize: "15px"}} className="section-title">
                       <FolderArchive size={18} color="#38bdf8" style={{marginRight: "8px"}} /> Selector de Expedientes
                     </h4>
                     <div className="searchBarWrapper" style={styles.searchBarWrapper}>
                       <Search size={16} className="searchIcon" style={styles.searchIcon} />
-                      <input type="text" placeholder="Buscar por nombre o cédula..." value={visorSearch} onChange={(e) => setVisorSearch(e.target.value)} style={styles.searchInputField} className="input-interactive" />
+                      <input type="text" placeholder="Buscar por nombre o cédula..." value={visorSearch} onChange={(e) => setVisorSearch(e.target.value)} style={styles.searchInputField} className="input-interactive search-input" />
                     </div>
                     <p style={{margin: "0", color: "#64748b", fontSize: "11px", fontStyle: "italic"}}>Recorre la lista con las teclas ↑ y ↓</p>
                     <div style={{display: "flex", flexDirection: "column", gap: "8px", maxHeight: "540px", overflowY: "auto", paddingRight: "5px"}}>
@@ -2339,22 +2340,22 @@ useEffect(() => {
                       ) : visorFilteredWorkers.map((w) => {
                         const isSelected = visorSelectedId === w.id;
                         return (
-                          <button key={w.id} type="button" ref={(el) => { visorItemRefs.current[w.id] = el; }} className="visor-item" data-selected={isSelected ? "true" : "false"} onClick={() => handleSelectVisorWorker(w)} style={{...styles.medicalCard, cursor: "pointer", textAlign: "left", padding: "14px", display: "flex", flexDirection: "column", gap: "6px", border: isSelected ? "2px solid #0052cc" : "1px solid rgba(255, 255, 255, 0.08)", backgroundColor: isSelected ? "rgba(0, 82, 204, 0.25)" : "rgba(30, 41, 59, 0.65)"}}>
+                          <button key={w.id} type="button" ref={(el) => { visorItemRefs.current[w.id] = el; }} className="visor-item medical-card" data-selected={isSelected ? "true" : "false"} onClick={() => handleSelectVisorWorker(w)} style={{...styles.medicalCard, cursor: "pointer", textAlign: "left", padding: "14px", display: "flex", flexDirection: "column", gap: "6px", border: isSelected ? "2px solid #0052cc" : "1px solid rgba(255, 255, 255, 0.08)", backgroundColor: isSelected ? "rgba(0, 82, 204, 0.25)" : "rgba(30, 41, 59, 0.65)"}}>
                             <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px"}}>
                               <span style={{fontSize: "14px", fontWeight: "bold", color: "var(--text-main)"}}>{w.last_name}, {w.first_name}</span>
-                              {isSelected && <span style={{...styles.patientIdBadge, backgroundColor: "#0052cc"}}>Seleccionado</span>}
+                              {isSelected && <span style={{...styles.patientIdBadge, backgroundColor: "#0052cc"}} className="patient-id-badge">Seleccionado</span>}
                             </div>
-                            <div style={styles.detailRow}><CreditCard size={14} color={isSelected ? "#93c5fd" : "#0d9488"} /> <span>{w.cedula}</span></div>
-                            <div style={styles.detailRow}><Briefcase size={14} color={isSelected ? "#93c5fd" : "#0d9488"} /> <span>{w.cargo || "Sin cargo registrado"}</span></div>
+                            <div style={styles.detailRow} className="detail-row"><CreditCard size={14} color={isSelected ? "#93c5fd" : "#0d9488"} /> <span>{w.cedula}</span></div>
+                            <div style={styles.detailRow} className="detail-row"><Briefcase size={14} color={isSelected ? "#93c5fd" : "#0d9488"} /> <span>{w.cargo || "Sin cargo registrado"}</span></div>
                           </button>
                         );
                       })}
                     </div>
                   </div>
                 </div>
-                <div key={visorSelectedId || "none"} className="tab-enter" style={{...styles.rightCol, animationDelay: "90ms"}}>
+                <div key={visorSelectedId || "none"} className="tab-enter right-col" style={{...styles.rightCol, animationDelay: "90ms"}}>
                   {!visorSelectedWorker ? (
-                    <div style={{...styles.placeholderBox, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px dashed rgba(255, 255, 255, 0.15)", minHeight: "420px"}}>
+                    <div style={{...styles.placeholderBox, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px dashed rgba(255, 255, 255, 0.15)", minHeight: "420px"}} className="placeholder-box">
                       <FolderArchive size={48} color="#475569" style={{marginBottom: "10px"}} />
                       <p style={{margin: "0 0 6px 0", color: "var(--text-main)", fontWeight: "bold", fontSize: "16px"}}>Visor de Documentos</p>
                       <p style={{margin: 0, color: "var(--text-sub)", fontSize: "14px"}}>Selecciona un expediente para consultar sus documentos.</p>
@@ -2412,17 +2413,17 @@ useEffect(() => {
                         </div>
                       </div>
                       <div>
-                        <h4 style={{...styles.sectionTitle, margin: "0 0 12px 0", fontSize: "15px", gap: "8px"}}>
+                        <h4 style={{...styles.sectionTitle, margin: "0 0 12px 0", fontSize: "15px", gap: "8px"}} className="section-title">
                           <Paperclip size={16} color="#38bdf8" /> Documentos Físicos del Expediente
-                          <span style={{...styles.recordBadge, backgroundColor: "#0052cc"}}>{visorDocs.length} Archivo{visorDocs.length === 1 ? "" : "s"}</span>
+                          <span style={{...styles.recordBadge, backgroundColor: "#0052cc"}} className="record-badge">{visorDocs.length} Archivo{visorDocs.length === 1 ? "" : "s"}</span>
                         </h4>
                         {visorLoading ? (
-                          <div style={{...styles.placeholderBox, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", minHeight: "220px"}}>
+                          <div style={{...styles.placeholderBox, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", minHeight: "220px"}} className="placeholder-box">
                             <Clock size={32} color="#3b82f6" style={{animation: "spin 2s linear infinite"}} />
                             <p style={{margin: "10px 0 0 0", color: "var(--text-sub)", fontSize: "13px"}}>Cargando documentos del expediente...</p>
                           </div>
                         ) : visorDocs.length === 0 ? (
-                          <div style={{...styles.placeholderBox, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", minHeight: "220px"}}>
+                          <div style={{...styles.placeholderBox, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", minHeight: "220px"}} className="placeholder-box">
                             <FolderArchive size={36} color="#475569" style={{marginBottom: "10px"}} />
                             <p style={{margin: 0, color: "var(--text-sub)", fontSize: "14px"}}>No hay documentos digitalizados en este expediente.</p>
                           </div>
@@ -2432,31 +2433,31 @@ useEffect(() => {
                               const uploaderName = doc.uploader?.username || "Sistema";
                               const statusColor = doc.document_status === "COMPLETO" || doc.document_status === "digitalizado" ? "#10b981" : "#f59e0b";
                               return (
-                                <div key={doc.id} style={{...styles.medicalCard, borderLeft: "4px solid #0052cc"}} className="card-interactive">
-                                  <div style={styles.cardHeader}>
+                                <div key={doc.id} style={{...styles.medicalCard, borderLeft: "4px solid #0052cc"}} className="card-interactive medical-card">
+                                  <div style={styles.cardHeader} className="card-header">
                                     <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
                                       <File size={18} color="#38bdf8" />
-                                      <span style={styles.patientName}>{doc.file_name}</span>
+                                      <span style={styles.patientName} className="patient-name">{doc.file_name}</span>
                                     </div>
-                                    <span style={{...styles.patientIdBadge, backgroundColor: "#0052cc"}}>{doc.category}</span>
+                                    <span style={{...styles.patientIdBadge, backgroundColor: "#0052cc"}} className="patient-id-badge">{doc.category}</span>
                                   </div>
-                                  <div style={styles.cardDetails}>
-                                    <div style={styles.detailRow}><CreditCard size={14} color="#0d9488" /> <span><strong>Carpeta:</strong> {doc.folder_number || "S/N"}</span></div>
-                                    <div style={styles.detailRow}><Clock size={14} color="#0d9488" /> <span><strong>Digitalizado el:</strong> {new Date(doc.uploaded_at).toLocaleDateString()}</span></div>
-                                    <div style={styles.detailRow}><User size={14} color="#0d9488" /> <span><strong>Subido por:</strong> {uploaderName}</span></div>
+                                  <div style={styles.cardDetails} className="card-details">
+                                    <div style={styles.detailRow} className="detail-row"><CreditCard size={14} color="#0d9488" /> <span><strong>Carpeta:</strong> {doc.folder_number || "S/N"}</span></div>
+                                    <div style={styles.detailRow} className="detail-row"><Clock size={14} color="#0d9488" /> <span><strong>Digitalizado el:</strong> {new Date(doc.uploaded_at).toLocaleDateString()}</span></div>
+                                    <div style={styles.detailRow} className="detail-row"><User size={14} color="#0d9488" /> <span><strong>Subido por:</strong> {uploaderName}</span></div>
                                   </div>
-                                  <div style={styles.cardActionsBar}>
+                                  <div style={styles.cardActionsBar} className="card-actions-bar">
                                     <span style={{display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: "bold", color: statusColor}}>
                                       <CheckCircle size={14} /> {doc.document_status}
                                     </span>
                                     <div style={{display: "flex", gap: "6px"}}>
                                       {doc.file_path && (
-                                        <button type="button" onClick={() => handleOpenPreview(doc)} style={{...styles.btnDocLink, border: "none", fontFamily: "inherit"}} className="btn-interactive"><Eye size={14} /> Ver</button>
+                                        <button type="button" onClick={() => handleOpenPreview(doc)} style={{...styles.btnDocLink, border: "none", fontFamily: "inherit"}} className="btn-interactive btn-doc-link"><Eye size={14} /> Ver</button>
                                       )}
                                       {user?.role === "ADMIN" && (
                                         <>
-                                          <button type="button" onClick={() => handleOpenEditDoc(doc)} style={styles.btnActionIcon} className="btn-interactive btn-info" title="Editar Metadata"><Edit size={14} /></button>
-                                          <button type="button" onClick={() => handleDeleteGlobalDocument(doc.id)} style={styles.btnActionIcon} className="btn-interactive btn-danger" title="Eliminar Documento"><Trash2 size={14} /></button>
+                                          <button type="button" onClick={() => handleOpenEditDoc(doc)} style={styles.btnActionIcon} className="btn-interactive btn-info btn-action-icon" title="Editar Metadata"><Edit size={14} /></button>
+                                          <button type="button" onClick={() => handleDeleteGlobalDocument(doc.id)} style={styles.btnActionIcon} className="btn-interactive btn-danger btn-action-icon" title="Eliminar Documento"><Trash2 size={14} /></button>
                                         </>
                                       )}
                                     </div>
@@ -2477,9 +2478,9 @@ useEffect(() => {
             {activeTab === "stats" && (
               <div style={{display: "flex", flexDirection: "column", gap: "20px"}}>
                 {!recordsLoaded ? (
-                  <div style={styles.placeholderBox}><Loader2 size={32} color="#38bdf8" style={{animation: "spin 1s linear infinite"}} /><p style={{margin: "14px 0 0", color: "var(--text-sub)", fontWeight: "bold"}}>Cargando estadísticas desde la base de datos...</p></div>
+                  <div style={styles.placeholderBox} className="placeholder-box"><Loader2 size={32} color="#38bdf8" style={{animation: "spin 1s linear infinite"}} /><p style={{margin: "14px 0 0", color: "var(--text-sub)", fontWeight: "bold"}}>Cargando estadísticas desde la base de datos...</p></div>
                 ) : statsData.total === 0 ? (
-                  <div style={styles.placeholderBox}><ChartColumn size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>No hay expedientes registrados</p></div>
+                  <div style={styles.placeholderBox} className="placeholder-box"><ChartColumn size={40} color="#334155" style={{marginBottom: "10px"}} /><p style={{margin: 0, color: "var(--text-sub)", fontWeight: "bold"}}>No hay expedientes registrados</p></div>
                 ) : (
                   <>
                     <div style={{display: "flex", justifyContent: "center"}}>
@@ -2510,12 +2511,12 @@ useEffect(() => {
                   <button onClick={checkSystemStatus} className="btn-interactive btn-glass" title="Volver a verificar D1 y B2"><RefreshCw size={14} color="#38bdf8" /> Verificar servicios</button>
                 </div>
 
-                {userSuccessMsg && <div style={styles.alertSuccess}>{userSuccessMsg}</div>}
+                {userSuccessMsg && <div style={styles.alertSuccess} className="alert-success">{userSuccessMsg}</div>}
 
-                <div className="tab-enter" style={{...styles.splitLayout, animationDelay: "90ms"}}>
-                  <div style={styles.leftCol}>
+                <div className="tab-enter split-layout" style={{...styles.splitLayout, animationDelay: "90ms"}}>
+                  <div style={styles.leftCol} className="left-col">
                     <div style={{display: "flex", flexDirection: "column", gap: "18px", width: "100%"}}>
-                      <div style={styles.adminCard}>
+                      <div style={styles.adminCard} className="admin-card">
                         <h3 style={styles.adminCardTitle}><Database size={18} color="#0d9488" /> Respaldo y Continuidad</h3>
                         <div style={{display: "flex", flexDirection: "column", gap: "8px"}}>
                           {[{ key: "d1", label: "D1 · Base de datos", icon: <Database size={14} color="#38bdf8" /> }, { key: "b2", label: "B2 · Almacenamiento", icon: <HardDrive size={14} color="#38bdf8" /> }].map((svc) => {
@@ -2549,19 +2550,19 @@ useEffect(() => {
                         </p>
                       </div>
 
-                      <div style={styles.adminCard}>
+                      <div style={styles.adminCard} className="admin-card">
                         <h3 style={styles.adminCardTitle}><UserPlus size={18} color="#0d9488" /> Crear Nuevo Usuario</h3>
                         <form onSubmit={handleCreateUser} style={{display: "flex", flexDirection: "column", gap: "12px"}}>
-                          <div style={styles.inputGroup}>
-                            <label style={styles.inputLabel}>Nombre de usuario</label>
-                            <input type="text" value={newUserName} onChange={(e) => setNewUserName(e.target.value)} style={styles.formInput} className="input-interactive" required />
+                          <div style={styles.inputGroup} className="input-group">
+                            <label style={styles.inputLabel} className="input-label">Nombre de usuario</label>
+                            <input type="text" value={newUserName} onChange={(e) => setNewUserName(e.target.value)} style={styles.formInput} className="input-interactive form-input" required />
                           </div>
-                          <div style={styles.inputGroup}>
-                            <label style={styles.inputLabel}>Clave de acceso</label>
-                            <input type="password" value={newUserPassword} onChange={(e) => setNewUserPassword(e.target.value)} style={styles.formInput} className="input-interactive" required />
+                          <div style={styles.inputGroup} className="input-group">
+                            <label style={styles.inputLabel} className="input-label">Clave de acceso</label>
+                            <input type="password" value={newUserPassword} onChange={(e) => setNewUserPassword(e.target.value)} style={styles.formInput} className="input-interactive form-input" required />
                           </div>
-                          <div style={styles.inputGroup}>
-                            <label style={styles.inputLabel}>Rol</label>
+                          <div style={styles.inputGroup} className="input-group">
+                            <label style={styles.inputLabel} className="input-label">Rol</label>
                             <GlassSelect value={newUserRole} onChange={setNewUserRole} options={[{ value: "GUEST", label: "GUEST" }, { value: "ADMIN", label: "ADMIN" }]} />
                           </div>
                           <button type="submit" style={{...styles.btnPrimary, backgroundColor: "#0d9488", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: "14px"}} className="btn-interactive"><Plus size={16} /> Crear Usuario</button>
@@ -2570,14 +2571,14 @@ useEffect(() => {
                     </div>
                   </div>
 
-                  <div style={styles.rightCol}>
-                    <div style={styles.adminCard}>
+                  <div style={styles.rightCol} className="right-col">
+                    <div style={styles.adminCard} className="admin-card">
                       <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px"}}>
                         <h3 style={styles.adminCardTitle}><Users size={18} color="#0d9488" /> Directorio de Usuarios y Accesos</h3>
-                        <span style={styles.recordBadge}>{systemUsers.length} Usuario{systemUsers.length === 1 ? "" : "s"}</span>
+                        <span style={styles.recordBadge} className="record-badge">{systemUsers.length} Usuario{systemUsers.length === 1 ? "" : "s"}</span>
                       </div>
                       <div style={{border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", overflow: "hidden"}}>
-                        <div style={styles.adminTableHead}>
+                        <div style={styles.adminTableHead} className="admin-table-head">
                           <span>Usuario</span>
                           <span>Rol</span>
                           <span>Estado</span>
@@ -2592,7 +2593,7 @@ useEffect(() => {
                           const isRowExpanded = Boolean(editingUser && editingUser.id === su.id);
                           return (
                             <div key={su.id} style={{borderTop: "1px solid rgba(255, 255, 255, 0.06)"}}>
-                              <div style={styles.adminTableRow}>
+                              <div style={styles.adminTableRow} className="admin-table-row">
                                 <span style={{display: "flex", alignItems: "center", gap: "8px", color: "var(--text-main)", fontSize: "13px", fontWeight: "600", minWidth: 0}}>
                                   {su.id === user.id ? <CheckCircle size={15} color="#34d399" /> : <User size={15} color="#94a3b8" />}
                                   <span style={{overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>{su.username}</span>
@@ -2605,21 +2606,21 @@ useEffect(() => {
                                 </span>
                               </div>
                               {isRowExpanded && (
-                                <form onSubmit={handleUpdateUser} className="panel-expand" style={styles.adminEditPanel}>
+                                <form onSubmit={handleUpdateUser} className="panel-expand admin-edit-panel" style={styles.adminEditPanel}>
                                   <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px"}}>
                                     <strong style={{display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", color: "#ffffff"}}><Edit size={14} color="#5eead4" /> Editando: {editingUser.username}</strong>
                                     <button type="button" onClick={handleCloseEditUser} className="btn-interactive btn-glass btn-glass-icon" title="Cerrar subpanel de edición"><X size={14} /></button>
                                   </div>
                                   <div style={{display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px"}}>
-                                    <div style={styles.inputGroup}>
+                                    <div style={styles.inputGroup} className="input-group">
                                       <label style={{fontSize: "11px", color: "var(--text-sub)"}}>Nombre de usuario</label>
-                                      <input type="text" value={editUserName} onChange={(e) => setEditUserName(e.target.value)} style={styles.formInput} className="input-interactive" required />
+                                      <input type="text" value={editUserName} onChange={(e) => setEditUserName(e.target.value)} style={styles.formInput} className="input-interactive form-input" required />
                                     </div>
-                                    <div style={styles.inputGroup}>
+                                    <div style={styles.inputGroup} className="input-group">
                                       <label style={{fontSize: "11px", color: "var(--text-sub)"}}>Nueva contraseña</label>
-                                      <input type="password" value={editUserPassword} onChange={(e) => setEditUserPassword(e.target.value)} style={styles.formInput} className="input-interactive" placeholder="Sin cambios si se deja en blanco" />
+                                      <input type="password" value={editUserPassword} onChange={(e) => setEditUserPassword(e.target.value)} style={styles.formInput} className="input-interactive form-input" placeholder="Sin cambios si se deja en blanco" />
                                     </div>
-                                    <div style={styles.inputGroup}>
+                                    <div style={styles.inputGroup} className="input-group">
                                       <label style={{fontSize: "11px", color: "var(--text-sub)"}}>Rol</label>
                                       <GlassSelect value={editUserRole} onChange={setEditUserRole} options={[{ value: "GUEST", label: "GUEST" }, { value: "ADMIN", label: "ADMIN" }]} />
                                     </div>
@@ -2675,15 +2676,15 @@ useEffect(() => {
 
             {/* PESTAÑA 4: IA CHAT */}
             {activeTab === "ai" && (
-              <div style={styles.aiContainer}>
-                <div style={styles.aiHeader}>
+              <div style={styles.aiContainer} className="ai-container">
+                <div style={styles.aiHeader} className="ai-header">
                   <Bot size={32} color="#0d9488" />
                   <div>
                     <h3 style={{margin: 0}}>Asistente de Gestión de Archivo SAD-TH</h3>
                     <p style={{margin: "3px 0 0 0", color: "var(--text-sub)", fontSize: "14px"}}>Consultor experto en organización e interpretación de leyes laborales.</p>
                   </div>
                 </div>
-                <div style={styles.chatWrapper}>
+                <div style={styles.chatWrapper} className="chat-wrapper">
                   {chatHistory.length === 0 ? (
                     <div style={{display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", opacity: 0.5}}>
                       <Bot size={48} color="#0d9488" />
@@ -2691,17 +2692,17 @@ useEffect(() => {
                     </div>
                   ) : (
                     chatHistory.map((msg, index) => (
-                      <div key={index} style={{ ...styles.chatBubble, alignSelf: msg.role === "user" ? "flex-end" : "flex-start", backgroundColor: msg.role === "user" ? "#0d9488" : "#334155" }}>
+                      <div key={index} style={{ ...styles.chatBubble, alignSelf: msg.role === "user" ? "flex-end" : "flex-start", backgroundColor: msg.role === "user" ? "#0d9488" : "#334155" }} className="chat-bubble">
                         <strong style={{fontSize: "12px", color: msg.role === "user" ? "#ccfbf1" : "#cbd5e1", display: "block", marginBottom: "4px"}}>{msg.role === "user" ? "Tú" : "IA"}</strong>
                         <p style={{ margin: 0, fontSize: "14px", whiteSpace: "pre-line" }}>{msg.text}</p>
                       </div>
                     ))
                   )}
-                  {aiLoading && <div style={{...styles.chatBubble, alignSelf: "flex-start", backgroundColor: "#334155"}}><span style={{fontSize: "13px", color: "#94a3b8"}}>Pensando...</span></div>}
+                  {aiLoading && <div style={{...styles.chatBubble, alignSelf: "flex-start", backgroundColor: "#334155"}} className="chat-bubble"><span style={{fontSize: "13px", color: "#94a3b8"}}>Pensando...</span></div>}
                 </div>
-                <form onSubmit={handleSendAiMessage} style={styles.chatForm}>
-                  <input type="text" placeholder="Ej: ¿Cuáles son las reglas de conservación?" value={aiMessage} onChange={(e) => setAiMessage(e.target.value)} style={styles.chatInput} className="input-interactive" disabled={aiLoading} />
-                  <button type="submit" style={styles.chatSubmitBtn} className="btn-interactive" disabled={aiLoading}><Send size={18} /></button>
+                <form onSubmit={handleSendAiMessage} style={styles.chatForm} className="chat-form">
+                  <input type="text" placeholder="Ej: ¿Cuáles son las reglas de conservación?" value={aiMessage} onChange={(e) => setAiMessage(e.target.value)} style={styles.chatInput} className="input-interactive chat-input" disabled={aiLoading} />
+                  <button type="submit" style={styles.chatSubmitBtn} className="btn-interactive chat-submit-btn" disabled={aiLoading}><Send size={18} /></button>
                 </form>
               </div>
             )}
