@@ -87,7 +87,7 @@ sad_th_v2/
 │   └── package.json
 ├── frontend/
 │   ├── src/
-│   │   ├── App.jsx               # Toda la UI: login, pestañas, modales y gráficos
+│   │   ├── App.jsx               # Toda la UI: login, sidebar, modales y gráficos
 │   │   ├── main.jsx
 │   │   └── assets/
 │   ├── vite.config.js            # Puerto 5173 + proxy hacia la API local
@@ -121,15 +121,17 @@ Librerías internas:
 
 ### 4.2 Frontend (`frontend/src/App.jsx`)
 
-La interfaz se organiza en **pestañas** visibles en la barra superior tras iniciar sesión:
+La interfaz se organiza en un **menú lateral (sidebar)** interactivo con despliegue, visible tras iniciar sesión. La navegación entre secciones se realiza desde ese menú:
 
-| Pestaña | `id` | Descripción | Visibilidad |
+| Sección | `id` | Descripción | Visibilidad |
 | --- | --- | --- | --- |
 | **Digitalización** | `archive` | *Bóveda Digital* a 100 % de ancho: barra unificada (búsqueda, **+ Nuevo Expediente**, **📎 Subir Archivo**), tabla de alta densidad y modal de expediente (nuevo/modificar) | ADMIN y GUEST |
 | **Visor de Documentos** | `pdf_scans` | Selector de expedientes con sus documentos, visor con zoom y descarga de carpeta .ZIP | ADMIN y GUEST |
 | **Estadísticas** | `stats` | Conteo total de expedientes + 2 tablas de gráficos de barras (demografía laboral con Fallecidos y estado documental) | ADMIN y GUEST |
 | **Configuración** | `settings` | Centro de Administración: respaldo SQL/JSON, healthcheck D1/B2 y directorio de usuarios con permisos en línea | Solo ADMIN |
-| Asistente IA | `ai` | Chat de consulta normativa (la pestaña está oculta; su lógica permanece intacta) | Oculta |
+| Asistente IA | `ai` | Chat de consulta normativa (la sección está oculta; su lógica permanece intacta) | Oculta |
+
+**Menú lateral:** el sidebar contiene la marca **Archivo Digital**, el listado de secciones (con icono y etiqueta, resaltando la activa con un degradado azul institucional), una tarjeta de usuario con avatar inicial y rol, y un botón **Contraer/Expandir menú** que alterna entre la vista expandida (250 px, icono + texto) y la colapsada (76 px, solo iconos). En pantallas ≤768 px el sidebar se convierte en un **cajón deslizante** desde la izquierda que se abre con el botón ☰ del header y se cierra tocando el fondo o una sección. El header conserva el nombre de usuario, el badge de rol, la campana de notificaciones y el botón circular de cerrar sesión; la marca solo se muestra en el header cuando el sidebar está oculto (móvil).
 
 **Animaciones de entrada:** las cuatro pestañas visibles (Digitalización, Visor de Documentos, Estadísticas y Configuración) comparten una animación de *fade* + desplazamiento ascendente de 0,5 s que se repite cada vez que se cambia de pestaña, escalonada por bloques: primero la cabecera, barra de herramientas o panel/lista izquierdo y **90 ms después** la tabla, el panel derecho o la rejilla de tarjetas (en Estadísticas el escalonado propio de tarjeta y tablas está descrito en §9.6).
 
@@ -278,6 +280,12 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
   - Botón **"Cerrar"** que solo cierra el popup
 - **Privacidad**: la campana de notificaciones es **solo visible para usuarios ADMIN**; los GUEST no la ven.
 - **Click fuera cierra**: al hacer clic en cualquier parte de la pantalla (fuera de la ventanita de notificación), esta se cierra automáticamente.
+
+**Toasts de sesión:**
+
+- **Al iniciar sesión** aparece un toast verde de éxito con el texto **"Sesión iniciada como Administrador"** o **"Sesión iniciada como Guest"**, según el rol devuelto por `/users/me`.
+- **Al cerrar sesión** el botón circular ⏻ ya no cierra directamente: abre un **modal de confirmación** con el título **"Cerrar Sesión"** y el mensaje **"¿Está seguro de cerrar sesión?"**, con los botones **Cancelar** y **Confirmar**. Solo al confirmar se borra el token y se vuelve a la pantalla de inicio, mostrando entonces un toast informativo con el texto **"Sesión cerrada"**.
+- Ambos toasts se apagan automáticamente a los 4 segundos y pueden cerrarse manualmente con la ✕.
 
 ### 9.2 Pestaña *Digitalización*
 
@@ -451,17 +459,30 @@ La interfaz se adapta automáticamente a pantallas pequeñas mediante un sistema
 
 | Breakpoint | Dispositivo | Comportamiento principal |
 |---|---|---|
-| **≤768px** | Tablets landscape | Header apilado, tab-bar con scroll horizontal, split-layout en una columna, tablas admin en tarjetas, modales con scroll vertical, inputs a pantalla completa |
-| **≤480px** | Smartphones landscape | Header compacto, tab-bar ultra compacto, tabla de bóveda oculta (sustituida por vista tarjeta), modales a pantalla completa (100vw/100vh), botones full-width |
-| **≤360px** | Smartphones portrait | Tipografía reducida, botones logout/notificación más pequeños, paddings mínimos, search-input compacto |
+| **≤768px** | Tablets landscape | Sidebar convertido en **cajón deslizante** (260 px) abierto con ☰, header en una sola línea con wrap, split-layout en una columna, tablas admin en tarjetas, modales con scroll vertical, inputs a pantalla completa |
+| **≤480px** | Smartphones landscape | Header compacto, cajón de 240 px, tabla de bóveda oculta (sustituida por vista tarjeta), modales a pantalla completa (100vw/100vh), botones full-width |
+| **≤360px** | Smartphones portrait | Cajón de 224 px con tipografía y targets reducidos, botones logout/notificación más pequeños, paddings mínimos, search-input compacto |
 
 **Detalles técnicos:**
 - Todas las reglas mobile usan `!important` para superar los estilos inline de React **solo** dentro de los media queries.
-- Se agregaron clases semánticas (`app-container`, `header`, `tab-bar`, `vault-card`, `split-layout`, `login-card`, `modal-content`, `admin-card`, etc.) a los componentes principales para permitir el targeting CSS.
+- Se agregaron clases semánticas (`app-container`, `header`, `app-sidebar`, `vault-card`, `split-layout`, `login-card`, `modal-content`, `admin-card`, etc.) a los componentes principales para permitir el targeting CSS.
 - Utilidades reutilizables: `.hide-on-desktop`, `.show-on-mobile`, `.touch-target` (44×44px mínimo para táctil).
-- Scroll horizontal oculto en `.tab-bar` para evitar scrollbars no deseados en móvil.
+- El drawer del sidebar se controla con la clase `is-open` y el overlay `.sidebar-overlay.is-visible`.
 - Previene zoom automático en inputs iOS (`font-size: 16px`).
 - Resalta táctil deshabilitado en botones (`-webkit-tap-highlight-color: transparent`).
+
+---
+
+### 9.9 Menú lateral, layout a pantalla completa y modal compacto
+
+- **Layout sin contenedores limitados**: se eliminó el ancho máximo de 1126 px de `#root` y el padding externo del contenedor de la app. El panel principal (`dashboard`) ocupa el **100 % del viewport** como un SPA, sin bordes redondeados ni sombra exterior, conservando el fondo glassmorphism sobre la imagen médica.
+- **Sidebar en lugar de la barra de pestañas**: la barra superior de pestañas fue reemplazada por un **menú lateral** con:
+  - marca **Archivo Digital** arriba,
+  - las secciones visibles (Digitalización, Visor de Documentos, Estadísticas y Configuración solo ADMIN) filtradas por permisos GUEST, con la activa resaltada en azul institucional `#0052cc`,
+  - tarjeta de usuario con avatar inicial y rol,
+  - botón **Contraer/Expandir** que alterna entre 250 px (icono + texto) y 76 px (solo iconos), animado con transición de ancho.
+- **Cajón deslizante en móvil**: con `width ≤ 768px` el sidebar pasa a `position: fixed` y se oculta con `translateX(-100%)`; el botón **☰** del header lo abre, y el fondo oscuro o el tap sobre una sección lo cierran. El botón de contraer queda oculto en móvil para no ocupar espacio.
+- **Modal de expediente compacto**: el formulario de *Nuevo Expediente / Modificar* pasó de 8 filas a **6 filas**, agrupando los campos en rejillas de dos columnas (Cédula + Correo, Fecha + Teléfono, Dirección + Cargo, Estatus + Estado Documental). La clase `.form-compact` reduce el padding vertical de los inputs a 9 px, el gap del formulario a 9 px y la nota a 48 px de alto; el modal sube su ancho máximo a 620 px para que el contenido respire. En móvil las mismas rejillas caen a una columna y los inputs mantienen 44 px de alto mínimo para el táctil.
 
 ---
 

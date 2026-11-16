@@ -8,7 +8,7 @@ import {
   Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
   ChartColumn, Settings, Clock, ChevronDown, File, ExternalLink, CheckCircle, Users, Bell,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2,
-  Database, HardDrive, UserPlus, MoreVertical
+  Database, HardDrive, UserPlus, MoreVertical, Menu, ChevronLeft, ChevronRight
 } from "lucide-react";
 import jsPDF from "jspdf";
 import { zipSync } from "fflate";
@@ -56,9 +56,6 @@ const globalCss = `
   
   .input-interactive { transition: all 0.3s ease; box-sizing: border-box; }
   .input-interactive:focus { border-color: #0d9488 !important; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25); outline: none; transform: scale(1.01); }
-  
-  .tab-item { transition: all 0.2s ease; padding: 10px 15px; border-radius: 8px 8px 0 0; }
-  .tab-item:hover { background-color: rgba(0, 82, 204, 0.15); color: #ffffff !important; transform: translateY(-2px); }
   
   @keyframes fadeInScale { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
   .modal-animate { animation: fadeInScale 0.2s ease-out forwards; }
@@ -177,6 +174,46 @@ const globalCss = `
   .docs-modal-right { flex: 1 1 58%; min-width: 0; padding-left: 18px; display: flex; flex-direction: column; }
   .docs-side-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
   .docs-guest-note { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 18px; border-radius: 12px; background-color: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.08); color: var(--text-sub); text-align: center; font-size: 12.5px; line-height: 1.5; }
+
+  .app-sidebar { position: sticky; top: 0; align-self: flex-start; display: flex; flex-direction: column; width: 250px; height: 100vh; box-sizing: border-box; flex-shrink: 0; padding: 18px 14px; gap: 6px; background-color: rgba(9, 17, 34, 0.86); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-right: 1px solid rgba(255, 255, 255, 0.1); transition: width 0.25s ease, padding 0.25s ease; overflow: hidden; z-index: 900; }
+  .app-sidebar.is-collapsed { width: 76px; padding: 18px 10px; }
+  .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); white-space: nowrap; }
+  .sidebar-brand-text { font-size: 17px; font-weight: 800; color: #ffffff; letter-spacing: 0.2px; }
+  .sidebar-nav { display: flex; flex-direction: column; gap: 6px; flex: 1; padding-top: 16px; }
+  .sidebar-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 11px 12px; background-color: transparent; border: 1px solid transparent; border-radius: 10px; color: #94a3b8; font-size: 14px; font-weight: 600; text-align: left; white-space: nowrap; cursor: pointer; transition: all 0.2s ease; }
+  .sidebar-item:hover { background-color: rgba(255, 255, 255, 0.07); color: #e2e8f0; }
+  .sidebar-item:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.5); }
+  .sidebar-item.active { background-image: linear-gradient(90deg, rgba(0, 82, 204, 0.45), rgba(0, 82, 204, 0.12)); border-color: rgba(56, 189, 248, 0.35); color: #ffffff; box-shadow: inset 3px 0 0 #38bdf8, 0 4px 14px rgba(0, 82, 204, 0.25); }
+  .sidebar-item-icon { display: flex; flex-shrink: 0; }
+  .sidebar-item-label { overflow: hidden; text-overflow: ellipsis; }
+  .sidebar-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+  .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07); min-width: 0; }
+  .sidebar-avatar { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background-color: rgba(13, 148, 136, 0.25); border: 1px solid rgba(13, 148, 136, 0.55); color: #5eead4; font-size: 13px; font-weight: 700; }
+  .sidebar-user-meta { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+  .sidebar-user-name { font-size: 12.5px; font-weight: 700; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar-user-role { font-size: 10px; font-weight: 700; color: #38bdf8; letter-spacing: 0.6px; }
+  .sidebar-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 9px 12px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #94a3b8; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+  .sidebar-toggle:hover { background-color: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.22); }
+  .app-sidebar.is-collapsed .sidebar-brand { justify-content: center; padding-left: 0; padding-right: 0; }
+  .app-sidebar.is-collapsed .sidebar-brand-text,
+  .app-sidebar.is-collapsed .sidebar-item-label,
+  .app-sidebar.is-collapsed .sidebar-user-meta,
+  .app-sidebar.is-collapsed .sidebar-toggle-text { display: none; }
+  .app-sidebar.is-collapsed .sidebar-item { justify-content: center; padding-left: 0; padding-right: 0; }
+  .app-sidebar.is-collapsed .sidebar-user { justify-content: center; padding-left: 0; padding-right: 0; }
+  .app-sidebar.is-collapsed .sidebar-toggle { justify-content: center; padding-left: 0; padding-right: 0; }
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background-color: rgba(2, 6, 23, 0.6); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); z-index: 899; }
+  .sidebar-burger { display: none; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0; cursor: pointer; transition: all 0.2s ease; }
+  .sidebar-burger:hover { background-color: rgba(255, 255, 255, 0.14); }
+  .header .brand { display: none; }
+  .header .user-info { margin-left: auto; }
+
+  .form-compact { gap: 9px !important; }
+  .form-compact input,
+  .form-compact textarea,
+  .form-compact select,
+  .form-compact .glass-select-trigger { padding-top: 9px !important; padding-bottom: 9px !important; }
+  .form-compact .input-group { gap: 4px !important; }
 `;
 
 const BarChartTable = ({ title, rows, delay }) => {
@@ -293,7 +330,7 @@ const GlassSelect = ({ value, onChange, options }) => {
         aria-haspopup="listbox"
         aria-expanded={open}
         style={{ ...styles.formInput, position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", paddingRight: "30px", cursor: "pointer", textAlign: "left" }}
-        className="input-interactive"
+        className="input-interactive glass-select-trigger"
       >
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{options[selectedIndex] ? options[selectedIndex].label : ""}</span>
         <ChevronDown size={15} style={{ position: "absolute", right: "10px", top: "50%", transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s ease", pointerEvents: "none", color: "#94a3b8" }} />
@@ -449,6 +486,8 @@ function App() {
   const [resetUsername, setResetUsername] = useState("");
   const [pendingResetRequests, setPendingResetRequests] = useState([]);
   const [showNotificationPopup, setShowNotificationPopup] = useState(false);
+  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [sidebarMobileOpen, setSidebarMobileOpen] = useState(false);
 
 // Forzar pestaña autorizada para GUEST y evitar acceso residual
 useEffect(() => {
@@ -597,7 +636,10 @@ useEffect(() => {
       const response = await axios.post("/auth/login", params, { headers: { "Content-Type": "application/x-www-form-urlencoded" }});
       localStorage.setItem("token", response.data.access_token);
       axios.defaults.headers.common["Authorization"] = `Bearer ${response.data.access_token}`; // <-- Cabecera global de Axios (fix 401)
-      await fetchUserProfile(response.data.access_token);
+      const profile = await fetchUserProfile(response.data.access_token);
+      if (profile) {
+        showToast(profile.role === "ADMIN" ? "Sesión iniciada como Administrador" : "Sesión iniciada como Guest", "success");
+      }
     } catch (err) { setError("Credenciales incorrectas."); } finally { setLoading(false); }
   };
 
@@ -619,7 +661,8 @@ useEffect(() => {
         setIsGuestMode(false);
         setShowGuestModeModal(false);
       }
-    } catch (err) { handleLogout(); }
+      return response.data;
+    } catch (err) { handleLogout(); return null; }
   };
 
   const handleToggleTheme = () => {
@@ -633,6 +676,13 @@ useEffect(() => {
     delete axios.defaults.headers.common["Authorization"]; // <-- Limpieza de cabecera global (fix 401)
     setUser(null); setWorkers([]); setRecordsLoaded(false); setChatHistory([]); setEmail(""); setPassword("");
     handleCancelEdit(); handleCloseDocs();
+  };
+
+  const handleLogoutRequest = () => {
+    triggerConfirm("Cerrar Sesión", "¿Está seguro de cerrar sesión?", () => {
+      handleLogout();
+      showToast("Sesión cerrada", "info");
+    });
   };
 
   // GESTIÓN DE USUARIOS
@@ -1689,7 +1739,7 @@ useEffect(() => {
 
         {showWorkerModal && user?.role === "ADMIN" && (
           <div style={{...styles.modalOverlay, zIndex: 10004}} onClick={(e) => { if (e.target === e.currentTarget) { handleCancelEdit(); setShowWorkerModal(false); } }}>
-            <div style={{...styles.modalContent, maxWidth: "560px", maxHeight: "92vh", overflowY: "auto"}} className="modal-animate modal-content">
+            <div style={{...styles.modalContent, maxWidth: "620px", maxHeight: "92vh", overflowY: "auto", padding: "18px", gap: "12px"}} className="modal-animate modal-content">
               <div style={styles.modalHeader} className="modal-header">
                 <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
                   {editingWorkerId ? <Edit size={20} color="#38bdf8" /> : <Plus size={20} color="#38bdf8" />}
@@ -1697,19 +1747,23 @@ useEffect(() => {
                 </div>
                 <button type="button" onClick={() => { handleCancelEdit(); setShowWorkerModal(false); }} className="modal-close-btn btn-interactive" title="Cerrar"><X size={16} /></button>
               </div>
-              <form onSubmit={handleDigitalize} onKeyDown={handleIngresoArrowNav} style={{display: "flex", flexDirection: "column", gap: "12px"}}>
+              <form onSubmit={handleDigitalize} onKeyDown={handleIngresoArrowNav} className="form-compact" style={{display: "flex", flexDirection: "column", gap: "9px"}}>
                 <div style={styles.grid2Col} className="grid-2col">
                   <input type="text" placeholder="Nombres" value={firstName} onChange={(e) => setFirstName(e.target.value)} style={styles.formInput} className="input-interactive form-input" required />
                   <input type="text" placeholder="Apellidos" value={lastName} onChange={(e) => setLastName(e.target.value)} style={styles.formInput} className="input-interactive form-input" required />
                 </div>
-                <div style={styles.inputWithIcon} className="input-with-icon"><CreditCard size={16} style={styles.innerIcon} /><input type="text" placeholder="Cédula (Ej: V-12345678)" value={cedula} onChange={(e) => setCedula(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
-                <div style={styles.inputWithIcon} className="input-with-icon"><Mail size={16} style={styles.innerIcon} /><input type="email" placeholder="Correo Electrónico" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                <div style={styles.grid2Col} className="grid-2col">
+                  <div style={styles.inputWithIcon} className="input-with-icon"><CreditCard size={16} style={styles.innerIcon} /><input type="text" placeholder="Cédula (Ej: V-12345678)" value={cedula} onChange={(e) => setCedula(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
+                  <div style={styles.inputWithIcon} className="input-with-icon"><Mail size={16} style={styles.innerIcon} /><input type="email" placeholder="Correo Electrónico" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                </div>
                 <div style={styles.grid2Col} className="grid-2col">
                   <div style={styles.inputWithIcon} className="input-with-icon"><Calendar size={16} style={styles.innerIcon} /><input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
                   <div style={styles.inputWithIcon} className="input-with-icon"><Phone size={16} style={styles.innerIcon} /><input type="text" placeholder="Teléfono" value={phone} onChange={(e) => setPhone(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
                 </div>
-                <div style={styles.inputWithIcon} className="input-with-icon"><MapPin size={16} style={styles.innerIcon} /><input type="text" placeholder="Dirección Completa" value={address} onChange={(e) => setAddress(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
-                <div style={styles.inputWithIcon} className="input-with-icon"><Briefcase size={16} style={styles.innerIcon} /><input type="text" placeholder="Cargo / Posición Laboral" value={workCargo} onChange={(e) => setWorkCargo(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                <div style={styles.grid2Col} className="grid-2col">
+                  <div style={styles.inputWithIcon} className="input-with-icon"><MapPin size={16} style={styles.innerIcon} /><input type="text" placeholder="Dirección Completa" value={address} onChange={(e) => setAddress(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                  <div style={styles.inputWithIcon} className="input-with-icon"><Briefcase size={16} style={styles.innerIcon} /><input type="text" placeholder="Cargo / Posición Laboral" value={workCargo} onChange={(e) => setWorkCargo(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                </div>
                 <div style={styles.grid2Col} className="grid-2col">
                   <div style={styles.inputGroup} className="input-group">
                     <label style={{fontSize:"11px", color:"#94a3b8", marginLeft:"5px"}}>Estatus Laboral</label>
@@ -1721,8 +1775,8 @@ useEffect(() => {
                   </div>
                 </div>
                 <div style={styles.inputWithIcon} className="input-with-icon">
-                  <FileText size={16} style={{...styles.innerIcon, top: "15px"}} />
-                  <textarea placeholder="Faltan copias de cédula..." value={archiveNotes} onChange={(e) => setArchiveNotes(e.target.value)} style={{...styles.formInput, height: "70px", paddingLeft: "35px", paddingTop: "10px", resize: "none"}} className="input-interactive form-input" required />
+                  <FileText size={16} style={{...styles.innerIcon, top: "14px"}} />
+                  <textarea placeholder="Faltan copias de cédula..." value={archiveNotes} onChange={(e) => setArchiveNotes(e.target.value)} style={{...styles.formInput, height: "48px", paddingLeft: "35px", paddingTop: "9px", resize: "none"}} className="input-interactive form-input" required />
                 </div>
                 <div style={{display: "flex", gap: "10px"}}>
                   <button type="submit" style={{...styles.btnPrimary, backgroundColor: "#003d99"}} className="btn-interactive btn-deep-blue">{editingWorkerId ? "Guardar Cambios" : "Guardar Expediente"}</button>
@@ -1930,6 +1984,51 @@ useEffect(() => {
           </div>
         )}
 
+        {user && (
+          <>
+            <div className={`sidebar-overlay ${sidebarMobileOpen ? "is-visible" : ""}`} onClick={() => setSidebarMobileOpen(false)} />
+            <aside className={`app-sidebar ${sidebarExpanded ? "is-expanded" : "is-collapsed"} ${sidebarMobileOpen ? "is-open" : ""}`}>
+              <div className="sidebar-brand">
+                <FolderArchive size={26} color="#0d9488" />
+                <span className="sidebar-brand-text">Archivo Digital</span>
+              </div>
+              <nav className="sidebar-nav">
+                {[
+                  { id: "archive", icon: <FolderArchive size={18} />, label: "Digitalización" },
+                  { id: "pdf_scans", icon: <FileText size={18} />, label: "Visor de Documentos" },
+                  { id: "stats", icon: <ChartColumn size={18} />, label: "Estadísticas" },
+                  ...(user?.role === "ADMIN" ? [{ id: "settings", icon: <Settings size={18} />, label: "Configuración" }] : [])
+                ].filter((tab) => {
+                  if (user?.role === "GUEST" && Array.isArray(user?.permissions?.tabs)) {
+                    return user.permissions.tabs.includes(tab.id);
+                  }
+                  return true;
+                }).map((tab) => (
+                  <button key={tab.id} type="button" onClick={() => { setActiveTab(tab.id); setSidebarMobileOpen(false); }}
+                    className={`sidebar-item ${activeTab === tab.id ? "active" : ""}`} title={tab.label}>
+                    <span className="sidebar-item-icon">{tab.icon}</span>
+                    <span className="sidebar-item-label">{tab.label}</span>
+                  </button>
+                ))}
+              </nav>
+              <div className="sidebar-foot">
+                <div className="sidebar-user">
+                  <span className="sidebar-avatar">{(user.username || "?").charAt(0).toUpperCase()}</span>
+                  <span className="sidebar-user-meta">
+                    <span className="sidebar-user-name">{user.username}</span>
+                    <span className="sidebar-user-role">{user?.role}</span>
+                  </span>
+                </div>
+                <button type="button" onClick={() => setSidebarExpanded(prev => !prev)} className="sidebar-toggle"
+                  title={sidebarExpanded ? "Contraer menú" : "Expandir menú"}>
+                  {sidebarExpanded ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
+                  <span className="sidebar-toggle-text">{sidebarExpanded ? "Contraer menú" : "Expandir menú"}</span>
+                </button>
+              </div>
+            </aside>
+          </>
+        )}
+
         {!user ? (
           // === LOGIN ===
           <div className="login-wrapper" style={{
@@ -2082,14 +2181,14 @@ useEffect(() => {
           <div style={styles.dashboardContainer} className="dashboard-container">
             {showGuestModeModal && (
               <div style={{
-                position: "absolute",
+                position: "fixed",
                 top: 0, left: 0, right: 0, bottom: 0,
                 backgroundColor: "rgba(0,0,0,0.7)",
                 backdropFilter: "blur(4px)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                zIndex: 100
+                zIndex: 9500
               }}>
                 <div style={{
                   backgroundColor: "rgba(15,23,42,0.9)",
@@ -2121,11 +2220,12 @@ useEffect(() => {
               </div>
             )}
             <header style={styles.header} className="header">
+              <button type="button" onClick={() => setSidebarMobileOpen(prev => !prev)} className="sidebar-burger" title="Abrir menú"><Menu size={20} /></button>
               <div style={styles.brand} className="brand"><FolderArchive size={28} color="#0d9488" /><span style={{fontSize:"18px", fontWeight:"700", color:"#ffffff"}}>Archivo Digital</span></div>
               <div style={{display:"flex", alignItems:"center", gap:"12px"}} className="user-info">
   <span style={{fontSize:"13px", fontWeight:"600", color:"#ffffff"}} className="user-name">{user.username}</span>
   <span style={{fontSize:"9px", padding:"2px 6px", borderRadius:"999px", backgroundColor:"rgba(56, 189, 248, 0.1)", border:"1px solid rgba(56, 189, 248, 0.2)", color:"#38bdf8", marginLeft:"4px"}} className="user-role-badge">{user?.role}</span>
-  <button onClick={handleLogout} className="btn-interactive btn-logout-circle" style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"0"}} title="Cerrar Sesión"><Power size={18} /></button>
+  <button onClick={handleLogoutRequest} className="btn-interactive btn-logout-circle" style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"0"}} title="Cerrar Sesión"><Power size={18} /></button>
                   {(user?.role === "ADMIN" && pendingResetRequests.length > 0) && (
                     <div style={{position: "relative", display: "inline-block", marginLeft: "8px", onClick: () => setShowNotificationPopup(false)}}>
                       <button onClick={e => { e.stopPropagation(); setShowNotificationPopup(prev => !prev); }} className="btn-interactive btn-notification" style={{
@@ -2163,28 +2263,6 @@ useEffect(() => {
                   )}
 </div>
             </header>
-
-            {/* BARRA DE PESTAÑAS (Asistente IA deshabilitado visualmente) */}
-            <div style={styles.tabBar} className="tab-bar">
-              {[
-                { id: "archive", icon: <FolderArchive size={16} />, label: "Digitalización" },
-                { id: "pdf_scans", icon: <FileText size={16} />, label: "Visor de Documentos" }, 
-                { id: "stats", icon: <ChartColumn size={16} />, label: "Estadísticas" },
-                ...(user?.role === "ADMIN" ? [{ id: "settings", icon: <Settings size={16} />, label: "Configuración" }] : [])
-                // Omitimos "ai" visualmente, toda su lógica y estados permanecen intactos abajo
-              ].filter((tab) => {
-                // Si el usuario es GUEST y tiene permisos granulares configurados, restringe las pestañas visibles
-                if (user?.role === "GUEST" && Array.isArray(user?.permissions?.tabs)) {
-                  return user?.permissions.tabs.includes(tab.id);
-                }
-                return true;
-              }).map((tab) => (
-                <button key={tab.id} onClick={() => setActiveTab(tab.id)} className="tab-item"
-                  style={{ ...styles.tabLink, borderBottom: activeTab === tab.id ? "3px solid #0052cc" : "3px solid transparent", color: activeTab === tab.id ? "#fff" : "#64748b" }} >
-                  <span style={{marginRight: "6px", display: "flex"}}>{tab.icon}</span> {tab.label}
-                </button>
-              ))}
-            </div>
 
             {activeTab === "archive" && (
               <div style={{display: "flex", flexDirection: "column", gap: "14px", width: "100%"}}>
@@ -2716,7 +2794,7 @@ useEffect(() => {
 
 // === ESTILOS CSS IN-JS ===
 const styles = {
-  appContainer: { fontFamily: "'Inter', sans-serif", backgroundColor: "transparent", color: "var(--text-main)", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "20px", boxSizing: "border-box" },
+  appContainer: { fontFamily: "'Inter', sans-serif", backgroundColor: "transparent", color: "var(--text-main)", minHeight: "100vh", display: "flex", flexDirection: "row", alignItems: "stretch", padding: 0, boxSizing: "border-box" },
   loginWrapper: { display: "flex", alignItems: "center", justifyContent: "center", flex: 1, width: "100%", maxWidth: "400px" },
   loginCard: { backgroundColor: "var(--bg-card)", padding: "40px 30px", borderRadius: "16px", width: "100%", display: "flex", flexDirection: "column", gap: "20px" },
   loginHeader: { textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" },
@@ -2728,7 +2806,7 @@ const styles = {
   formInput: { width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid rgba(255, 255, 255, 0.12)", backgroundColor: "rgba(30, 41, 59, 0.6)", color: "#fff", boxSizing: "border-box", fontSize: "14px" },
   btnPrimary: { width: "100%", padding: "12px", backgroundColor: "#0052cc", color: "#fff", border: "none", borderRadius: "8px", fontSize: "15px", fontWeight: "700", cursor: "pointer" },
   
-  dashboardContainer: { width: "100%", maxWidth: "1150px", backgroundColor: "rgba(15, 23, 42, 0.8)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "16px", padding: "25px", boxSizing: "border-box", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.7)", position: "relative" },
+  dashboardContainer: { width: "100%", maxWidth: "100%", minWidth: 0, flex: "1 1 auto", minHeight: "100vh", backgroundColor: "rgba(15, 23, 42, 0.8)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "none", borderRadius: 0, padding: "22px 26px", boxSizing: "border-box", boxShadow: "none", position: "relative" },
   header: { display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255, 255, 255, 0.1)", paddingBottom: "20px", marginBottom: "20px" },
   brand: { display: "flex", alignItems: "center", gap: "10px" },
   brandText: { fontSize: "18px", fontWeight: "800", color: "var(--text-main)" },
@@ -2738,9 +2816,6 @@ const styles = {
   userName: { fontSize: "13px", fontWeight: "bold" },
   userRoleBadge: { fontSize: "10px", backgroundColor: "#0052cc", padding: "2px 6px", borderRadius: "4px", color: "#fff", fontWeight: "bold" },
   btnLogout: { backgroundColor: "transparent", border: "none", color: "var(--text-sub)", cursor: "pointer", padding: "6px" },
-
-  tabBar: { display: "flex", gap: "5px", flexWrap: "wrap", borderBottom: "1px solid var(--border-color)", marginBottom: "20px" },
-  tabLink: { backgroundColor: "transparent", border: "none", fontSize: "14px", fontWeight: "600", cursor: "pointer", display: "flex", alignItems: "center" },
 
   splitLayout: { display: "grid", gridTemplateColumns: "35fr 65fr", gap: "25px", alignItems: "start", width: "100%" },
   leftCol: { display: "flex", flexDirection: "column" },
