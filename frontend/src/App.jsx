@@ -191,9 +191,9 @@ const globalCss = `
   .sidebar-user-menu-icon { display: flex; flex-shrink: 0; margin-left: auto; color: #94a3b8; transition: color 0.2s ease; }
   .sidebar-user:hover .sidebar-user-menu-icon, .sidebar-user.is-open .sidebar-user-menu-icon { color: #e2e8f0; }
   .sidebar-avatar { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background-color: rgba(13, 148, 136, 0.25); border: 1px solid rgba(13, 148, 136, 0.55); color: #5eead4; font-size: 13px; font-weight: 700; }
-  .sidebar-user-meta { display: flex; flex-direction: column; min-width: 0; text-align: left; }
-  .sidebar-user-name { font-size: 12.5px; font-weight: 700; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sidebar-user-role { font-size: 10px; font-weight: 700; color: #38bdf8; letter-spacing: 0.6px; }
+  .sidebar-user-meta { display: flex; flex-direction: row; align-items: center; gap: 8px; min-width: 0; text-align: left; }
+  .sidebar-user-name { font-size: 12.5px; font-weight: 700; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .sidebar-user-role { flex-shrink: 0; font-size: 10px; font-weight: 600; color: #38bdf8; letter-spacing: 0.4px; padding: 2px 6px; border-radius: 6px; background-color: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2); }
   .user-menu-popover { width: 240px; box-sizing: border-box; padding: 6px; border-radius: 12px; background-color: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.6); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75); animation: fadeInScale 0.15s ease-out forwards; }
   .user-menu-head { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 6px; min-width: 0; }
   .user-menu-name { font-size: 14px; font-weight: 700; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2247,8 +2247,8 @@ useEffect(() => {
                   backgroundColor: "transparent", border: "none", color: "#0d9488", cursor: "pointer", fontSize: "12px", fontWeight: "600", padding: "0", textDecoration: "underline"
                 }}>Solicitar acceso</button>
               </div>
+              <span className="login-copyright" style={{width: "100%", marginTop: "auto", paddingTop: "24px", textAlign: "center", color: "#64748b", fontSize: "12px"}}>@ 2026 Desarrollado por José Ochoa | All Rights Reserved</span>
             </form>
-              <span className="login-copyright" style={{position: "absolute", bottom: "20px", left: "30px", textAlign: "left", color: "#64748b", fontSize: "12px", zIndex: 20}}>@ 2026 Desarrollado por José Ochoa | All Rights Reserved</span>
             </div>
 
             <div className="login-split-right" style={{

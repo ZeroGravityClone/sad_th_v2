@@ -268,13 +268,9 @@
   }
   
   .login-split-left {
-    padding: 28px 16px 72px !important;
+    padding: 28px 16px 40px !important;
     overflow: visible !important;
     justify-content: flex-start !important;
-  }
-  
-  .login-copyright {
-    left: 16px !important;
   }
   
   .login-hero {
