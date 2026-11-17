@@ -2,13 +2,13 @@ import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import axios from "axios";
 import "./mobile.css";
 import { 
-  FolderArchive, User, Power, LogOut, Plus, Calendar, 
+  FolderArchive, User, LogOut, Plus, Calendar, 
   Phone, Mail, FileText, Edit, RefreshCw, X, Search, 
   MapPin, CreditCard, Bot, Send, ShieldAlert,
   Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
   ChartColumn, Settings, Clock, ChevronDown, File, ExternalLink, CheckCircle, Users, Bell,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2,
-  Database, HardDrive, UserPlus, MoreVertical, Menu, ChevronLeft, ChevronRight
+  Database, HardDrive, UserPlus, MoreVertical, MoreHorizontal, Menu, ChevronLeft, ChevronRight
 } from "lucide-react";
 import jsPDF from "jspdf";
 import { zipSync } from "fflate";
@@ -44,8 +44,6 @@ const globalCss = `
   .btn-info:hover { color: #fff !important; background-color: #3b82f6 !important; }
   .btn-deep-blue:hover { background-color: #0052cc !important; filter: none; box-shadow: 0 6px 16px rgba(0, 61, 153, 0.45); }
   .btn-attach:hover { background-color: rgba(0, 61, 153, 0.6) !important; }
-  .btn-logout-circle:hover { background-color: rgba(255, 255, 255, 0.12) !important; border-color: rgba(255, 255, 255, 0.25) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important; }
-  .btn-logout-circle:hover > svg { color: #ffffff !important; }
   .glass-select-menu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40; max-height: 176px; overflow-y: auto; padding: 4px; border-radius: 8px; background-color: rgba(15, 23, 42, 0.97); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.75); animation: fadeInScale 0.15s ease-out forwards; }
   .glass-select-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 10px; border: none; border-radius: 6px; background-color: transparent; color: #e2e8f0; font-family: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
   .glass-select-item:hover { background-color: rgba(0, 82, 204, 0.3); color: #ffffff; }
@@ -187,16 +185,25 @@ const globalCss = `
   .sidebar-item-icon { display: flex; flex-shrink: 0; }
   .sidebar-item-label { overflow: hidden; text-overflow: ellipsis; }
   .sidebar-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
-  .sidebar-user { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07); min-width: 0; }
-  .sidebar-user-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .sidebar-user-actions { display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .sidebar-user-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #94a3b8; cursor: pointer; transition: all 0.2s ease; }
-  .sidebar-user-btn:hover { background-color: rgba(255, 255, 255, 0.14); color: #ffffff; border-color: rgba(255, 255, 255, 0.25); }
-  .sidebar-bell-badge { position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background-color: #ef4444; color: #ffffff; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(15, 23, 42, 0.9); box-shadow: 0 0 4px rgba(239, 68, 68, 0.5); }
+  .sidebar-user { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 8px; border-radius: 12px; background-color: transparent; border: 1px solid transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease; }
+  .sidebar-user:hover { background-color: rgba(30, 41, 59, 0.6); }
+  .sidebar-user.is-open { background-color: rgba(30, 41, 59, 0.75); border-color: rgba(255, 255, 255, 0.1); }
+  .sidebar-user-menu-icon { display: flex; flex-shrink: 0; margin-left: auto; color: #94a3b8; transition: color 0.2s ease; }
+  .sidebar-user:hover .sidebar-user-menu-icon, .sidebar-user.is-open .sidebar-user-menu-icon { color: #e2e8f0; }
   .sidebar-avatar { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background-color: rgba(13, 148, 136, 0.25); border: 1px solid rgba(13, 148, 136, 0.55); color: #5eead4; font-size: 13px; font-weight: 700; }
   .sidebar-user-meta { display: flex; flex-direction: column; min-width: 0; text-align: left; }
   .sidebar-user-name { font-size: 12.5px; font-weight: 700; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sidebar-user-role { font-size: 10px; font-weight: 700; color: #38bdf8; letter-spacing: 0.6px; }
+  .user-menu-popover { width: 240px; box-sizing: border-box; padding: 6px; border-radius: 12px; background-color: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.6); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75); animation: fadeInScale 0.15s ease-out forwards; }
+  .user-menu-head { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 6px; min-width: 0; }
+  .user-menu-name { font-size: 14px; font-weight: 700; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .user-menu-role { font-size: 12px; font-weight: 600; color: #38bdf8; letter-spacing: 0.4px; }
+  .user-menu-sep { height: 1px; margin: 4px 6px; background-color: rgba(51, 65, 85, 0.6); }
+  .user-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: none; border-radius: 8px; background-color: transparent; color: #cbd5e1; font-family: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+  .user-menu-item:hover { background-color: rgba(30, 41, 59, 0.8); color: #ffffff; }
+  .user-menu-item-logout { color: #f87171; }
+  .user-menu-item-logout:hover { background-color: rgba(239, 68, 68, 0.1); color: #f87171; }
+  .user-menu-badge { display: flex; align-items: center; justify-content: center; margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background-color: #ef4444; color: #ffffff; font-size: 10px; font-weight: 700; }
   .sidebar-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 9px 12px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #94a3b8; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
   .sidebar-toggle:hover { background-color: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.22); }
   .app-sidebar.is-collapsed .sidebar-brand { justify-content: center; padding-left: 0; padding-right: 0; }
@@ -205,8 +212,8 @@ const globalCss = `
   .app-sidebar.is-collapsed .sidebar-user-meta,
   .app-sidebar.is-collapsed .sidebar-toggle-text { display: none; }
   .app-sidebar.is-collapsed .sidebar-item { justify-content: center; padding-left: 0; padding-right: 0; }
-  .app-sidebar.is-collapsed .sidebar-user { align-items: center; padding-left: 0; padding-right: 0; }
-  .app-sidebar.is-collapsed .sidebar-user-actions { flex-direction: column; gap: 6px; }
+  .app-sidebar.is-collapsed .sidebar-user { justify-content: center; padding-left: 0; padding-right: 0; }
+  .app-sidebar.is-collapsed .sidebar-user-menu-icon { display: none; }
   .app-sidebar.is-collapsed .sidebar-toggle { justify-content: center; padding-left: 0; padding-right: 0; }
   .sidebar-overlay { display: none; position: fixed; inset: 0; background-color: rgba(2, 6, 23, 0.6); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); z-index: 899; }
   .sidebar-burger { display: none; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0; cursor: pointer; transition: all 0.2s ease; }
@@ -517,6 +524,9 @@ function App() {
   const [showNotificationPopup, setShowNotificationPopup] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [sidebarMobileOpen, setSidebarMobileOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [userMenuPos, setUserMenuPos] = useState({ left: 14, bottom: 200 });
+  const userMenuTriggerRef = useRef(null);
 
 // Forzar pestaña autorizada para GUEST y evitar acceso residual
 useEffect(() => {
@@ -651,7 +661,7 @@ useEffect(() => {
       if (!user) return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)) return;
       if (document.querySelector(".glass-select-menu")) return;
-      if (previewDoc || showWorkerModal || showDocModal || showEditDocModal || confirm.isOpen || showGuestModeModal || showResetPasswordModal || showNotificationPopup) return;
+      if (previewDoc || showWorkerModal || showDocModal || showEditDocModal || confirm.isOpen || showGuestModeModal || showResetPasswordModal || showNotificationPopup || userMenuOpen) return;
       if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
         const sections = getVisibleSections(user);
@@ -672,7 +682,32 @@ useEffect(() => {
     };
     window.addEventListener("keydown", handleSidebarKeys);
     return () => window.removeEventListener("keydown", handleSidebarKeys);
-  }, [user, activeTab, previewDoc, showWorkerModal, showDocModal, showEditDocModal, confirm.isOpen, showGuestModeModal, showResetPasswordModal, showNotificationPopup]);
+  }, [user, activeTab, previewDoc, showWorkerModal, showDocModal, showEditDocModal, confirm.isOpen, showGuestModeModal, showResetPasswordModal, showNotificationPopup, userMenuOpen]);
+
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const handleOutside = (event) => {
+      const trigger = userMenuTriggerRef.current;
+      const menu = document.querySelector(".user-menu-popover");
+      if (trigger && trigger.contains(event.target)) return;
+      if (menu && menu.contains(event.target)) return;
+      setUserMenuOpen(false);
+    };
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setUserMenuOpen(false);
+    };
+    const handleReflow = () => positionUserMenu();
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    window.addEventListener("resize", handleReflow);
+    window.addEventListener("scroll", handleReflow, true);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("resize", handleReflow);
+      window.removeEventListener("scroll", handleReflow, true);
+    };
+  }, [userMenuOpen]);
 
   // EFECTO CORE DE CARGA DE DATOS
   useEffect(() => {
@@ -733,6 +768,7 @@ useEffect(() => {
     delete axios.defaults.headers.common["Authorization"]; // <-- Limpieza de cabecera global (fix 401)
     setUser(null); setWorkers([]); setRecordsLoaded(false); setChatHistory([]); setEmail(""); setPassword("");
     setShowNotificationPopup(false);
+    setUserMenuOpen(false);
     handleCancelEdit(); handleCloseDocs();
   };
 
@@ -742,6 +778,20 @@ useEffect(() => {
       showToast("Sesión cerrada", "info");
     });
   };
+
+  const positionUserMenu = () => {
+    const el = userMenuTriggerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    setUserMenuPos({ left: rect.left, bottom: window.innerHeight - rect.top + 8 });
+  };
+
+  const openUserMenu = () => {
+    positionUserMenu();
+    setUserMenuOpen(true);
+  };
+
+  const closeUserMenu = () => setUserMenuOpen(false);
 
   // GESTIÓN DE USUARIOS
   const fetchSystemUsers = async () => {
@@ -2060,24 +2110,17 @@ useEffect(() => {
                 ))}
               </nav>
               <div className="sidebar-foot">
-                <div className="sidebar-user">
-                  <div className="sidebar-user-top">
-                    <span className="sidebar-avatar">{(user.username || "?").charAt(0).toUpperCase()}</span>
-                    <span className="sidebar-user-meta">
-                      <span className="sidebar-user-name">{user.username}</span>
-                      <span className="sidebar-user-role">{user?.role}</span>
-                    </span>
-                  </div>
-                  <div className="sidebar-user-actions">
-                    {(user?.role === "ADMIN" && pendingResetRequests.length > 0) && (
-                      <button type="button" onClick={() => setShowNotificationPopup(prev => !prev)} className="sidebar-user-btn" title="Notificaciones pendientes">
-                        <Bell size={15} />
-                        <span className="sidebar-bell-badge">{pendingResetRequests.length}</span>
-                      </button>
-                    )}
-                    <button type="button" onClick={handleLogoutRequest} className="sidebar-user-btn btn-logout-circle" title="Cerrar Sesión"><Power size={15} /></button>
-                  </div>
-                </div>
+                <button type="button" ref={userMenuTriggerRef}
+                  onClick={() => { if (userMenuOpen) { closeUserMenu(); } else { openUserMenu(); } }}
+                  className={`sidebar-user ${userMenuOpen ? "is-open" : ""}`}
+                  title={`${user.username} — menú de usuario`} aria-haspopup="menu" aria-expanded={userMenuOpen}>
+                  <span className="sidebar-avatar">{(user.username || "?").charAt(0).toUpperCase()}</span>
+                  <span className="sidebar-user-meta">
+                    <span className="sidebar-user-name">{user.username}</span>
+                    <span className="sidebar-user-role">{user?.role}</span>
+                  </span>
+                  <span className="sidebar-user-menu-icon"><MoreHorizontal size={16} /></span>
+                </button>
                 <button type="button" onClick={() => setSidebarExpanded(prev => !prev)} className="sidebar-toggle"
                   title={sidebarExpanded ? "Contraer menú" : "Expandir menú"}>
                   {sidebarExpanded ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
@@ -2086,11 +2129,32 @@ useEffect(() => {
               </div>
             </aside>
 
+            {userMenuOpen && (
+              <div className="user-menu-popover" role="menu" style={{ position: "fixed", left: userMenuPos.left, bottom: userMenuPos.bottom, zIndex: 9600 }}>
+                <div className="user-menu-head">
+                  <span className="user-menu-name">{user.username}</span>
+                  <span className="user-menu-role">{user?.role === "ADMIN" ? "Administrador" : user?.role === "GUEST" ? "Guest" : user?.role}</span>
+                </div>
+                <div className="user-menu-sep" />
+                {(user?.role === "ADMIN" && pendingResetRequests.length > 0) && (
+                  <button type="button" role="menuitem" className="user-menu-item" onClick={() => { positionUserMenu(); closeUserMenu(); setShowNotificationPopup(true); }}>
+                    <Bell size={15} />
+                    <span>Notificaciones</span>
+                    <span className="user-menu-badge">{pendingResetRequests.length}</span>
+                  </button>
+                )}
+                <button type="button" role="menuitem" className="user-menu-item user-menu-item-logout" onClick={() => { closeUserMenu(); handleLogoutRequest(); }}>
+                  <LogOut size={15} />
+                  <span>Cerrar sesión</span>
+                </button>
+              </div>
+            )}
+
             {showNotificationPopup && user?.role === "ADMIN" && pendingResetRequests.length > 0 && (
               <>
                 <div onClick={() => setShowNotificationPopup(false)} style={{position: "fixed", top: 0, left: 0, right: 0, bottom: 0, zIndex: 9590}} />
                 <div className="notification-popup" style={{
-                  position: "fixed", left: "14px", bottom: "174px", zIndex: 9600,
+                  position: "fixed", left: userMenuPos.left, bottom: userMenuPos.bottom, zIndex: 9600,
                   backgroundColor: "rgba(15,23,42,0.95)",
                   border: "1px solid rgba(255,255,255,0.12)", borderRadius: "8px", padding: "12px 16px",
                   width: "260px", boxShadow: "0 8px 24px rgba(0,0,0,0.5)", color: "#e2e8f0"
@@ -2177,13 +2241,14 @@ useEffect(() => {
                 textTransform: "uppercase", cursor: "pointer"
               }} className="btn-interactive btn-electric-blue" disabled={loading}>{loading ? "Autenticando..." : "Ingresar"}</button>
 
-              <div style={{display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "4px", fontSize: "12px", textAlign: "left"}}>
+              <div style={{display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "4px", fontSize: "12px", textAlign: "center", marginTop: "16px"}}>
                 <span style={{color: "#94a3b8"}}>¿Olvido su contraseña?</span>
                 <button type="button" onClick={() => { setResetUsername(""); setShowResetPasswordModal(true); }} className="btn-interactive" style={{
                   backgroundColor: "transparent", border: "none", color: "#0d9488", cursor: "pointer", fontSize: "12px", fontWeight: "600", padding: "0", textDecoration: "underline"
                 }}>Solicitar acceso</button>
               </div>
             </form>
+              <span className="login-copyright" style={{position: "absolute", bottom: "20px", left: "30px", textAlign: "left", color: "#64748b", fontSize: "12px", zIndex: 20}}>@ 2026 Desarrollado por José Ochoa | All Rights Reserved</span>
             </div>
 
             <div className="login-split-right" style={{
@@ -2269,7 +2334,6 @@ useEffect(() => {
                 </div>
               </div>
             )}
-            <span style={{position: "absolute", bottom: "20px", left: 0, right: 0, textAlign: "center", color: "#64748b", fontSize: "12px", zIndex: 20}}>@ 2026 Desarrollado por José Ochoa | All Rights Reserved</span>
           </div>
         ) : (
           // === DASHBOARD ===

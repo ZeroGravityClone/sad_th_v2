@@ -69,13 +69,12 @@
   }
   
   .app-sidebar.is-collapsed .sidebar-user {
-    align-items: stretch !important;
+    justify-content: flex-start !important;
     padding: 8px !important;
   }
   
-  .app-sidebar.is-collapsed .sidebar-user-actions {
-    flex-direction: row !important;
-    gap: 8px !important;
+  .app-sidebar.is-collapsed .sidebar-user-menu-icon {
+    display: flex !important;
   }
   
   .app-sidebar.is-collapsed .sidebar-brand-text,
@@ -274,6 +273,10 @@
     justify-content: flex-start !important;
   }
   
+  .login-copyright {
+    left: 16px !important;
+  }
+  
   .login-hero {
     padding: 0 !important;
   }
@@ -433,14 +436,8 @@
     margin-bottom: 12px !important;
   }
   
-  .btn-logout-circle {
-    width: 30px !important;
-    height: 30px !important;
-  }
-  
-  .btn-logout-circle svg {
-    width: 16px !important;
-    height: 16px !important;
+  .user-menu-popover {
+    max-width: calc(100vw - 20px) !important;
   }
   
   /* --- Sidebar drawer ultra compacto --- */
@@ -583,7 +580,8 @@
 .btn-teal,
 .btn-electric-blue,
 .sidebar-item,
-.btn-logout-circle {
+.sidebar-user,
+.user-menu-item {
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
