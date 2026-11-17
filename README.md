@@ -258,6 +258,18 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
 ### 9.1 Iniciar sesión
 
+La pantalla de acceso usa un **layout split screen** (al estilo de ZeroTier):
+
+- **Lado izquierdo (50 % del ancho):** la tarjeta de acceso con toda su funcionalidad intacta (usuario, clave con visor, "¿Olvido su contraseña?", "Solicitar acceso" y modal de restablecimiento), sobre un fondo degradado oscuro con resplandor teal sutil.
+- **Lado derecho (50 % del ancho):** panel visual con la imagen `bg-medical.jpg` (capa de oscurecimiento para legibilidad), el **logo circular blanco** del *Hospital General del Sur Dr. Pedro Iturbe* (`/Logo.png`) con borde blanco y **resplandor azul** `0 0 40px rgba(0,229,255,0.3)`, y el bloque de texto del proyecto con tipografía moderna y *glow* suave:
+  - **Título:** `SAD-TH` (blanco, grande y en negrita),
+  - **Subtítulo:** `Sistema de Gestión Documental` (celeste `#67e8f9`),
+  - **Descripción:** *"Sistema centralizado de expedientes laborales con auditoría automatizada y preservación de archivos fisicos."*
+- **Logo proporcional:** su tamaño se escala con el ancho de la pantalla mediante `clamp(130px, 14vw, 210px)` (crece en pantallas grandes y se reduce en pequeñas), con *hover* que lo agranda ligeramente y intensifica el resplandor.
+- En pantallas **≤768 px** los paneles se apilan: panel visual arriba (logo y texto compactos) y tarjeta de acceso debajo, con scroll vertical.
+
+Pasos de autenticación:
+
 1. Abre la aplicación y introduce usuario y contraseña.
 2. El backend devuelve un token **JWT de 24 horas** que se guarda en `localStorage` y se envía en la cabecera `Authorization: Bearer …` de cada petición.
 3. Si es la primera vez que se instala el sistema, inicializa la cuenta administradora:

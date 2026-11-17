@@ -257,7 +257,34 @@
   /* --- Login --- */
   .login-wrapper {
     max-width: 100% !important;
-    padding: 0 10px !important;
+    padding: 0 !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    overflow-y: auto !important;
+  }
+  
+  .login-split-left,
+  .login-split-right {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    min-height: auto !important;
+  }
+  
+  .login-split-right {
+    order: -1;
+    padding: 66px 18px 28px !important;
+    border-left: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+  
+  .login-split-left {
+    padding: 28px 16px 72px !important;
+    overflow: visible !important;
+    justify-content: flex-start !important;
+  }
+  
+  .login-hero {
+    padding: 0 !important;
   }
   
   .login-card {
