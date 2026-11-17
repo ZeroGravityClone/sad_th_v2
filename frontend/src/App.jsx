@@ -210,9 +210,9 @@ const globalCss = `
   .login-split-right { position: relative; width: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; box-sizing: border-box; border-left: 1px solid rgba(255, 255, 255, 0.08); }
   .login-split-right::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 0.42) 55%, rgba(2, 6, 23, 0.78)); }
   .login-hero { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 28rem; padding: 24px; box-sizing: border-box; }
-  .login-hero-logo { width: clamp(130px, 14vw, 210px); height: clamp(130px, 14vw, 210px); object-fit: cover; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.92); background-color: #ffffff; box-shadow: 0 0 40px rgba(0, 229, 255, 0.3), 0 18px 40px rgba(0, 0, 0, 0.45); transition: transform 0.3s ease, box-shadow 0.3s ease; }
-  .login-hero-logo:hover { transform: scale(1.05); box-shadow: 0 0 60px rgba(0, 229, 255, 0.5), 0 18px 40px rgba(0, 0, 0, 0.45); }
-  .login-hero-title { margin: 24px 0 0; font-size: clamp(38px, 4.5vw, 62px); font-weight: 900; color: #ffffff; letter-spacing: 2px; line-height: 1.05; text-shadow: 0 0 24px rgba(0, 229, 255, 0.35); }
+  .login-hero-logo { width: 7rem; height: 7rem; object-fit: contain; filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.5)); margin-bottom: 1.5rem; transition: transform 0.2s ease; }
+  .login-hero-logo:hover { transform: scale(1.05); }
+  .login-hero-title { margin: 0; font-size: clamp(38px, 4.5vw, 62px); font-weight: 900; color: #ffffff; letter-spacing: 2px; line-height: 1.05; text-shadow: 0 0 24px rgba(0, 229, 255, 0.35); }
   .login-hero-subtitle { margin: 10px 0 0; font-size: clamp(16px, 1.7vw, 22px); font-weight: 600; color: #67e8f9; letter-spacing: 0.6px; }
   .login-hero-desc { margin: 14px 0 0; font-size: clamp(13px, 1.1vw, 15px); color: #cbd5e1; line-height: 1.65; max-width: 26rem; }
 
@@ -2051,12 +2051,8 @@ useEffect(() => {
             <span style={{position: "absolute", top: "20px", right: "25px", color: "#94a3b8", fontSize: "13px", zIndex: 20}}>{formattedLoginDateTime}</span>
 
             <div className="login-split-left">
-            <form onSubmit={handleLogin} className="login-card" style={{
-              maxWidth: "420px", width: "90%", padding: "35px 30px", borderRadius: "16px",
-              backgroundColor: "rgba(15, 23, 42, 0.65)",
-              backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.7)",
+            <form onSubmit={handleLogin} style={{
+              width: "100%", maxWidth: "28rem", margin: "0 auto",
               display: "flex", flexDirection: "column", gap: "20px"
             }}>
               <div>
@@ -2120,7 +2116,7 @@ useEffect(() => {
               backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat"
             }}>
               <div className="login-hero">
-                <img src="/Logo.png" alt="Hospital General del Sur Dr. Pedro Iturbe" className="login-hero-logo" />
+                <img src="/Logo.png" alt="Hospital General del Sur" className="login-hero-logo" />
                 <h1 className="login-hero-title">SAD-TH</h1>
                 <p className="login-hero-subtitle">Sistema de Gestión Documental</p>
                 <p className="login-hero-desc">Sistema centralizado de expedientes laborales con auditoría automatizada y preservación de archivos fisicos.</p>

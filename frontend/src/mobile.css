@@ -287,11 +287,6 @@
     padding: 0 !important;
   }
   
-  .login-card {
-    padding: 24px 18px !important;
-    border-radius: 12px !important;
-  }
-  
   .login-title {
     font-size: 22px !important;
   }
@@ -401,10 +396,6 @@
   }
   
   /* --- Login --- */
-  .login-card {
-    padding: 20px 14px !important;
-  }
-  
   .login-title {
     font-size: 20px !important;
   }
@@ -546,11 +537,6 @@
   }
   
   /* --- Login --- */
-  .login-card {
-    padding: 16px 12px !important;
-    border-radius: 10px !important;
-  }
-  
   .login-title {
     font-size: 18px !important;
   }

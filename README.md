@@ -260,12 +260,12 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
 La pantalla de acceso usa un **layout split screen** (al estilo de ZeroTier):
 
-- **Lado izquierdo (50 % del ancho):** la tarjeta de acceso con toda su funcionalidad intacta (usuario, clave con visor, "¿Olvido su contraseña?", "Solicitar acceso" y modal de restablecimiento), sobre un fondo degradado oscuro con resplandor teal sutil.
-- **Lado derecho (50 % del ancho):** panel visual con la imagen `bg-medical.jpg` (capa de oscurecimiento para legibilidad), el **logo circular blanco** del *Hospital General del Sur Dr. Pedro Iturbe* (`/Logo.png`) con borde blanco y **resplandor azul** `0 0 40px rgba(0,229,255,0.3)`, y el bloque de texto del proyecto con tipografía moderna y *glow* suave:
+- **Lado izquierdo (50 % del ancho):** el formulario de acceso **plano y sin caja** —sin tarjeta, bordes, fondo ni sombra— integrado directamente sobre el degradado oscuro de la columna, con toda su funcionalidad intacta (usuario, clave con visor, "¿Olvido su contraseña?", "Solicitar acceso" y modal de restablecimiento). Los campos se mantienen en un contenedor cómodo de ancho máximo centrado (`width: 100%; max-width: 28rem; margin: 0 auto`, equivalente a `max-w-md mx-auto`).
+- **Lado derecho (50 % del ancho):** panel visual con la imagen `bg-medical.jpg` (capa de oscurecimiento para legibilidad), el **logo oficial** del *Hospital General del Sur* (`/Logo.png`) renderizado tal cual con `<img>` — `object-contain`, **sin fondo blanco, borde ni recorte circular** — con **resplandor cian** `drop-shadow(0 0 25px rgba(56, 189, 248, 0.5))`, y el bloque de texto del proyecto con tipografía moderna y *glow* suave:
   - **Título:** `SAD-TH` (blanco, grande y en negrita),
   - **Subtítulo:** `Sistema de Gestión Documental` (celeste `#67e8f9`),
   - **Descripción:** *"Sistema centralizado de expedientes laborales con auditoría automatizada y preservación de archivos fisicos."*
-- **Logo proporcional:** su tamaño se escala con el ancho de la pantalla mediante `clamp(130px, 14vw, 210px)` (crece en pantallas grandes y se reduce en pequeñas), con *hover* que lo agranda ligeramente y intensifica el resplandor.
+- **Logo:** tamaño de `112×112 px` (`w-28 h-28`) con `object-contain` para preservar la proporción de la imagen original y sin ningún fondo sólido; en *hover* escala a 1.05× con transición suave.
 - En pantallas **≤768 px** los paneles se apilan: panel visual arriba (logo y texto compactos) y tarjeta de acceso debajo, con scroll vertical.
 
 Pasos de autenticación:
@@ -477,7 +477,7 @@ La interfaz se adapta automáticamente a pantallas pequeñas mediante un sistema
 
 **Detalles técnicos:**
 - Todas las reglas mobile usan `!important` para superar los estilos inline de React **solo** dentro de los media queries.
-- Se agregaron clases semánticas (`app-container`, `header`, `app-sidebar`, `vault-card`, `split-layout`, `login-card`, `modal-content`, `admin-card`, etc.) a los componentes principales para permitir el targeting CSS.
+- Se agregaron clases semánticas (`app-container`, `header`, `app-sidebar`, `vault-card`, `split-layout`, `login-split-left`, `login-hero`, `modal-content`, `admin-card`, etc.) a los componentes principales para permitir el targeting CSS.
 - Utilidades reutilizables: `.hide-on-desktop`, `.show-on-mobile`, `.touch-target` (44×44px mínimo para táctil).
 - El drawer del sidebar se controla con la clase `is-open` y el overlay `.sidebar-overlay.is-visible`.
 - Previene zoom automático en inputs iOS (`font-size: 16px`).
