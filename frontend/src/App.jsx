@@ -187,7 +187,12 @@ const globalCss = `
   .sidebar-item-icon { display: flex; flex-shrink: 0; }
   .sidebar-item-label { overflow: hidden; text-overflow: ellipsis; }
   .sidebar-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
-  .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07); min-width: 0; }
+  .sidebar-user { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07); min-width: 0; }
+  .sidebar-user-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .sidebar-user-actions { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .sidebar-user-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); color: #94a3b8; cursor: pointer; transition: all 0.2s ease; }
+  .sidebar-user-btn:hover { background-color: rgba(255, 255, 255, 0.14); color: #ffffff; border-color: rgba(255, 255, 255, 0.25); }
+  .sidebar-bell-badge { position: absolute; top: -5px; right: -5px; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background-color: #ef4444; color: #ffffff; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(15, 23, 42, 0.9); box-shadow: 0 0 4px rgba(239, 68, 68, 0.5); }
   .sidebar-avatar { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background-color: rgba(13, 148, 136, 0.25); border: 1px solid rgba(13, 148, 136, 0.55); color: #5eead4; font-size: 13px; font-weight: 700; }
   .sidebar-user-meta { display: flex; flex-direction: column; min-width: 0; text-align: left; }
   .sidebar-user-name { font-size: 12.5px; font-weight: 700; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -200,7 +205,8 @@ const globalCss = `
   .app-sidebar.is-collapsed .sidebar-user-meta,
   .app-sidebar.is-collapsed .sidebar-toggle-text { display: none; }
   .app-sidebar.is-collapsed .sidebar-item { justify-content: center; padding-left: 0; padding-right: 0; }
-  .app-sidebar.is-collapsed .sidebar-user { justify-content: center; padding-left: 0; padding-right: 0; }
+  .app-sidebar.is-collapsed .sidebar-user { align-items: center; padding-left: 0; padding-right: 0; }
+  .app-sidebar.is-collapsed .sidebar-user-actions { flex-direction: column; gap: 6px; }
   .app-sidebar.is-collapsed .sidebar-toggle { justify-content: center; padding-left: 0; padding-right: 0; }
   .sidebar-overlay { display: none; position: fixed; inset: 0; background-color: rgba(2, 6, 23, 0.6); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); z-index: 899; }
   .sidebar-burger { display: none; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0; cursor: pointer; transition: all 0.2s ease; }
@@ -210,14 +216,13 @@ const globalCss = `
   .login-split-right { position: relative; width: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; box-sizing: border-box; border-left: 1px solid rgba(255, 255, 255, 0.08); }
   .login-split-right::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 0.42) 55%, rgba(2, 6, 23, 0.78)); }
   .login-hero { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 28rem; padding: 24px; box-sizing: border-box; }
-  .login-hero-logo { width: 7rem; height: 7rem; object-fit: contain; filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.5)); margin-bottom: 1.5rem; transition: transform 0.2s ease; }
+  .login-hero-logo { width: 8rem; height: 8rem; border-radius: 50%; object-fit: cover; border: 2px solid rgba(34, 213, 253, 0.2); box-shadow: 0 0 35px rgba(56, 189, 248, 0.4); margin-bottom: 1.5rem; transition: transform 0.2s ease; }
   .login-hero-logo:hover { transform: scale(1.05); }
   .login-hero-title { margin: 0; font-size: clamp(38px, 4.5vw, 62px); font-weight: 900; color: #ffffff; letter-spacing: 2px; line-height: 1.05; text-shadow: 0 0 24px rgba(0, 229, 255, 0.35); }
   .login-hero-subtitle { margin: 10px 0 0; font-size: clamp(16px, 1.7vw, 22px); font-weight: 600; color: #67e8f9; letter-spacing: 0.6px; }
   .login-hero-desc { margin: 14px 0 0; font-size: clamp(13px, 1.1vw, 15px); color: #cbd5e1; line-height: 1.65; max-width: 26rem; }
 
-  .header .brand { display: none; }
-  .header .user-info { margin-left: auto; }
+  .header { display: none; }
 
   .form-compact { gap: 9px !important; }
   .form-compact input,
@@ -483,6 +488,19 @@ const ALL_TABS_OPTIONS = [
 ];
 const ALL_WORK_STATUS_OPTIONS = ["ACTIVO", "EGRESADO", "SEGURO SOCIAL", "JUBILADO", "VACACIONES", "FALLECIDO"];
 
+const getVisibleSections = (user) => {
+  const sections = [
+    { id: "archive", icon: <FolderArchive size={18} />, label: "Digitalización" },
+    { id: "pdf_scans", icon: <FileText size={18} />, label: "Visor de Documentos" },
+    { id: "stats", icon: <ChartColumn size={18} />, label: "Estadísticas" },
+    ...(user?.role === "ADMIN" ? [{ id: "settings", icon: <Settings size={18} />, label: "Configuración" }] : [])
+  ];
+  if (user?.role === "GUEST" && Array.isArray(user?.permissions?.tabs)) {
+    return sections.filter((tab) => user.permissions.tabs.includes(tab.id));
+  }
+  return sections;
+};
+
 function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -497,7 +515,7 @@ function App() {
   const [resetUsername, setResetUsername] = useState("");
   const [pendingResetRequests, setPendingResetRequests] = useState([]);
   const [showNotificationPopup, setShowNotificationPopup] = useState(false);
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [sidebarMobileOpen, setSidebarMobileOpen] = useState(false);
 
 // Forzar pestaña autorizada para GUEST y evitar acceso residual
@@ -628,6 +646,34 @@ useEffect(() => {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    const handleSidebarKeys = (event) => {
+      if (!user) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)) return;
+      if (document.querySelector(".glass-select-menu")) return;
+      if (previewDoc || showWorkerModal || showDocModal || showEditDocModal || confirm.isOpen || showGuestModeModal || showResetPasswordModal || showNotificationPopup) return;
+      if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+        event.preventDefault();
+        const sections = getVisibleSections(user);
+        if (sections.length === 0) return;
+        const currentIndex = sections.findIndex((section) => section.id === activeTab);
+        const nextIndex = event.key === "ArrowDown"
+          ? (currentIndex + 1) % sections.length
+          : (currentIndex - 1 + sections.length) % sections.length;
+        setActiveTab(sections[nextIndex].id);
+        setSidebarMobileOpen(false);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setSidebarExpanded(false);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setSidebarExpanded(true);
+      }
+    };
+    window.addEventListener("keydown", handleSidebarKeys);
+    return () => window.removeEventListener("keydown", handleSidebarKeys);
+  }, [user, activeTab, previewDoc, showWorkerModal, showDocModal, showEditDocModal, confirm.isOpen, showGuestModeModal, showResetPasswordModal, showNotificationPopup]);
+
   // EFECTO CORE DE CARGA DE DATOS
   useEffect(() => {
     if (user) {
@@ -686,6 +732,7 @@ useEffect(() => {
     localStorage.removeItem("token");
     delete axios.defaults.headers.common["Authorization"]; // <-- Limpieza de cabecera global (fix 401)
     setUser(null); setWorkers([]); setRecordsLoaded(false); setChatHistory([]); setEmail(""); setPassword("");
+    setShowNotificationPopup(false);
     handleCancelEdit(); handleCloseDocs();
   };
 
@@ -2004,17 +2051,7 @@ useEffect(() => {
                 <span className="sidebar-brand-text">Archivo Digital</span>
               </div>
               <nav className="sidebar-nav">
-                {[
-                  { id: "archive", icon: <FolderArchive size={18} />, label: "Digitalización" },
-                  { id: "pdf_scans", icon: <FileText size={18} />, label: "Visor de Documentos" },
-                  { id: "stats", icon: <ChartColumn size={18} />, label: "Estadísticas" },
-                  ...(user?.role === "ADMIN" ? [{ id: "settings", icon: <Settings size={18} />, label: "Configuración" }] : [])
-                ].filter((tab) => {
-                  if (user?.role === "GUEST" && Array.isArray(user?.permissions?.tabs)) {
-                    return user.permissions.tabs.includes(tab.id);
-                  }
-                  return true;
-                }).map((tab) => (
+                {getVisibleSections(user).map((tab) => (
                   <button key={tab.id} type="button" onClick={() => { setActiveTab(tab.id); setSidebarMobileOpen(false); }}
                     className={`sidebar-item ${activeTab === tab.id ? "active" : ""}`} title={tab.label}>
                     <span className="sidebar-item-icon">{tab.icon}</span>
@@ -2024,11 +2061,22 @@ useEffect(() => {
               </nav>
               <div className="sidebar-foot">
                 <div className="sidebar-user">
-                  <span className="sidebar-avatar">{(user.username || "?").charAt(0).toUpperCase()}</span>
-                  <span className="sidebar-user-meta">
-                    <span className="sidebar-user-name">{user.username}</span>
-                    <span className="sidebar-user-role">{user?.role}</span>
-                  </span>
+                  <div className="sidebar-user-top">
+                    <span className="sidebar-avatar">{(user.username || "?").charAt(0).toUpperCase()}</span>
+                    <span className="sidebar-user-meta">
+                      <span className="sidebar-user-name">{user.username}</span>
+                      <span className="sidebar-user-role">{user?.role}</span>
+                    </span>
+                  </div>
+                  <div className="sidebar-user-actions">
+                    {(user?.role === "ADMIN" && pendingResetRequests.length > 0) && (
+                      <button type="button" onClick={() => setShowNotificationPopup(prev => !prev)} className="sidebar-user-btn" title="Notificaciones pendientes">
+                        <Bell size={15} />
+                        <span className="sidebar-bell-badge">{pendingResetRequests.length}</span>
+                      </button>
+                    )}
+                    <button type="button" onClick={handleLogoutRequest} className="sidebar-user-btn btn-logout-circle" title="Cerrar Sesión"><Power size={15} /></button>
+                  </div>
                 </div>
                 <button type="button" onClick={() => setSidebarExpanded(prev => !prev)} className="sidebar-toggle"
                   title={sidebarExpanded ? "Contraer menú" : "Expandir menú"}>
@@ -2037,6 +2085,33 @@ useEffect(() => {
                 </button>
               </div>
             </aside>
+
+            {showNotificationPopup && user?.role === "ADMIN" && pendingResetRequests.length > 0 && (
+              <>
+                <div onClick={() => setShowNotificationPopup(false)} style={{position: "fixed", top: 0, left: 0, right: 0, bottom: 0, zIndex: 9590}} />
+                <div className="notification-popup" style={{
+                  position: "fixed", left: "14px", bottom: "174px", zIndex: 9600,
+                  backgroundColor: "rgba(15,23,42,0.95)",
+                  border: "1px solid rgba(255,255,255,0.12)", borderRadius: "8px", padding: "12px 16px",
+                  width: "260px", boxShadow: "0 8px 24px rgba(0,0,0,0.5)", color: "#e2e8f0"
+                }}>
+                  <div style={{fontSize: "11px", fontWeight: "700", color: "#f87171", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "8px"}}>Notificación</div>
+                  {pendingResetRequests.map((req, idx) => (
+                    <div key={idx} style={{fontSize: "13px", color: "#cbd5e1", lineHeight: "1.4", padding: "4px 0", borderBottom: "1px solid rgba(255,255,255,0.06)"}}>
+                      El usuario <strong style={{color: "#38bdf8"}}>{req.username}</strong> solicitó restablecer su contraseña.
+                    </div>
+                  ))}
+                  <button onClick={() => { setPendingResetRequests([]); setShowNotificationPopup(false); }} style={{
+                    marginTop: "2px", marginBottom: "6px", width: "100%", backgroundColor: "#10b981", color: "#fff",
+                    border: "none", borderRadius: "6px", padding: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer"
+                  }}>Marcar como leído</button>
+                  <button onClick={() => setShowNotificationPopup(false)} style={{
+                    marginTop: "6px", width: "100%", backgroundColor: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: "#94a3b8",
+                    borderRadius: "6px", padding: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer"
+                  }}>Cerrar</button>
+                </div>
+              </>
+            )}
           </>
         )}
 
@@ -2102,7 +2177,7 @@ useEffect(() => {
                 textTransform: "uppercase", cursor: "pointer"
               }} className="btn-interactive btn-electric-blue" disabled={loading}>{loading ? "Autenticando..." : "Ingresar"}</button>
 
-              <div style={{display: "flex", flexDirection: "column", alignItems: "center", gap: "4px", fontSize: "12px", textAlign: "center"}}>
+              <div style={{display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "4px", fontSize: "12px", textAlign: "left"}}>
                 <span style={{color: "#94a3b8"}}>¿Olvido su contraseña?</span>
                 <button type="button" onClick={() => { setResetUsername(""); setShowResetPasswordModal(true); }} className="btn-interactive" style={{
                   backgroundColor: "transparent", border: "none", color: "#0d9488", cursor: "pointer", fontSize: "12px", fontWeight: "600", padding: "0", textDecoration: "underline"
@@ -2241,47 +2316,6 @@ useEffect(() => {
             )}
             <header style={styles.header} className="header">
               <button type="button" onClick={() => setSidebarMobileOpen(prev => !prev)} className="sidebar-burger" title="Abrir menú"><Menu size={20} /></button>
-              <div style={styles.brand} className="brand"><FolderArchive size={28} color="#0d9488" /><span style={{fontSize:"18px", fontWeight:"700", color:"#ffffff"}}>Archivo Digital</span></div>
-              <div style={{display:"flex", alignItems:"center", gap:"12px"}} className="user-info">
-  <span style={{fontSize:"13px", fontWeight:"600", color:"#ffffff"}} className="user-name">{user.username}</span>
-  <span style={{fontSize:"9px", padding:"2px 6px", borderRadius:"999px", backgroundColor:"rgba(56, 189, 248, 0.1)", border:"1px solid rgba(56, 189, 248, 0.2)", color:"#38bdf8", marginLeft:"4px"}} className="user-role-badge">{user?.role}</span>
-  <button onClick={handleLogoutRequest} className="btn-interactive btn-logout-circle" style={{width:"36px", height:"36px", borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", backgroundColor:"rgba(255, 255, 255, 0.05)", border:"1px solid rgba(255, 255, 255, 0.1)", color:"#94a3b8", cursor:"pointer", marginLeft:"0"}} title="Cerrar Sesión"><Power size={18} /></button>
-                  {(user?.role === "ADMIN" && pendingResetRequests.length > 0) && (
-                    <div style={{position: "relative", display: "inline-block", marginLeft: "8px", onClick: () => setShowNotificationPopup(false)}}>
-                      <button onClick={e => { e.stopPropagation(); setShowNotificationPopup(prev => !prev); }} className="btn-interactive btn-notification" style={{
-                        backgroundColor: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: "50%",
-                        width: "30px", height: "30px", color: "#f87171", cursor: "pointer",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        transition: "all 0.2s ease"
-                      }} title="Notificaciones pendientes">
-                        <Bell size={14} />
-                        <span style={{position: "absolute", top: "-4px", right: "-4px", backgroundColor: "#ef4444", color: "#fff", fontSize: "9px", fontWeight: "700", borderRadius: "50%", width: "14px", height: "14px", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid rgba(255,255,255,0.2)", boxShadow: "0 0 4px rgba(239,68,68,0.5)"}}>{pendingResetRequests.length}</span>
-                      </button>
-                      {showNotificationPopup && (
-                        <div className="notification-popup" style={{
-                          position: "absolute", right: 0, top: "38px", backgroundColor: "rgba(15,23,42,0.95)",
-                          border: "1px solid rgba(255,255,255,0.12)", borderRadius: "8px", padding: "12px 16px",
-                          width: "260px", zIndex: 50, boxShadow: "0 8px 24px rgba(0,0,0,0.5)", color: "#e2e8f0"
-                        }} onClick={e => { e.stopPropagation(); }}>
-                          <div style={{fontSize: "11px", fontWeight: "700", color: "#f87171", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "8px"}}>Notificación</div>
-                          {pendingResetRequests.map((req, idx) => (
-                            <div key={idx} style={{fontSize: "13px", color: "#cbd5e1", lineHeight: "1.4", padding: "4px 0", borderBottom: "1px solid rgba(255,255,255,0.06)"}} onClick={e => { e.stopPropagation(); }}>
-                              El usuario <strong style={{color: "#38bdf8"}}>{req.username}</strong> solicitó restablecer su contraseña.
-                            </div>
-                          ))}
-                          <button onClick={() => { setPendingResetRequests([]); setShowNotificationPopup(false); }} style={{
-                            marginTop: "2px", marginBottom: "6px", width: "100%", backgroundColor: "#10b981", color: "#fff",
-                            border: "none", borderRadius: "6px", padding: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer"
-                          }}>Marcar como leído</button>
-                          <button onClick={() => setShowNotificationPopup(false)} style={{
-                            marginTop: "6px", width: "100%", backgroundColor: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: "#94a3b8",
-                            borderRadius: "6px", padding: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer"
-                          }}>Cerrar</button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-</div>
             </header>
 
             {activeTab === "archive" && (
@@ -2828,7 +2862,6 @@ const styles = {
   
   dashboardContainer: { width: "100%", maxWidth: "100%", minWidth: 0, flex: "1 1 auto", minHeight: "100vh", backgroundColor: "rgba(15, 23, 42, 0.8)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "none", borderRadius: 0, padding: "22px 26px", boxSizing: "border-box", boxShadow: "none", position: "relative" },
   header: { display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255, 255, 255, 0.1)", paddingBottom: "20px", marginBottom: "20px" },
-  brand: { display: "flex", alignItems: "center", gap: "10px" },
   brandText: { fontSize: "18px", fontWeight: "800", color: "var(--text-main)" },
   userInfo: { display: "flex", alignItems: "center", gap: "12px" },
   avatar: { backgroundColor: "var(--bg-app)", padding: "8px", borderRadius: "50%" },

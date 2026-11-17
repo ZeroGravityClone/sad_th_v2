@@ -131,7 +131,7 @@ La interfaz se organiza en un **menú lateral (sidebar)** interactivo con despli
 | **Configuración** | `settings` | Centro de Administración: respaldo SQL/JSON, healthcheck D1/B2 y directorio de usuarios con permisos en línea | Solo ADMIN |
 | Asistente IA | `ai` | Chat de consulta normativa (la sección está oculta; su lógica permanece intacta) | Oculta |
 
-**Menú lateral:** el sidebar contiene la marca **Archivo Digital**, el listado de secciones (con icono y etiqueta, resaltando la activa con un degradado azul institucional), una tarjeta de usuario con avatar inicial y rol, y un botón **Contraer/Expandir menú** que alterna entre la vista expandida (250 px, icono + texto) y la colapsada (76 px, solo iconos). En pantallas ≤768 px el sidebar se convierte en un **cajón deslizante** desde la izquierda que se abre con el botón ☰ del header y se cierra tocando el fondo o una sección. El header conserva el nombre de usuario, el badge de rol, la campana de notificaciones y el botón circular de cerrar sesión; la marca solo se muestra en el header cuando el sidebar está oculto (móvil).
+**Menú lateral:** el sidebar contiene la marca **Archivo Digital** (presente una sola vez en la aplicación: se eliminó la repetición del header), el listado de secciones (con icono y etiqueta, resaltando la activa con un degradado azul institucional), una tarjeta de usuario con avatar inicial, nombre y rol que aloja los botones de **notificaciones** (campana con contador de peticiones de restablecimiento, solo ADMIN con pendientes) y de **cerrar sesión** (⏻), y un botón **Contraer/Expandir menú** que alterna entre la vista expandida (250 px, icono + texto) y la colapsada (76 px, solo iconos). **Viene colapsado por defecto** y responde a las **teclas de flecha**: ↑/↓ cambian de sección cíclicamente, ← contrae y → expande el menú (inactivo mientras haya modales, visor abierto o campos de texto en foco). En pantallas ≤768 px el sidebar se convierte en un **cajón deslizante** desde la izquierda que se abre con el botón ☰ del header y se cierra tocando el fondo o una sección. El header queda reducido al botón ☰ (visible solo en móvil y oculto en escritorio), ya que el nombre de usuario, la campana de notificaciones y el botón de cerrar sesión viven ahora en la tarjeta de usuario del sidebar.
 
 **Animaciones de entrada:** las cuatro pestañas visibles (Digitalización, Visor de Documentos, Estadísticas y Configuración) comparten una animación de *fade* + desplazamiento ascendente de 0,5 s que se repite cada vez que se cambia de pestaña, escalonada por bloques: primero la cabecera, barra de herramientas o panel/lista izquierdo y **90 ms después** la tabla, el panel derecho o la rejilla de tarjetas (en Estadísticas el escalonado propio de tarjeta y tablas está descrito en §9.6).
 
@@ -260,12 +260,12 @@ El campo `ESTADO` guarda el estatus laboral y `DOCS` el resultado de la auditor�
 
 La pantalla de acceso usa un **layout split screen** (al estilo de ZeroTier):
 
-- **Lado izquierdo (50 % del ancho):** el formulario de acceso **plano y sin caja** —sin tarjeta, bordes, fondo ni sombra— integrado directamente sobre el degradado oscuro de la columna, con toda su funcionalidad intacta (usuario, clave con visor, "¿Olvido su contraseña?", "Solicitar acceso" y modal de restablecimiento). Los campos se mantienen en un contenedor cómodo de ancho máximo centrado (`width: 100%; max-width: 28rem; margin: 0 auto`, equivalente a `max-w-md mx-auto`).
-- **Lado derecho (50 % del ancho):** panel visual con la imagen `bg-medical.jpg` (capa de oscurecimiento para legibilidad), el **logo oficial** del *Hospital General del Sur* (`/Logo.png`) renderizado tal cual con `<img>` — `object-contain`, **sin fondo blanco, borde ni recorte circular** — con **resplandor cian** `drop-shadow(0 0 25px rgba(56, 189, 248, 0.5))`, y el bloque de texto del proyecto con tipografía moderna y *glow* suave:
+- **Lado izquierdo (50 % del ancho):** el formulario de acceso **plano y sin caja** —sin tarjeta, bordes, fondo ni sombra— integrado directamente sobre el degradado oscuro de la columna, con toda su funcionalidad intacta (usuario, clave con visor, "¿Olvido su contraseña?", "Solicitar acceso" y modal de restablecimiento). Los campos se mantienen en un contenedor cómodo de ancho máximo centrado (`width: 100%; max-width: 28rem; margin: 0 auto`, equivalente a `max-w-md mx-auto`), y los enlaces inferiores **"¿Olvido su contraseña?" y "Solicitar acceso" están alineados a la izquierda** (`text-left` / `items-start`), al mismo nivel que el botón y los inputs.
+- **Lado derecho (50 % del ancho):** panel visual con la imagen `bg-medical.jpg` (capa de oscurecimiento para legibilidad), el **logo oficial** del *Hospital General del Sur* (`/Logo.png`) renderizado con `<img>` y **recortado en círculo perfecto** (`border-radius: 50%` + `object-fit: cover`, que elimina las esquinas cuadradas y el fondo falso de la imagen), con borde cian sutil `2px solid rgba(34, 213, 253, 0.2)` y **resplandor** `box-shadow: 0 0 35px rgba(56, 189, 248, 0.4)`, y el bloque de texto del proyecto con tipografía moderna y *glow* suave:
   - **Título:** `SAD-TH` (blanco, grande y en negrita),
   - **Subtítulo:** `Sistema de Gestión Documental` (celeste `#67e8f9`),
   - **Descripción:** *"Sistema centralizado de expedientes laborales con auditoría automatizada y preservación de archivos fisicos."*
-- **Logo:** tamaño de `112×112 px` (`w-28 h-28`) con `object-contain` para preservar la proporción de la imagen original y sin ningún fondo sólido; en *hover* escala a 1.05× con transición suave.
+- **Logo:** tamaño de `128×128 px` (`w-32 h-32`) recortado en círculo (`rounded-full`), sin ningún fondo sólido añadido por CSS; en *hover* escala a 1.05× con transición suave.
 - En pantallas **≤768 px** los paneles se apilan: panel visual arriba (logo y texto compactos) y tarjeta de acceso debajo, con scroll vertical.
 
 Pasos de autenticación:
@@ -296,7 +296,7 @@ Pasos de autenticación:
 **Toasts de sesión:**
 
 - **Al iniciar sesión** aparece un toast verde de éxito con el texto **"Sesión iniciada como Administrador"** o **"Sesión iniciada como Guest"**, según el rol devuelto por `/users/me`.
-- **Al cerrar sesión** el botón circular ⏻ ya no cierra directamente: abre un **modal de confirmación** con el título **"Cerrar Sesión"** y el mensaje **"¿Está seguro de cerrar sesión?"**, con los botones **Cancelar** y **Confirmar**. Solo al confirmar se borra el token y se vuelve a la pantalla de inicio, mostrando entonces un toast informativo con el texto **"Sesión cerrada"**.
+- **Al cerrar sesión** el botón ⏻ de la tarjeta de usuario del sidebar ya no cierra directamente: abre un **modal de confirmación** con el título **"Cerrar Sesión"** y el mensaje **"¿Está seguro de cerrar sesión?"**, con los botones **Cancelar** y **Confirmar**. Solo al confirmar se borra el token y se vuelve a la pantalla de inicio, mostrando entonces un toast informativo con el texto **"Sesión cerrada"**.
 - Ambos toasts se apagan automáticamente a los 4 segundos y pueden cerrarse manualmente con la ✕.
 
 ### 9.2 Pestaña *Digitalización*
@@ -471,8 +471,8 @@ La interfaz se adapta automáticamente a pantallas pequeñas mediante un sistema
 
 | Breakpoint | Dispositivo | Comportamiento principal |
 |---|---|---|
-| **≤768px** | Tablets landscape | Sidebar convertido en **cajón deslizante** (260 px) abierto con ☰, header en una sola línea con wrap, split-layout en una columna, tablas admin en tarjetas, modales con scroll vertical, inputs a pantalla completa |
-| **≤480px** | Smartphones landscape | Header compacto, cajón de 240 px, tabla de bóveda oculta (sustituida por vista tarjeta), modales a pantalla completa (100vw/100vh), botones full-width |
+| **≤768px** | Tablets landscape | Sidebar convertido en **cajón deslizante** (260 px) abierto con ☰, header visible solo con el botón ☰ (marca, usuario y acciones viven en el sidebar), split-layout en una columna, tablas admin en tarjetas, modales con scroll vertical, inputs a pantalla completa |
+| **≤480px** | Smartphones landscape | Header ☰ compacto, cajón de 240 px, tabla de bóveda oculta (sustituida por vista tarjeta), modales a pantalla completa (100vw/100vh), botones full-width |
 | **≤360px** | Smartphones portrait | Cajón de 224 px con tipografía y targets reducidos, botones logout/notificación más pequeños, paddings mínimos, search-input compacto |
 
 **Detalles técnicos:**
@@ -489,10 +489,12 @@ La interfaz se adapta automáticamente a pantallas pequeñas mediante un sistema
 
 - **Layout sin contenedores limitados**: se eliminó el ancho máximo de 1126 px de `#root` y el padding externo del contenedor de la app. El panel principal (`dashboard`) ocupa el **100 % del viewport** como un SPA, sin bordes redondeados ni sombra exterior, conservando el fondo glassmorphism sobre la imagen médica.
 - **Sidebar en lugar de la barra de pestañas**: la barra superior de pestañas fue reemplazada por un **menú lateral** con:
-  - marca **Archivo Digital** arriba,
+  - marca **Archivo Digital** arriba (eliminada del header del dashboard, que ahora existe una sola vez),
   - las secciones visibles (Digitalización, Visor de Documentos, Estadísticas y Configuración solo ADMIN) filtradas por permisos GUEST, con la activa resaltada en azul institucional `#0052cc`,
-  - tarjeta de usuario con avatar inicial y rol,
-  - botón **Contraer/Expandir** que alterna entre 250 px (icono + texto) y 76 px (solo iconos), animado con transición de ancho.
+  - tarjeta de usuario con avatar inicial, nombre y rol que contiene los botones de **notificaciones** (campana con badge rojo de peticiones pendientes; su popup se ancla fijo arriba de la tarjeta, con capa de cierre al hacer clic fuera) y **cerrar sesión** (⏻, con modal de confirmación),
+  - botón **Contraer/Expandir** que alterna entre 250 px (icono + texto) y 76 px (solo iconos), animado con transición de ancho, **colapsado por defecto** al iniciar sesión.
+- **Navegación por teclado**: las **teclas de flecha** mueven el foco entre secciones — **↑/↓** recorren el listado de forma cíclica (cambiando la pestaña activa), **← contrae** y **→ expande** el sidebar. El handler se desactiva automáticamente cuando hay un campo de texto en foco, un `GlassSelect` abierto, el visor de documentos, modales o la ventana de notificaciones.
+- **Header minimalista**: el nombre de usuario, el badge de rol, la campana y el botón de cerrar sesión se eliminaron del header del dashboard (donde además se quitó la marca "Archivo Digital"); el header ahora solo conserva el botón **☰** para abrir el cajón móvil y queda **oculto en escritorio** (`display: none`), de modo que los elementos del dashboard se escalan hacia arriba.
 - **Cajón deslizante en móvil**: con `width ≤ 768px` el sidebar pasa a `position: fixed` y se oculta con `translateX(-100%)`; el botón **☰** del header lo abre, y el fondo oscuro o el tap sobre una sección lo cierran. El botón de contraer queda oculto en móvil para no ocupar espacio.
 - **Modal de expediente compacto**: el formulario de *Nuevo Expediente / Modificar* pasó de 8 filas a **6 filas**, agrupando los campos en rejillas de dos columnas (Cédula + Correo, Fecha + Teléfono, Dirección + Cargo, Estatus + Estado Documental). La clase `.form-compact` reduce el padding vertical de los inputs a 9 px, el gap del formulario a 9 px y la nota a 48 px de alto; el modal sube su ancho máximo a 620 px para que el contenido respire. En móvil las mismas rejillas caen a una columna y los inputs mantienen 44 px de alto mínimo para el táctil.
 
