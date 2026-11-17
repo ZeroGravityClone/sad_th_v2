@@ -140,6 +140,15 @@
     min-width: 700px !important;
   }
   
+  .vault-pagination {
+    justify-content: center !important;
+  }
+  
+  .vault-pagination button {
+    min-height: 40px;
+    padding: 8px 14px !important;
+  }
+  
   /* --- Split Layout (Settings) --- */
   .split-layout {
     grid-template-columns: 1fr !important;

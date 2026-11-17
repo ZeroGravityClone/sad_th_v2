@@ -194,16 +194,16 @@ const globalCss = `
   .sidebar-user-meta { display: flex; flex-direction: row; align-items: center; gap: 8px; min-width: 0; text-align: left; }
   .sidebar-user-name { font-size: 12.5px; font-weight: 700; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .sidebar-user-role { flex-shrink: 0; font-size: 10px; font-weight: 600; color: #38bdf8; letter-spacing: 0.4px; padding: 2px 6px; border-radius: 6px; background-color: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2); }
-  .user-menu-popover { width: 240px; box-sizing: border-box; padding: 6px; border-radius: 12px; background-color: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.6); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75); animation: fadeInScale 0.15s ease-out forwards; }
-  .user-menu-head { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 6px; min-width: 0; }
-  .user-menu-name { font-size: 14px; font-weight: 700; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .user-menu-role { font-size: 12px; font-weight: 600; color: #38bdf8; letter-spacing: 0.4px; }
-  .user-menu-sep { height: 1px; margin: 4px 6px; background-color: rgba(51, 65, 85, 0.6); }
-  .user-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: none; border-radius: 8px; background-color: transparent; color: #cbd5e1; font-family: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+  .user-menu-popover { width: 232px; box-sizing: border-box; padding: 8px; height: auto; border-radius: 12px; background-color: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.6); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75); animation: fadeInScale 0.15s ease-out forwards; }
+  .user-menu-head { display: flex; flex-direction: column; gap: 1px; padding: 2px 6px 4px; min-width: 0; }
+  .user-menu-name { font-size: 13px; font-weight: 700; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .user-menu-role { font-size: 11px; font-weight: 600; color: #38bdf8; letter-spacing: 0.3px; }
+  .user-menu-sep { height: 1px; margin: 4px 4px; background-color: rgba(51, 65, 85, 0.6); }
+  .user-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: none; border-radius: 7px; background-color: transparent; color: #cbd5e1; font-family: inherit; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
   .user-menu-item:hover { background-color: rgba(30, 41, 59, 0.8); color: #ffffff; }
   .user-menu-item-logout { color: #f87171; }
   .user-menu-item-logout:hover { background-color: rgba(239, 68, 68, 0.1); color: #f87171; }
-  .user-menu-badge { display: flex; align-items: center; justify-content: center; margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background-color: #ef4444; color: #ffffff; font-size: 10px; font-weight: 700; }
+  .user-menu-badge { display: flex; align-items: center; justify-content: center; margin-left: auto; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background-color: #ef4444; color: #ffffff; font-size: 9px; font-weight: 700; }
   .sidebar-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 9px 12px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #94a3b8; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
   .sidebar-toggle:hover { background-color: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: rgba(255, 255, 255, 0.22); }
   .app-sidebar.is-collapsed .sidebar-brand { justify-content: center; padding-left: 0; padding-right: 0; }
@@ -543,6 +543,7 @@ useEffect(() => {
   const [workers, setWorkers] = useState([]);
   const [recordsLoaded, setRecordsLoaded] = useState(false); 
   const [searchQuery, setSearchQuery] = useState(""); 
+  const [vaultPage, setVaultPage] = useState(1);
 
   const [zippingWorkerId, setZippingWorkerId] = useState(null);
   const [downloadMenu, setDownloadMenu] = useState(null);
@@ -661,6 +662,7 @@ useEffect(() => {
       if (!user) return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)) return;
       if (document.querySelector(".glass-select-menu")) return;
+      if (activeTab === "pdf_scans" && event.target && event.target.closest && event.target.closest(".split-layout")) return;
       if (previewDoc || showWorkerModal || showDocModal || showEditDocModal || confirm.isOpen || showGuestModeModal || showResetPasswordModal || showNotificationPopup || userMenuOpen) return;
       if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
@@ -1761,6 +1763,12 @@ useEffect(() => {
 
   const filteredWorkersList = searchFilteredWorkers;
 
+  const VAULT_PAGE_SIZE = 10;
+  const vaultTotalPages = Math.max(1, Math.ceil(filteredWorkersList.length / VAULT_PAGE_SIZE));
+  const vaultPageSafe = Math.min(Math.max(vaultPage, 1), vaultTotalPages);
+  const vaultPageStart = (vaultPageSafe - 1) * VAULT_PAGE_SIZE;
+  const vaultPageItems = filteredWorkersList.slice(vaultPageStart, vaultPageStart + VAULT_PAGE_SIZE);
+
   const visorSelectedWorker = workers.find(w => w.id === visorSelectedId);
 
   const visorFilteredWorkers = workers.filter(w => {
@@ -2138,13 +2146,13 @@ useEffect(() => {
                 <div className="user-menu-sep" />
                 {(user?.role === "ADMIN" && pendingResetRequests.length > 0) && (
                   <button type="button" role="menuitem" className="user-menu-item" onClick={() => { positionUserMenu(); closeUserMenu(); setShowNotificationPopup(true); }}>
-                    <Bell size={15} />
+                    <Bell size={14} />
                     <span>Notificaciones</span>
                     <span className="user-menu-badge">{pendingResetRequests.length}</span>
                   </button>
                 )}
                 <button type="button" role="menuitem" className="user-menu-item user-menu-item-logout" onClick={() => { closeUserMenu(); handleLogoutRequest(); }}>
-                  <LogOut size={15} />
+                  <LogOut size={14} />
                   <span>Cerrar sesión</span>
                 </button>
               </div>
@@ -2390,7 +2398,7 @@ useEffect(() => {
                   </div>
                   {recordsLoaded && (
                     <div style={{flex: 1, display: "flex", justifyContent: "center", minWidth: "220px"}}>
-                      <div className="searchBarWrapper" style={{...styles.searchBarWrapper, maxWidth: "440px", width: "100%"}}><Search size={16} className="searchIcon" style={styles.searchIcon} /><input type="text" placeholder="Buscar por Cédula o Nombre..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInputField} className="input-interactive search-input" /></div>
+                      <div className="searchBarWrapper" style={{...styles.searchBarWrapper, maxWidth: "440px", width: "100%"}}><Search size={16} className="searchIcon" style={styles.searchIcon} /><input type="text" placeholder="Buscar por Cédula o Nombre..." value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setVaultPage(1); }} style={styles.searchInputField} className="input-interactive search-input" /></div>
                     </div>
                   )}
                   {user?.role === "ADMIN" && (
@@ -2420,7 +2428,7 @@ useEffect(() => {
                           </div>
                           {filteredWorkersList.length === 0 ? (
                             <div style={{padding: "40px 16px", textAlign: "center", color: "var(--text-sub)", fontSize: "13px", fontStyle: "italic"}}>Sin expedientes en la bóveda</div>
-                          ) : filteredWorkersList.map((w) => {
+                          ) : vaultPageItems.map((w) => {
                             const fullMatch = w.medical_history ? w.medical_history.match(/^\[ESTADO: (.*?)\] \[DOCS: (.*?)\] - (.*)$/) : null;
                             const partialMatch = w.medical_history ? w.medical_history.match(/^\[ESTADO: (.*?)\] - (.*)$/) : null;
 
@@ -2472,6 +2480,16 @@ useEffect(() => {
                               </div>
                             );
                           })}
+                        </div>
+                      </div>
+                    )}
+                    {recordsLoaded && vaultTotalPages > 1 && (
+                      <div className="vault-pagination" style={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap", padding: "10px 16px", borderTop: "1px solid rgba(255, 255, 255, 0.1)", backgroundColor: "rgba(2, 6, 23, 0.65)", fontSize: "12px", color: "#94a3b8"}}>
+                        <span style={{fontWeight: 600}}>Mostrando {vaultPageStart + 1}–{vaultPageStart + vaultPageItems.length} de {filteredWorkersList.length} expedientes</span>
+                        <div style={{display: "flex", alignItems: "center", gap: "8px"}}>
+                          <button type="button" className="btn-interactive btn-glass" onClick={() => setVaultPage(vaultPageSafe - 1)} disabled={vaultPageSafe <= 1} style={{padding: "6px 12px"}}>‹ Anterior</button>
+                          <span style={{color: "#cbd5e1", fontWeight: 600}}>Página {vaultPageSafe} de {vaultTotalPages}</span>
+                          <button type="button" className="btn-interactive btn-glass" onClick={() => setVaultPage(vaultPageSafe + 1)} disabled={vaultPageSafe >= vaultTotalPages} style={{padding: "6px 12px"}}>Siguiente ›</button>
                         </div>
                       </div>
                     )}
