@@ -237,9 +237,6 @@ const globalCss = `
   .login-split-right { position: relative; width: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; box-sizing: border-box; border-left: 1px solid rgba(255, 255, 255, 0.08); }
   .login-split-right::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 0.42) 55%, rgba(2, 6, 23, 0.78)); }
   .login-hero { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 28rem; padding: 24px; box-sizing: border-box; }
-  .login-hero-logo { display: flex; align-items: center; justify-content: center; width: 8rem; height: 8rem; border-radius: 50%; overflow: hidden; background-color: #ffffff; border: 2px solid rgba(34, 213, 253, 0.3); box-shadow: 0 0 35px rgba(56, 189, 248, 0.4); margin-bottom: 1.5rem; transition: transform 0.2s ease; }
-  .login-hero-logo:hover { transform: scale(1.05); }
-  .login-hero-logo-img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 0.2s ease; }
   .login-hero-title { margin: 0; font-size: clamp(38px, 4.5vw, 62px); font-weight: 900; color: #ffffff; letter-spacing: 2px; line-height: 1.05; text-shadow: 0 0 24px rgba(0, 229, 255, 0.35); }
   .login-hero-subtitle { margin: 10px 0 0; font-size: clamp(16px, 1.7vw, 22px); font-weight: 600; color: #67e8f9; letter-spacing: 0.6px; }
   .login-hero-desc { margin: 14px 0 0; font-size: clamp(13px, 1.1vw, 15px); color: #cbd5e1; line-height: 1.65; max-width: 26rem; }
@@ -1083,7 +1080,13 @@ useEffect(() => {
   const handleOpenDocs = (worker) => { setSelectedWorker(worker); setShowDocModal(true); fetchWorkerDocs(worker.id); };
   const handleCloseDocs = () => { setShowDocModal(false); setSelectedWorker(null); setWorkerDocs([]); setFileUpload(null); setFileDesc(""); };
 
-  const getDownloadMenuAnchor = () => document.querySelector('button[data-download-menu][aria-expanded="true"]');
+  const getDownloadMenuAnchor = () => {
+    const candidates = document.querySelectorAll('button[data-download-menu][aria-expanded="true"]');
+    for (const candidate of candidates) {
+      if (candidate.offsetParent !== null) return candidate;
+    }
+    return candidates[0] || null;
+  };
 
   const computeDownloadMenuPos = (anchor) => {
     const root = anchor.closest("[data-vault-root]");
@@ -2023,7 +2026,7 @@ useEffect(() => {
 
         {showDocModal && selectedWorker && (
           <div style={styles.modalOverlay} className="modal-overlay">
-            <div style={{...styles.modalContent, maxWidth: "880px"}} className="modal-animate modal-content">
+            <div style={{...styles.modalContent, maxWidth: "880px"}} className="modal-animate modal-content docs-modal">
               <div style={styles.modalHeader} className="modal-header">
                 <div style={{display: "flex", alignItems: "center", gap: "12px", minWidth: 0}}>
                   <FolderArchive size={26} color="#38bdf8" style={{flexShrink: 0}} />
@@ -2087,12 +2090,12 @@ useEffect(() => {
                           <div style={{display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: 1}}>
                             <FileText size={16} color={isPdf ? "#f87171" : "#38bdf8"} style={{flexShrink: 0}} />
                             <div style={{minWidth: 0}}>
-                              <div style={{fontSize: "13px", color: "#ffffff", fontWeight: "bold", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{doc.file_name}</div>
+                              <div className="doc-row-name" style={{fontSize: "13px", color: "#ffffff", fontWeight: "bold", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{doc.file_name}</div>
                               <div style={{display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px", marginTop: "4px", fontSize: "11px", color: "var(--text-sub)"}}>
                                 <span className="doc-meta-badge" style={{backgroundColor: "rgba(0, 82, 204, 0.22)", border: "1px solid rgba(0, 82, 204, 0.5)", color: "#93c5fd"}}>{doc.category}</span>
                                 <span className="doc-meta-badge" title={`Estado documental: ${doc.document_status}`} style={{backgroundColor: `${statusColor}1a`, border: `1px solid ${statusColor}59`, color: statusColor}}>• {statusLabel}</span>
                                 <span>📁 Carpeta {doc.folder_number || "S/N"}</span>
-                                <span style={{overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>Transcriptor: {uploaderName}</span>
+                                <span className="doc-row-trans" style={{overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"}}>Transcriptor: {uploaderName}</span>
                               </div>
                             </div>
                           </div>
@@ -2125,7 +2128,7 @@ useEffect(() => {
                     <p style={{margin: "3px 0 0 0", color: "var(--text-sub)", fontSize: "12px"}}>{previewDoc.category} · Carpeta {previewDoc.folder_number || "S/N"}</p>
                   </div>
                 </div>
-                <div style={{display: "flex", alignItems: "center", gap: "8px"}}>
+                <div className="preview-toolbar" style={{display: "flex", alignItems: "center", gap: "8px"}}>
                   <div style={{display: "flex", alignItems: "center", gap: "4px", backgroundColor: "rgba(2, 6, 23, 0.75)", border: "1px solid var(--border-color)", borderRadius: "8px", padding: "4px 6px"}}>
                     <button type="button" onClick={() => handlePreviewZoom(-0.25)} style={styles.previewZoomBtn} className="btn-interactive preview-zoom-btn" title="Alejar (-)"><ZoomOut size={16} /></button>
                     <span style={{minWidth: "46px", textAlign: "center", fontSize: "12px", fontWeight: "bold", color: "var(--text-main)"}}>{Math.round(previewZoom * 100)}%</span>
@@ -2155,8 +2158,8 @@ useEffect(() => {
                 </div>
               </div>
 
-              <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "10px 20px", borderTop: "1px solid var(--border-color)", flexShrink: 0, fontSize: "11px", color: "var(--text-sub)"}}>
-                <div style={{display: "flex", flexDirection: "column", gap: "3px"}}>
+              <div className="preview-footer" style={{display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "10px 20px", borderTop: "1px solid var(--border-color)", flexShrink: 0, fontSize: "11px", color: "var(--text-sub)"}}>
+                <div className="preview-hints" style={{display: "flex", flexDirection: "column", gap: "3px"}}>
                   <span>{previewKind === "image" ? "Ratón: arrastra el documento para desplazar · " : ""}Ctrl + rueda para acercar/alejar</span>
                   <span>Teclado: <strong style={{color: "var(--text-main)"}}>↑ ↓ ← →</strong> desplazan · <strong style={{color: "var(--text-main)"}}>+ − 0</strong> zoom · <strong style={{color: "var(--text-main)"}}>F</strong> pantalla completa · <strong style={{color: "var(--text-main)"}}>Esc</strong> cerrar</span>
                 </div>
@@ -2330,9 +2333,7 @@ useEffect(() => {
               backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat"
             }}>
               <div className="login-hero">
-                <div className="login-hero-logo">
-                  <img src="/Logo.png" alt="Hospital General del Sur" className="login-hero-logo-img" />
-                </div>
+                <img src="/Logo.png" alt="Hospital General del Sur" style={{width: "128px", height: "128px", objectFit: "contain", filter: "drop-shadow(0 0 35px rgba(56, 189, 248, 0.4))", marginBottom: "1.5rem", display: "block"}} />
                 <h1 className="login-hero-title">SAD-TH</h1>
                 <p className="login-hero-subtitle">Sistema de Gestión Documental</p>
                 <p className="login-hero-desc">Sistema centralizado de expedientes laborales con auditoría automatizada y preservación de archivos fisicos.</p>
@@ -2571,12 +2572,13 @@ useEffect(() => {
                                     <div className="vault-card-cedula">C.I. {w.cedula}</div>
                                   </div>
                                   <div className="vault-card-actions">
-                                    <button type="button" className="btn-interactive btn-glass btn-glass-icon" title="Archivos del expediente" onClick={() => handleOpenDocs(w)}>
-                                      <Paperclip size={14} color="#38bdf8" />
-                                    </button>
-                                    {user?.role === "ADMIN" && (
-                                      <button type="button" className="btn-interactive btn-glass btn-glass-icon" title="Modificar expediente" onClick={() => handleSelectEdit(w)}>
-                                        <Edit size={14} color="#94a3b8" />
+                                    {zippingWorkerId === w.id ? (
+                                      <span className="btn-glass" title="Empaquetando carpeta completa..." style={{padding: "6px", cursor: "progress"}}>
+                                        <Loader2 size={14} color="#2dd4bf" style={{animation: "spin 1s linear infinite"}} />
+                                      </span>
+                                    ) : (
+                                      <button type="button" data-download-menu onClick={(e) => toggleDownloadMenu(w, e)} className="btn-interactive btn-glass btn-glass-icon" title="Acciones del expediente" aria-haspopup="menu" aria-expanded={Boolean(downloadMenu && downloadMenu.id === w.id)}>
+                                        <MoreVertical size={14} color="#94a3b8" />
                                       </button>
                                     )}
                                   </div>

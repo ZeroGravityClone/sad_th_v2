@@ -664,3 +664,125 @@
     font-size: 16px !important;
   }
 }
+
+@media (max-width: 768px) {
+  .vault-menu {
+    max-height: 60vh !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .docs-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    padding: 1rem !important;
+  }
+
+  .docs-modal-grid {
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 16px !important;
+  }
+
+  .docs-modal-left,
+  .docs-modal-right {
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  .upload-panel {
+    width: 100% !important;
+  }
+
+  .upload-panel .file-pick-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    text-align: center;
+  }
+
+  .docs-modal .doc-scroll {
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+
+  .docs-modal .doc-row {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 10px 2px !important;
+  }
+
+  .docs-modal .doc-row > div:first-child {
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+  }
+
+  .docs-modal .doc-row > div:last-child {
+    flex: 1 1 100% !important;
+    justify-content: flex-end !important;
+  }
+
+  .docs-modal .doc-row > div:last-child .doc-view-btn {
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+  }
+
+  .docs-modal .doc-row > div:last-child .doc-del-btn {
+    flex: 0 0 auto !important;
+  }
+
+  .doc-row-name {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: break-word;
+  }
+
+  .doc-row-trans {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  .preview-hints {
+    display: none !important;
+  }
+
+  .preview-footer {
+    justify-content: center !important;
+    padding: 8px 12px !important;
+  }
+
+  .preview-toolbar {
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+  }
+
+  .preview-panel .modal-header {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .preview-panel {
+    height: auto !important;
+    max-height: 92vh !important;
+  }
+
+  .preview-stage {
+    flex: 0 0 auto !important;
+    height: 65vh !important;
+    max-height: 65vh !important;
+  }
+
+  .preview-stage img,
+  .preview-stage iframe {
+    width: 100% !important;
+    object-fit: contain !important;
+  }
+}
