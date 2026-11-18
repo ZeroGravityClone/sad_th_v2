@@ -21,7 +21,8 @@
   
   .dashboard-container {
     max-width: 100% !important;
-    min-height: 100vh !important;
+    min-height: 0 !important;
+    height: auto !important;
     padding: 14px !important;
     border-radius: 0 !important;
     box-shadow: none !important;
@@ -134,10 +135,12 @@
   .vault-scroll {
     max-height: 70vh !important;
     overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
   }
   
   .vault-table {
-    min-width: 700px !important;
+    min-width: 930px !important;
   }
   
   .vault-pagination {
@@ -161,17 +164,42 @@
   }
   
   /* --- Admin Table --- */
-  .admin-table-head,
-  .admin-table-row {
-    grid-template-columns: 1fr !important;
-    gap: 8px !important;
+  .admin-table-wrap {
+    border: none !important;
+  }
+  
+  .admin-table-head {
+    display: none !important;
   }
   
   .admin-table-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    height: auto !important;
+    min-height: 0 !important;
     padding: 12px !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background-color: rgba(15, 23, 42, 0.4);
+    border: 1px solid rgba(30, 41, 59, 0.6) !important;
     border-radius: 8px !important;
     margin-bottom: 8px !important;
+  }
+  
+  .admin-table-row > span:nth-child(1) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  
+  .admin-table-row > span:nth-child(2),
+  .admin-table-row > span:nth-child(3) {
+    flex: 0 0 auto;
+  }
+  
+  .admin-table-row > span:nth-child(4) {
+    flex: 0 0 auto;
+    margin-left: auto;
   }
   
   /* --- Modales --- */
@@ -213,6 +241,15 @@
     min-height: 44px !important;
   }
   
+  .input-with-icon input,
+  .input-with-icon textarea {
+    padding-left: 40px !important;
+  }
+  
+  .login-pass {
+    padding-right: 40px !important;
+  }
+  
   /* --- Glassmorphism Mobile --- */
   .admin-card,
   .medical-form,
@@ -238,11 +275,26 @@
   }
   
   .visor-field-value {
-    font-size: 13px !important;
+    font-size: 12px !important;
   }
   
   .visor-data-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  
+  .split-layout:not(.has-selection) .right-col {
+    display: none !important;
+  }
+  
+  .split-layout.has-selection .left-col {
+    display: none !important;
+  }
+  
+  .visor-back-btn {
+    display: flex !important;
+    width: 100%;
+    justify-content: center;
   }
   
   /* --- Card Actions Bar --- */
@@ -261,29 +313,24 @@
   .login-wrapper {
     max-width: 100% !important;
     padding: 0 !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
+    flex-direction: row !important;
+    justify-content: center !important;
     overflow-y: auto !important;
   }
   
-  .login-split-left,
   .login-split-right {
-    width: 100% !important;
-    flex: 0 0 auto !important;
-    min-height: auto !important;
-  }
-  
-  .login-split-right {
-    order: -1;
-    padding: 66px 18px 28px !important;
-    border-left: none !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    display: none !important;
   }
   
   .login-split-left {
-    padding: 28px 16px 40px !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 1 1 auto !important;
+    padding: 1.5rem !important;
     overflow: visible !important;
-    justify-content: flex-start !important;
   }
   
   .login-hero {
@@ -423,7 +470,7 @@
   }
   
   .visor-data-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   
   /* --- Toast --- */

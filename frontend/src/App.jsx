@@ -121,6 +121,7 @@ const globalCss = `
   .visor-field { background-color: rgba(15, 23, 42, 0.4); border: 1px solid rgba(30, 41, 59, 0.7); border-radius: 8px; transition: border-color 0.15s ease, background-color 0.15s ease; }
   .visor-field:hover { border-color: rgba(51, 65, 85, 0.8); background-color: rgba(30, 41, 59, 0.5); }
   .visor-field-label svg { flex-shrink: 0; }
+  .visor-back-btn { display: none; }
   .visor-item:focus, .visor-item:focus-visible { outline: none; box-shadow: none; }
 
   .preview-panel:focus { outline: none; }
@@ -236,8 +237,9 @@ const globalCss = `
   .login-split-right { position: relative; width: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; box-sizing: border-box; border-left: 1px solid rgba(255, 255, 255, 0.08); }
   .login-split-right::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 0.42) 55%, rgba(2, 6, 23, 0.78)); }
   .login-hero { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 28rem; padding: 24px; box-sizing: border-box; }
-  .login-hero-logo { width: 8rem; height: 8rem; border-radius: 50%; object-fit: cover; border: 2px solid rgba(34, 213, 253, 0.2); box-shadow: 0 0 35px rgba(56, 189, 248, 0.4); margin-bottom: 1.5rem; transition: transform 0.2s ease; }
+  .login-hero-logo { display: flex; align-items: center; justify-content: center; width: 8rem; height: 8rem; border-radius: 50%; overflow: hidden; background-color: #ffffff; border: 2px solid rgba(34, 213, 253, 0.3); box-shadow: 0 0 35px rgba(56, 189, 248, 0.4); margin-bottom: 1.5rem; transition: transform 0.2s ease; }
   .login-hero-logo:hover { transform: scale(1.05); }
+  .login-hero-logo-img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 0.2s ease; }
   .login-hero-title { margin: 0; font-size: clamp(38px, 4.5vw, 62px); font-weight: 900; color: #ffffff; letter-spacing: 2px; line-height: 1.05; text-shadow: 0 0 24px rgba(0, 229, 255, 0.35); }
   .login-hero-subtitle { margin: 10px 0 0; font-size: clamp(16px, 1.7vw, 22px); font-weight: 600; color: #67e8f9; letter-spacing: 0.6px; }
   .login-hero-desc { margin: 14px 0 0; font-size: clamp(13px, 1.1vw, 15px); color: #cbd5e1; line-height: 1.65; max-width: 26rem; }
@@ -2274,8 +2276,8 @@ useEffect(() => {
 
               <div style={styles.inputGroup} className="input-group">
                 <label style={{color: "#cbd5e1", fontSize: "13px", fontWeight: "500"}}>Nombre de Usuario</label>
-                <div style={{position: "relative"}}>
-                  <User size={16} color="#94a3b8" style={{position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)"}} />
+                <div style={{position: "relative"}} className="input-with-icon">
+                  <User size={16} color="#94a3b8" style={{position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none"}} />
                   <input
                     type="text"
                     value={email}
@@ -2290,14 +2292,14 @@ useEffect(() => {
 
               <div style={styles.inputGroup} className="input-group">
                 <label style={{color: "#cbd5e1", fontSize: "13px", fontWeight: "500"}}>Clave de Acceso</label>
-                <div style={{position: "relative"}}>
-                  <Lock size={16} color="#94a3b8" style={{position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)"}} />
+                <div style={{position: "relative"}} className="input-with-icon">
+                  <Lock size={16} color="#94a3b8" style={{position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none"}} />
                   <input
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     style={{width: "100%", padding: "12px", paddingLeft: "40px", paddingRight: "40px", borderRadius: "8px", border: "1px solid rgba(255, 255, 255, 0.15)", backgroundColor: "rgba(30, 41, 59, 0.6)", color: "#fff", boxSizing: "border-box", fontSize: "14px"}}
-                    className="input-interactive"
+                    className="input-interactive login-pass"
                     placeholder="••••••••"
                     required
                   />
@@ -2328,7 +2330,9 @@ useEffect(() => {
               backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat"
             }}>
               <div className="login-hero">
-                <img src="/Logo.png" alt="Hospital General del Sur" className="login-hero-logo" />
+                <div className="login-hero-logo">
+                  <img src="/Logo.png" alt="Hospital General del Sur" className="login-hero-logo-img" />
+                </div>
                 <h1 className="login-hero-title">SAD-TH</h1>
                 <p className="login-hero-subtitle">Sistema de Gestión Documental</p>
                 <p className="login-hero-desc">Sistema centralizado de expedientes laborales con auditoría automatizada y preservación de archivos fisicos.</p>
@@ -2641,7 +2645,7 @@ useEffect(() => {
             )}
 
             {activeTab === "pdf_scans" && (
-              <div style={styles.splitLayout} className="split-layout">
+              <div style={styles.splitLayout} className={visorSelectedId ? "split-layout has-selection" : "split-layout"}>
                 <div className="tab-enter left-col" style={styles.leftCol}>
                   <div tabIndex={-1} onKeyDown={handleVisorKeyDown} className="visor-panel medical-form" style={{...styles.medicalForm, backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)"}}>
                     <h4 style={{...styles.sectionTitle, margin: 0, fontSize: "15px"}} className="section-title">
@@ -2680,6 +2684,9 @@ useEffect(() => {
                     </div>
                   ) : (
                     <div style={{display: "flex", flexDirection: "column", gap: "16px", width: "100%"}}>
+                      <button type="button" className="visor-back-btn btn-interactive btn-glass" onClick={() => setVisorSelectedId(null)}>
+                        <ChevronLeft size={16} /> Volver a la lista de expedientes
+                      </button>
                       <div style={{backgroundColor: "rgba(15, 23, 42, 0.75)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", border: "1px solid rgba(255, 255, 255, 0.12)", borderRadius: "16px", overflow: "hidden", display: "flex", flexDirection: "column"}}>
                         <div style={{display: "flex", alignItems: "center", gap: "10px", padding: "10px 14px", borderBottom: "1px solid rgba(255, 255, 255, 0.08)", background: "linear-gradient(135deg, rgba(0, 82, 204, 0.32) 0%, rgba(15, 23, 42, 0.06) 75%)"}}>
                           <div style={{width: "40px", height: "40px", flexShrink: 0, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0, 82, 204, 0.4)", border: "1px solid rgba(147, 197, 253, 0.45)", color: "#93c5fd", fontSize: "14px", fontWeight: "bold", letterSpacing: "0.5px"}}>
@@ -2895,7 +2902,7 @@ useEffect(() => {
                         <h3 style={styles.adminCardTitle}><Users size={18} color="#0d9488" /> Directorio de Usuarios y Accesos</h3>
                         <span style={styles.recordBadge} className="record-badge">{systemUsers.length} Usuario{systemUsers.length === 1 ? "" : "s"}</span>
                       </div>
-                      <div style={{border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", overflow: "hidden"}}>
+                      <div className="admin-table-wrap" style={{border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", overflow: "hidden"}}>
                         <div style={styles.adminTableHead} className="admin-table-head">
                           <span>Usuario</span>
                           <span>Rol</span>
@@ -3070,7 +3077,7 @@ const styles = {
   medicalForm: { backgroundColor: "rgba(15, 23, 42, 0.65)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", border: "1px solid rgba(255, 255, 255, 0.1)", padding: "20px", borderRadius: "12px", display: "flex", flexDirection: "column", gap: "12px" },
   grid2Col: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" },
   inputWithIcon: { position: "relative", width: "100%" },
-  innerIcon: { position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#64748b" },
+  innerIcon: { position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "#94a3b8", pointerEvents: "none" },
   guestAlert: { backgroundColor: "rgba(15, 23, 42, 0.75)", padding: "20px", borderRadius: "12px", textAlign: "center", color: "#cbd5e1", border: "1px solid rgba(255, 255, 255, 0.12)" },
 
   recordBadge: { fontSize: "12px", backgroundColor: "#0d9488", color: "#fff", padding: "2px 8px", borderRadius: "12px", fontWeight: "normal" },
