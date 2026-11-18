@@ -241,6 +241,10 @@
     font-size: 13px !important;
   }
   
+  .visor-data-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  
   /* --- Card Actions Bar --- */
   .card-actions-bar {
     flex-direction: column !important;
@@ -344,7 +348,9 @@
   }
   
   .vault-cards {
-    display: block !important;
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
   }
   
   /* --- Botones full width --- */
@@ -414,6 +420,10 @@
   
   .visor-field-value {
     font-size: 12px !important;
+  }
+  
+  .visor-data-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   
   /* --- Toast --- */
