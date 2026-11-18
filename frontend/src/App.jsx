@@ -2222,7 +2222,7 @@ useEffect(() => {
               </div>
             )}
 
-            {showNotificationPopup && user?.role === "ADMIN" && pendingResetRequests.length > 0 && (
+            {showNotificationPopup && (
               <>
                 <div onClick={() => setShowNotificationPopup(false)} style={{position: "fixed", top: 0, left: 0, right: 0, bottom: 0, zIndex: 9590}} />
                 <div className="notification-popup" style={{
@@ -2232,15 +2232,24 @@ useEffect(() => {
                   width: "260px", boxShadow: "0 8px 24px rgba(0,0,0,0.5)", color: "#e2e8f0"
                 }}>
                   <div style={{fontSize: "11px", fontWeight: "700", color: "#f87171", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "8px"}}>Notificación</div>
-                  {pendingResetRequests.map((req, idx) => (
-                    <div key={idx} style={{fontSize: "13px", color: "#cbd5e1", lineHeight: "1.4", padding: "4px 0", borderBottom: "1px solid rgba(255,255,255,0.06)"}}>
-                      El usuario <strong style={{color: "#38bdf8"}}>{req.username}</strong> solicitó restablecer su contraseña.
+                  {pendingResetRequests.length === 0 ? (
+                    <div style={{display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "8px 0 4px", textAlign: "center"}}>
+                      <Bell size={22} color="#38bdf8" />
+                      <div style={{fontSize: "13px", color: "#94a3b8", lineHeight: "1.5"}}>No hay notificaciones pendientes.</div>
                     </div>
-                  ))}
-                  <button onClick={() => { setPendingResetRequests([]); setShowNotificationPopup(false); }} style={{
-                    marginTop: "2px", marginBottom: "6px", width: "100%", backgroundColor: "#10b981", color: "#fff",
-                    border: "none", borderRadius: "6px", padding: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer"
-                  }}>Marcar como leído</button>
+                  ) : (
+                    pendingResetRequests.map((req, idx) => (
+                      <div key={idx} style={{fontSize: "13px", color: "#cbd5e1", lineHeight: "1.4", padding: "4px 0", borderBottom: "1px solid rgba(255,255,255,0.06)"}}>
+                        El usuario <strong style={{color: "#38bdf8"}}>{req.username}</strong> solicitó restablecer su contraseña.
+                      </div>
+                    ))
+                  )}
+                  {pendingResetRequests.length > 0 && (
+                    <button onClick={() => { setPendingResetRequests([]); setShowNotificationPopup(false); }} style={{
+                      marginTop: "2px", marginBottom: "6px", width: "100%", backgroundColor: "#10b981", color: "#fff",
+                      border: "none", borderRadius: "6px", padding: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer"
+                    }}>Marcar como leído</button>
+                  )}
                   <button onClick={() => setShowNotificationPopup(false)} style={{
                     marginTop: "6px", width: "100%", backgroundColor: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: "#94a3b8",
                     borderRadius: "6px", padding: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer"
