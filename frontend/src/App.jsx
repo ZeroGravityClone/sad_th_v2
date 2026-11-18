@@ -208,12 +208,9 @@ const globalCss = `
   .sidebar-user-meta { display: flex; flex-direction: row; align-items: center; gap: 8px; min-width: 0; text-align: left; }
   .sidebar-user-name { font-size: 12.5px; font-weight: 700; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .sidebar-user-role { flex-shrink: 0; font-size: 10px; font-weight: 600; color: #38bdf8; letter-spacing: 0.4px; padding: 2px 6px; border-radius: 6px; background-color: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2); }
-  .user-menu-popover { width: 232px; box-sizing: border-box; padding: 8px; height: auto; border-radius: 12px; background-color: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.6); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75); animation: fadeInScale 0.15s ease-out forwards; }
-  .user-menu-head { display: flex; flex-direction: column; gap: 1px; padding: 2px 6px 4px; min-width: 0; }
-  .user-menu-name { font-size: 13px; font-weight: 700; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .user-menu-role { font-size: 11px; font-weight: 600; color: #38bdf8; letter-spacing: 0.3px; }
-  .user-menu-sep { height: 1px; margin: 4px 4px; background-color: rgba(51, 65, 85, 0.6); }
-  .user-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: none; border-radius: 7px; background-color: transparent; color: #cbd5e1; font-family: inherit; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+  .user-menu-popover { width: 192px; box-sizing: border-box; padding: 6px; height: auto; border-radius: 12px; background-color: rgba(15, 23, 42, 0.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.7); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75); animation: fadeInScale 0.15s ease-out forwards; }
+  .user-menu-sep { height: 1px; margin: 4px 0; background-color: rgba(30, 41, 59, 0.8); }
+  .user-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: none; border-radius: 8px; background-color: transparent; color: #cbd5e1; font-family: inherit; font-size: 12px; font-weight: 500; text-align: left; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
   .user-menu-item:hover { background-color: rgba(30, 41, 59, 0.8); color: #ffffff; }
   .user-menu-item-logout { color: #f87171; }
   .user-menu-item-logout:hover { background-color: rgba(239, 68, 68, 0.1); color: #f87171; }
@@ -237,7 +234,7 @@ const globalCss = `
   .login-split-right { position: relative; width: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; box-sizing: border-box; border-left: 1px solid rgba(255, 255, 255, 0.08); }
   .login-split-right::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 0.42) 55%, rgba(2, 6, 23, 0.78)); }
   .login-hero { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 28rem; padding: 24px; box-sizing: border-box; }
-  .login-hero-logo { display: block; width: 128px; height: 128px; object-fit: contain; margin-bottom: 1.5rem; cursor: pointer; filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.4)); transition: all 0.3s ease-out; }
+  .login-hero-logo { display: block; width: 166px; height: 166px; object-fit: contain; margin-bottom: 1.5rem; cursor: pointer; filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.4)); transition: all 0.3s ease-out; }
   .login-hero-logo:hover { filter: drop-shadow(0 0 55px rgba(56, 189, 248, 0.9)); transform: scale(1.05); }
   .login-hero-title { margin: 0; font-size: clamp(38px, 4.5vw, 62px); font-weight: 900; color: #ffffff; letter-spacing: 2px; line-height: 1.05; text-shadow: 0 0 24px rgba(0, 229, 255, 0.35); }
   .login-hero-subtitle { margin: 10px 0 0; font-size: clamp(16px, 1.7vw, 22px); font-weight: 600; color: #67e8f9; letter-spacing: 0.6px; }
@@ -2210,20 +2207,16 @@ useEffect(() => {
 
             {userMenuOpen && (
               <div className="user-menu-popover" role="menu" style={{ position: "fixed", left: userMenuPos.left, bottom: userMenuPos.bottom, zIndex: 9600 }}>
-                <div className="user-menu-head">
-                  <span className="user-menu-name">{user.username}</span>
-                  <span className="user-menu-role">{user?.role === "ADMIN" ? "Administrador" : user?.role === "GUEST" ? "Guest" : user?.role}</span>
-                </div>
-                <div className="user-menu-sep" />
-                {(user?.role === "ADMIN" && pendingResetRequests.length > 0) && (
-                  <button type="button" role="menuitem" className="user-menu-item" onClick={() => { positionUserMenu(); closeUserMenu(); setShowNotificationPopup(true); }}>
-                    <Bell size={14} />
-                    <span>Notificaciones</span>
+                <button type="button" role="menuitem" className="user-menu-item" onClick={() => { positionUserMenu(); closeUserMenu(); setShowNotificationPopup(true); }}>
+                  <Bell size={16} color="#22d3ee" />
+                  <span>Notificaciones</span>
+                  {(user?.role === "ADMIN" && pendingResetRequests.length > 0) && (
                     <span className="user-menu-badge">{pendingResetRequests.length}</span>
-                  </button>
-                )}
+                  )}
+                </button>
+                <div className="user-menu-sep" />
                 <button type="button" role="menuitem" className="user-menu-item user-menu-item-logout" onClick={() => { closeUserMenu(); handleLogoutRequest(); }}>
-                  <LogOut size={14} />
+                  <LogOut size={16} />
                   <span>Cerrar sesión</span>
                 </button>
               </div>
