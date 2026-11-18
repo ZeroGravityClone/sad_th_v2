@@ -422,6 +422,34 @@ const escapeHtml = (value) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 
+const NAME_INPUT_PATTERN = /[^\p{L}\s'-]/gu;
+
+const NAME_TEST_PATTERN = /^[\p{L}][\p{L}\s'-]*$/u;
+
+const sanitizeNameInput = (value) => String(value ?? "").replace(NAME_INPUT_PATTERN, "");
+
+const sanitizeDigitsInput = (value, max) =>
+  String(value ?? "").replace(/\D+/g, "").slice(0, max);
+
+const parseStoredCedula = (stored) => {
+  const raw = String(stored ?? "").trim().toUpperCase();
+  const match = raw.match(/^(V|E|J)-?(\d{1,10})$/);
+  if (match) return { prefix: match[1], digits: match[2] };
+  const digits = raw.replace(/\D+/g, "").slice(0, 10);
+  return { prefix: "V", digits };
+};
+
+const CEDULA_PREFIX_OPTIONS = ["V", "E", "J"];
+
+const NAME_FIELD_ERROR =
+  "Los Nombres y Apellidos solo pueden contener letras, espacios, apóstrofes o guiones.";
+
+const CEDULA_FIELD_ERROR =
+  "Cédula inválida: use el prefijo V-, E- o J- seguido de 5 a 10 números (ej: V-12345678).";
+
+const PHONE_FIELD_ERROR =
+  "El Teléfono solo puede contener entre 7 y 15 números (sin letras).";
+
 const docStatusColorFor = (docStatus) => {
   if (docStatus === "COMPLETO") return "#10b981";
   if (docStatus === "CRITICO") return "#ef4444";
@@ -563,6 +591,7 @@ useEffect(() => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [cedula, setCedula] = useState(""); 
+  const [cedulaPrefix, setCedulaPrefix] = useState("V"); 
   const [address, setAddress] = useState(""); 
   const [entryDate, setEntryDate] = useState("");
   const [phone, setPhone] = useState("");
@@ -924,10 +953,23 @@ useEffect(() => {
     e.preventDefault();
     const token = localStorage.getItem("token");
     const formattedNotes = `[ESTADO: ${workStatus}] [DOCS: ${docStatus}] - ${archiveNotes}`;
-    
+
+    const cleanFirstName = String(firstName).trim();
+    const cleanLastName = String(lastName).trim();
+    const combinedCedula = `${cedulaPrefix}-${cedula}`;
+    const cleanPhone = String(phone).trim();
+    const nameOk = (value) => value.length > 0 && value.length <= 80 && NAME_TEST_PATTERN.test(value);
+    const cedulaOk = /^(V|E|J)-\d{5,10}$/.test(combinedCedula);
+    const phoneOk = cleanPhone === "" || /^\d{7,15}$/.test(cleanPhone);
+
+    if (!nameOk(cleanFirstName) || !nameOk(cleanLastName)) { showToast(NAME_FIELD_ERROR, "error"); return; }
+    if (!cedulaOk) { showToast(CEDULA_FIELD_ERROR, "error"); return; }
+    if (!phoneOk) { showToast(PHONE_FIELD_ERROR, "error"); return; }
+    if (!entryDate) { showToast("La Fecha de Ingreso es obligatoria.", "error"); return; }
+
     const workerData = {
-      first_name: firstName, last_name: lastName, cedula, address,
-      birth_date: entryDate, phone, email: workEmail || null, cargo: workCargo || null, medical_history: formattedNotes,
+      first_name: cleanFirstName, last_name: cleanLastName, cedula: combinedCedula, address,
+      birth_date: entryDate, phone: cleanPhone || null, email: workEmail || null, cargo: workCargo || null, medical_history: formattedNotes,
     };
 
     try {
@@ -965,8 +1007,10 @@ useEffect(() => {
 
   const handleSelectEdit = (worker) => {
     setEditingWorkerId(worker.id); setFirstName(worker.first_name); setLastName(worker.last_name);
-    setCedula(worker.cedula || ""); setAddress(worker.address || "");
-    setEntryDate(worker.birth_date); setPhone(worker.phone || ""); setWorkEmail(worker.email || "");
+    const parsedCedula = parseStoredCedula(worker.cedula);
+    setCedulaPrefix(parsedCedula.prefix); setCedula(parsedCedula.digits);
+    setAddress(worker.address || "");
+    setEntryDate(worker.birth_date); setPhone(sanitizeDigitsInput(worker.phone || "", 15)); setWorkEmail(worker.email || "");
     setWorkCargo(worker.cargo || "");
     
     const matches = worker.medical_history ? worker.medical_history.match(/^\[ESTADO: (.*?)\] \[DOCS: (.*?)\] - (.*)$/) : null;
@@ -984,7 +1028,7 @@ useEffect(() => {
   };
 
   const handleCancelEdit = () => {
-    setEditingWorkerId(null); setFirstName(""); setLastName(""); setCedula(""); setAddress("");
+    setEditingWorkerId(null); setFirstName(""); setLastName(""); setCedula(""); setCedulaPrefix("V"); setAddress("");
     setEntryDate(""); setPhone(""); setWorkEmail(""); setWorkCargo(""); setWorkStatus("ACTIVO"); setDocStatus("COMPLETO"); setArchiveNotes("");
   };
 
@@ -1865,16 +1909,23 @@ useEffect(() => {
               </div>
               <form onSubmit={handleDigitalize} onKeyDown={handleIngresoArrowNav} className="form-compact" style={{display: "flex", flexDirection: "column", gap: "9px"}}>
                 <div style={styles.grid2Col} className="grid-2col">
-                  <input type="text" placeholder="Nombres" value={firstName} onChange={(e) => setFirstName(e.target.value)} style={styles.formInput} className="input-interactive form-input" required />
-                  <input type="text" placeholder="Apellidos" value={lastName} onChange={(e) => setLastName(e.target.value)} style={styles.formInput} className="input-interactive form-input" required />
+                  <input type="text" placeholder="Nombres" value={firstName} onChange={(e) => setFirstName(sanitizeNameInput(e.target.value))} style={styles.formInput} className="input-interactive form-input" required />
+                  <input type="text" placeholder="Apellidos" value={lastName} onChange={(e) => setLastName(sanitizeNameInput(e.target.value))} style={styles.formInput} className="input-interactive form-input" required />
                 </div>
                 <div style={styles.grid2Col} className="grid-2col">
-                  <div style={styles.inputWithIcon} className="input-with-icon"><CreditCard size={16} style={styles.innerIcon} /><input type="text" placeholder="Cédula (Ej: V-12345678)" value={cedula} onChange={(e) => setCedula(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
+                  <div style={{display: "flex", gap: "8px", width: "100%", minWidth: 0}} className="cedula-group">
+                    <select value={cedulaPrefix} onChange={(e) => setCedulaPrefix(e.target.value)} style={{...styles.formInput, width: "74px", flexShrink: 0, padding: "12px 8px", colorScheme: "dark", cursor: "pointer"}} className="input-interactive" aria-label="Prefijo de la cédula">
+                      {CEDULA_PREFIX_OPTIONS.map((prefixOption) => (
+                        <option key={prefixOption} value={prefixOption}>{prefixOption}-</option>
+                      ))}
+                    </select>
+                    <input type="text" inputMode="numeric" placeholder="Cédula (solo números)" value={cedula} onChange={(e) => setCedula(sanitizeDigitsInput(e.target.value, 10))} style={{...styles.formInput, flex: 1, minWidth: 0}} className="input-interactive" required />
+                  </div>
                   <div style={styles.inputWithIcon} className="input-with-icon"><Mail size={16} style={styles.innerIcon} /><input type="email" placeholder="Correo Electrónico" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
                 </div>
                 <div style={styles.grid2Col} className="grid-2col">
                   <div style={styles.inputWithIcon} className="input-with-icon"><Calendar size={16} style={styles.innerIcon} /><input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" required /></div>
-                  <div style={styles.inputWithIcon} className="input-with-icon"><Phone size={16} style={styles.innerIcon} /><input type="text" placeholder="Teléfono" value={phone} onChange={(e) => setPhone(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
+                  <div style={styles.inputWithIcon} className="input-with-icon"><Phone size={16} style={styles.innerIcon} /><input type="text" inputMode="numeric" placeholder="Teléfono (solo números)" value={phone} onChange={(e) => setPhone(sanitizeDigitsInput(e.target.value, 15))} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>
                 </div>
                 <div style={styles.grid2Col} className="grid-2col">
                   <div style={styles.inputWithIcon} className="input-with-icon"><MapPin size={16} style={styles.innerIcon} /><input type="text" placeholder="Dirección Completa" value={address} onChange={(e) => setAddress(e.target.value)} style={{...styles.formInput, paddingLeft: "35px"}} className="input-interactive" /></div>

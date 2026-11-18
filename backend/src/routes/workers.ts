@@ -41,6 +41,44 @@ const getWorkersHandler = async (c: AppContext) => {
 workersRouter.get("/", getWorkersHandler);
 workersRouter.get("", getWorkersHandler);
 
+const NAME_PATTERN = /^[\p{L}][\p{L}\s'-]*$/u;
+const CEDULA_PATTERN = /^[VEJ]-\d{5,10}$/;
+const PHONE_PATTERN = /^\d{7,15}$/;
+
+const getNameError = (label: string, value: unknown): string | null => {
+  if (typeof value !== "string" || !value.trim()) return `${label} son obligatorios.`;
+  const clean = value.trim();
+  if (clean.length > 80) return `${label} no pueden superar los 80 caracteres.`;
+  if (!NAME_PATTERN.test(clean)) return `${label} solo pueden contener letras, espacios, apóstrofes o guiones.`;
+  return null;
+};
+
+const getCedulaError = (value: unknown): string | null => {
+  if (typeof value !== "string" || !value.trim()) return "La Cédula es obligatoria.";
+  if (!CEDULA_PATTERN.test(value.trim().toUpperCase())) {
+    return "Cédula inválida: use el prefijo V-, E- o J- seguido de 5 a 10 números (ej: V-12345678).";
+  }
+  return null;
+};
+
+const getPhoneError = (value: unknown): string | null => {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value !== "string" || !PHONE_PATTERN.test(value.trim())) {
+    return "El Teléfono solo puede contener entre 7 y 15 números (sin letras).";
+  }
+  return null;
+};
+
+const sanitizeAiName = (value: unknown, fallback: string): string => {
+  const clean = String(value ?? "")
+    .trim()
+    .replace(/[^\p{L}\s'-]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80);
+  return NAME_PATTERN.test(clean) ? clean : fallback;
+};
+
 const createWorkerHandler = async (c: AppContext) => {
   const payload = c.get("jwtPayload");
   if (payload.role !== "ADMIN") {
@@ -64,10 +102,27 @@ const createWorkerHandler = async (c: AppContext) => {
     return c.json({ detail: "Faltan campos obligatorios." }, 400);
   }
 
+  const firstNameError = getNameError("Los Nombres", first_name);
+  if (firstNameError) return c.json({ detail: firstNameError }, 400);
+  const lastNameError = getNameError("Los Apellidos", last_name);
+  if (lastNameError) return c.json({ detail: lastNameError }, 400);
+  const cedulaError = getCedulaError(cedula);
+  if (cedulaError) return c.json({ detail: cedulaError }, 400);
+  const phoneError = getPhoneError(phone);
+  if (phoneError) return c.json({ detail: phoneError }, 400);
+
+  const cleanFirstName = String(first_name).trim();
+  const cleanLastName = String(last_name).trim();
+  const cleanCedula = String(cedula).trim().toUpperCase();
+  const cleanPhone =
+    phone === null || phone === undefined || phone === ""
+      ? null
+      : String(phone).trim();
+
   const existing = await c.env.DB.prepare(
     "SELECT id FROM workers WHERE cedula = ?"
   )
-    .bind(cedula)
+    .bind(cleanCedula)
     .first();
 
   if (existing) {
@@ -82,13 +137,13 @@ const createWorkerHandler = async (c: AppContext) => {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
   )
     .bind(
-      first_name,
-      last_name,
-      cedula,
+      cleanFirstName,
+      cleanLastName,
+      cleanCedula,
       address,
       cargo,
       birth_date,
-      phone,
+      cleanPhone,
       email,
       medical_history
     )
@@ -123,11 +178,58 @@ workersRouter.put("/:id", async (c) => {
     return c.json({ detail: "Expediente no encontrado." }, 404);
   }
 
-  if (body.cedula && body.cedula !== worker.cedula) {
+  const nextFirstName =
+    body.first_name !== undefined && body.first_name !== null
+      ? String(body.first_name).trim()
+      : worker.first_name;
+  if (nextFirstName !== worker.first_name) {
+    const nameError = getNameError("Los Nombres", nextFirstName);
+    if (nameError) return c.json({ detail: nameError }, 400);
+  }
+
+  const nextLastName =
+    body.last_name !== undefined && body.last_name !== null
+      ? String(body.last_name).trim()
+      : worker.last_name;
+  if (nextLastName !== worker.last_name) {
+    const nameError = getNameError("Los Apellidos", nextLastName);
+    if (nameError) return c.json({ detail: nameError }, 400);
+  }
+
+  const rawCedula =
+    body.cedula !== undefined && body.cedula !== null
+      ? String(body.cedula).trim()
+      : worker.cedula;
+  const cedulaChanged = rawCedula !== worker.cedula;
+  if (cedulaChanged && !CEDULA_PATTERN.test(rawCedula.toUpperCase())) {
+    return c.json(
+      {
+        detail:
+          "Cédula inválida: use el prefijo V-, E- o J- seguido de 5 a 10 números (ej: V-12345678).",
+      },
+      400
+    );
+  }
+  const cedulaToStore = CEDULA_PATTERN.test(rawCedula.toUpperCase())
+    ? rawCedula.toUpperCase()
+    : rawCedula;
+
+  const normalizePhoneValue = (value: unknown): string | null =>
+    value === null || value === undefined || value === ""
+      ? null
+      : String(value).trim();
+  const nextPhone =
+    body.phone !== undefined ? normalizePhoneValue(body.phone) : worker.phone;
+  if (nextPhone !== normalizePhoneValue(worker.phone)) {
+    const phoneError = getPhoneError(nextPhone);
+    if (phoneError) return c.json({ detail: phoneError }, 400);
+  }
+
+  if (cedulaToStore !== worker.cedula) {
     const existing = await c.env.DB.prepare(
       "SELECT id FROM workers WHERE cedula = ? AND id != ?"
     )
-      .bind(body.cedula, workerId)
+      .bind(cedulaToStore, workerId)
       .first();
 
     if (existing) {
@@ -143,13 +245,13 @@ workersRouter.put("/:id", async (c) => {
      WHERE id = ?`
   )
     .bind(
-      body.first_name ?? worker.first_name,
-      body.last_name ?? worker.last_name,
-      body.cedula ?? worker.cedula,
+      nextFirstName,
+      nextLastName,
+      cedulaToStore,
       body.address ?? worker.address,
       body.cargo ?? worker.cargo,
       body.birth_date ?? worker.birth_date,
-      body.phone ?? worker.phone,
+      nextPhone,
       body.email ?? worker.email,
       body.medical_history ?? worker.medical_history,
       workerId
@@ -507,9 +609,19 @@ workersRouter.post("/auto-register", async (c) => {
     file.type || "image/jpeg"
   );
 
-  const firstName = aiData.first_name || "Nombre";
-  const lastName = aiData.last_name || "Apellido";
-  const cedula = aiData.cedula || `V-${Math.floor(10000000 + Math.random() * 20000000)}`;
+  const firstName = sanitizeAiName(aiData.first_name, "Nombre");
+  const lastName = sanitizeAiName(aiData.last_name, "Apellido");
+  const normalizeAiCedula = (value: unknown): string | null => {
+    const raw = String(value ?? "").trim().toUpperCase().replace(/\s+/g, "");
+    const match = raw.match(/^(V|E|J)-?(\d{5,10})$/);
+    if (match) return `${match[1]}-${match[2]}`;
+    const digits = raw.replace(/\D+/g, "");
+    if (digits.length >= 5 && digits.length <= 10) return `V-${digits}`;
+    return null;
+  };
+  const cedula =
+    normalizeAiCedula(aiData.cedula) ||
+    `V-${Math.floor(10000000 + Math.random() * 20000000)}`;
   const cargo = aiData.cargo || "No especificado";
   const birthDate = aiData.birth_date || new Date().toISOString().split("T")[0];
   const email = aiData.email || null;

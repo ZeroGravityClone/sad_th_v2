@@ -107,7 +107,7 @@ sad_th_v2/
 | --- | --- | --- |
 | `/auth` | `routes/auth.ts` | Inicio de sesión y creación del administrador inicial |
 | `/users` | `routes/users.ts` | Consulta de perfil, listado, creación, edición y borrado de usuarios (solo ADMIN) |
-| `/workers` | `routes/workers.ts` | Expedientes, subida de documentos (manual e IA), auto-registro y auditoría IA |
+| `/workers` | `routes/workers.ts` | Expedientes, subida de documentos (manual e IA), auto-registro, auditoría IA y **validación de campos** (`NAME_PATTERN` `^[\p{L}][\p{L}\s'-]*$`, `CEDULA_PATTERN` `^[VEJ]-\d{5,10}$`, `PHONE_PATTERN` `^\d{7,15}$` aplicadas en alta estricta y en edición solo sobre los campos cambiados) |
 | `/documents` | `routes/documents.ts` | Listado global, edición de metadatos, borrado y descarga binaria del archivo |
 | `/admin` | `routes/backup.ts` | Respaldos de la BD en `.sql` o `.json` y healthcheck D1/B2 (solo ADMIN) |
 
@@ -324,7 +324,15 @@ La pestaña ocupa ahora el **100 % del ancho**: una única barra de acción supe
 
 **Navegación con el teclado:** dentro del modal las flechas **↓** y **↑** mueven el foco de un campo al siguiente o al anterior (Nombres → Apellidos → Cédula → Correo → Fecha → Teléfono → Dirección → Cargo → Estatus Laboral → Estado Documental → Observaciones → botones), y el contenido del campo queda seleccionado para sobrescribirlo. En **Observaciones** las flechas mueven el cursor dentro del texto; en la primera o última línea pasan al campo contiguo. Sobre un **desplegable**, las flechas abren y navegan su lista en lugar de moverse entre campos.
 
-**Subida automática con IA:** el botón **📎 Subir Archivo** de la barra —solo icono de adjuntar, sin texto, con fondo translúcido `rgba(0, 61, 153, 0.35)`; mientras analiza muestra un spinner en lugar del icono— abre el selector de archivos (PDF o imagen). La API extrae los datos con visión artificial, crea el expediente **y** su primer documento. Durante el proceso, la barra muestra un aviso inline **Analizando...** en cian junto al botón —sin bloquear la pantalla ni cubrirla con un velo oscuro, que era innecesario— y al terminar aparece un toast de confirmación.
+**Validaciones de campo (frontend + backend):**
+
+- **Nombres y Apellidos**: aceptan **solo letras** (con espacios, apóstrofes y guiones), máximo 80 caracteres. El valor se sanea en tiempo real mientras se escribe —cualquier número o símbolo se descarta al instante— y se revalida antes de enviar con el patrón `^[\p{L}][\p{L}\s'-]*$` (Unicode, `/u`), devolviendo el toast *"Los Nombres y Apellidos solo pueden contener letras, espacios, apóstrofes o guiones."* si no cumple.
+- **Cédula con prefijo desplegable**: el campo se compone de un **`<select>` nativo** con las opciones **`V-` / `E-` / `J-`** (74 px, popup oscuro del sistema vía `colorScheme: "dark"`) y un input **solo numérico** (`inputMode="numeric"`, máximo 10 dígitos, placeholder *"Cédula (solo números)"*): el usuario solo teclea los números. Al guardar se envía la forma combinada `V-12345678` y se valida con `^(V|E|J)-\d{5,10}$`; al editar un registro existente el valor almacenado se parsea para separar prefijo y dígitos (formatos legados sin guion se normalizan al guardarse).
+- **Teléfono**: **solo números** (`inputMode="numeric"`, máximo 15 dígitos, se limpia en tiempo real) y vacío permitido; si se envía debe cumplir `^\d{7,15}$` — *"El Teléfono solo puede contener entre 7 y 15 números (sin letras)."*.
+- **Fecha de Ingreso**: obligatoria (ya marcada con `required` en el formulario).
+- El backend vuelve a validar todo en `POST /workers` y, en `PUT /workers/:id`, **solo los campos modificados** respecto de los valores almacenados —para no bloquear datos legados que no cumplan el patrón actual—, normalizando mayúsculas del prefijo y `trim()`, con mensajes de error específicos en `detail`.
+
+**Subida automática con IA:** el botón **📎 Subir Archivo** de la barra —solo icono de adjuntar, sin texto, con fondo translúcido `rgba(0, 61, 153, 0.35)`; mientras analiza muestra un spinner en lugar del icono— abre el selector de archivos (PDF o imagen). La API extrae los datos con visión artificial, crea el expediente **y** su primer documento —los nombres se sanean eliminando números y símbolos, y la cédula extraída se normaliza a la forma `V-/E-/J-` + dígitos (o se genera un `V-########` aleatorio si la IA no la devuelve)—. Durante el proceso, la barra muestra un aviso inline **Analizando...** en cian junto al botón —sin bloquear la pantalla ni cubrirla con un velo oscuro, que era innecesario— y al terminar aparece un toast de confirmación.
 
 > Los usuarios **GUEST** ven solo la barra (sin los botones de creación) y la tabla: modo consulta, sin modificar registros.
 
