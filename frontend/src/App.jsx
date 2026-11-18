@@ -2692,7 +2692,7 @@ useEffect(() => {
                           <span style={{marginLeft: "auto", flexShrink: 0, display: "inline-flex", alignItems: "center", fontSize: "11px", fontWeight: "bold", padding: "3px 10px", borderRadius: "999px", color: visorTone.color, backgroundColor: visorTone.bg, border: `1px solid ${visorTone.border}`}}>• {visorWorkStatus}</span>
                         </div>
                         <div style={{padding: "10px 14px", display: "flex", flexDirection: "column", gap: "0px"}}>
-                          <div className="visor-data-grid" style={{display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: "8px", width: "100%"}}>
+                          <div className="visor-data-grid" style={{display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "10px", width: "100%"}}>
                             <div className="visor-field" style={styles.visorField}>
                               <span style={styles.visorFieldLabel} title="Nombres"><User size={12} /> <span style={styles.visorFieldLabelText}>Nombres</span></span>
                               <span className="visor-field-value" title={visorSelectedWorker.first_name} style={{...styles.visorFieldValue, color: "#ffffff"}}>{visorSelectedWorker.first_name}</span>
@@ -2716,7 +2716,7 @@ useEffect(() => {
                                 : <span className="visor-field-value" style={{...styles.visorFieldValue, color: "#94a3b8", fontStyle: "italic"}}>No registrado</span>}
                             </div>
                             <div className="visor-field" style={styles.visorField}>
-                              <span style={styles.visorFieldLabel} title="Correo Electrónico"><Mail size={12} /> <span style={styles.visorFieldLabelText}>Correo</span></span>
+                              <span style={styles.visorFieldLabel} title="Correo Electrónico"><Mail size={12} /> <span style={styles.visorFieldLabelText}>Correo Electrónico</span></span>
                               {visorSelectedWorker.email
                                 ? <a href={`mailto:${visorSelectedWorker.email}`} title={visorSelectedWorker.email} className="visor-field-value" style={{...styles.visorFieldValue, color: "#38bdf8", textDecoration: "none"}}>{visorSelectedWorker.email}</a>
                                 : <span className="visor-field-value" style={{...styles.visorFieldValue, color: "#94a3b8", fontStyle: "italic"}}>No registrado</span>}
@@ -3092,7 +3092,7 @@ const styles = {
   cardHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" },
   patientName: { margin: 0, fontSize: "16px", color: "var(--text-main)", fontWeight: "bold" },
   patientIdBadge: { fontSize: "11px", padding: "2px 8px", borderRadius: "12px", color: "#fff", fontWeight: "bold" },
-  visorField: { display: "flex", flexDirection: "column", gap: "2px", padding: "8px 12px", minWidth: 0 },
+  visorField: { display: "flex", flexDirection: "column", gap: "2px", padding: "8px 14px", minWidth: 0 },
   visorFieldLabel: { display: "flex", alignItems: "center", gap: "6px", fontSize: "10px", fontWeight: 500, letterSpacing: "0.05em", textTransform: "uppercase", color: "#94a3b8", minWidth: 0, overflow: "hidden", whiteSpace: "nowrap" },
   visorFieldLabelText: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   visorFieldValue: { fontSize: "14px", fontWeight: 500, color: "#f1f5f9", margin: 0, lineHeight: "1.3", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },

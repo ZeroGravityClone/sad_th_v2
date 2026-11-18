@@ -234,7 +234,7 @@
   
   /* --- Visor Fields --- */
   .visor-field {
-    padding: 10px !important;
+    padding: 8px 14px !important;
   }
   
   .visor-field-value {
@@ -242,7 +242,7 @@
   }
   
   .visor-data-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   
   /* --- Card Actions Bar --- */
@@ -423,7 +423,7 @@
   }
   
   .visor-data-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
   
   /* --- Toast --- */
