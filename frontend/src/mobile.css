@@ -803,4 +803,25 @@
     padding: 18px !important;
     box-sizing: border-box !important;
   }
+
+  .app-sidebar {
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  .app-sidebar .sidebar-nav {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-sidebar .sidebar-foot {
+    flex: 0 0 auto !important;
+    margin-top: auto !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }
