@@ -824,4 +824,20 @@
     margin-top: auto !important;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
+
+  .header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 500 !important;
+    margin-top: -14px !important;
+    margin-left: -14px !important;
+    margin-right: -14px !important;
+    padding-top: 10px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    background-color: rgba(15, 23, 42, 0.92) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  }
 }
