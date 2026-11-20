@@ -8,7 +8,7 @@ import {
   Printer, FileDown, Paperclip, Eye, Trash2, ZoomIn, ZoomOut, Minimize2, Maximize2, Scan,
   ChartColumn, Settings, Clock, ChevronDown, File, ExternalLink, CheckCircle, Users, Bell,
   AlertCircle, Brain, Briefcase, Sun, Moon, Lock, EyeOff, Loader2,
-  Database, HardDrive, UserPlus, MoreVertical, MoreHorizontal, Menu, ChevronLeft, ChevronRight
+  Database, HardDrive, UserPlus, MoreVertical, MoreHorizontal, Menu, ChevronLeft, PanelLeft
 } from "lucide-react";
 import jsPDF from "jspdf";
 import { zipSync } from "fflate";
@@ -1973,8 +1973,8 @@ useEffect(() => {
 
         {/* === STATEFUL CONFIRMATION MODAL === */}
         {confirm.isOpen && (
-          <div style={{...styles.modalOverlay, zIndex: 10005}}>
-            <div style={{...styles.modalContent, maxWidth: "420px"}} className="modal-animate modal-content">
+          <div style={{...styles.modalOverlay, zIndex: 10005}} className="modal-overlay modal-overlay-center">
+            <div style={{...styles.modalContent, maxWidth: "420px"}} className="modal-animate modal-content modal-sm">
               <div style={styles.modalHeader} className="modal-header">
                 <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
                   <ShieldAlert size={22} color="#f59e0b" />
@@ -1992,8 +1992,8 @@ useEffect(() => {
         )}
 
                {showEditDocModal && editingDoc && (
-          <div style={styles.modalOverlay} className="modal-overlay">
-            <div style={{...styles.modalContent, maxWidth: "420px"}} className="modal-animate modal-content">
+          <div style={styles.modalOverlay} className="modal-overlay modal-overlay-center">
+            <div style={{...styles.modalContent, maxWidth: "420px"}} className="modal-animate modal-content modal-sm">
               <div style={styles.modalHeader} className="modal-header">
                 <div style={{display: "flex", alignItems: "center", gap: "10px"}}>
                   <Edit size={20} color="#3b82f6" />
@@ -2199,7 +2199,7 @@ useEffect(() => {
                 </button>
                 <button type="button" onClick={() => setSidebarExpanded(prev => !prev)} className="sidebar-toggle"
                   title={sidebarExpanded ? "Contraer menú" : "Expandir menú"}>
-                  {sidebarExpanded ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
+                  {sidebarExpanded ? <ChevronLeft size={16} /> : <PanelLeft size={16} />}
                   <span className="sidebar-toggle-text">{sidebarExpanded ? "Contraer menú" : "Expandir menú"}</span>
                 </button>
               </div>

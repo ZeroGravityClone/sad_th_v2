@@ -785,4 +785,22 @@
     width: 100% !important;
     object-fit: contain !important;
   }
+
+  .modal-overlay.modal-overlay-center {
+    padding: 12px !important;
+    padding-top: 12px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .modal-content.modal-sm {
+    width: 100% !important;
+    max-width: 420px !important;
+    height: auto !important;
+    max-height: 88vh !important;
+    overflow-y: auto !important;
+    border-radius: 14px !important;
+    padding: 18px !important;
+    box-sizing: border-box !important;
+  }
 }
