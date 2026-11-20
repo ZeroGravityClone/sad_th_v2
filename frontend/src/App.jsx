@@ -2199,7 +2199,7 @@ useEffect(() => {
                 </button>
                 <button type="button" onClick={() => setSidebarExpanded(prev => !prev)} className="sidebar-toggle"
                   title={sidebarExpanded ? "Contraer menú" : "Expandir menú"}>
-                  {sidebarExpanded ? <ChevronLeft size={16} /> : <PanelLeft size={16} />}
+                  <PanelLeft size={16} />
                   <span className="sidebar-toggle-text">{sidebarExpanded ? "Contraer menú" : "Expandir menú"}</span>
                 </button>
               </div>
